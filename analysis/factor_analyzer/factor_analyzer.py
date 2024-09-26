@@ -265,6 +265,11 @@ class FactorAnalyzer(BaseEstimator, TransformerMixin):
         self.rotation_matrix_ = None
         self.weights_ = None
 
+        self.log_likelihood_ = None
+        self.aic_ = None
+        self.bic_ = None
+        self.minimize_res = None
+
     def _arg_checker(self):
         """
         Check the input parameters to make sure they're properly formattted.
@@ -573,10 +578,17 @@ class FactorAnalyzer(BaseEstimator, TransformerMixin):
         if not res.success:
             warnings.warn(f"Failed to converge: {res.message}")
 
+        # print(-res.fun)
+
         # transform the final loading matrix (using wls for MINRES,
         # and ml normalization for ML), and convert to DataFrame
         if self.method == "ml" or self.method == "mle":
             loadings = self._normalize_ml(res.x, corr_mtx, self.n_factors)
+            self.log_likelihood_ = res.fun
+            self.minimize_res = res
+
+            # Number of estimated parameters in the model
+            # n_params = (n_factors * n_features) + n_features
         else:
             loadings = self._normalize_uls(res.x, corr_mtx, self.n_factors)
         return loadings
