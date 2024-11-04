@@ -19,7 +19,6 @@ export class AnswerAPI {
   public returnRouter() {
     this.postAnswer();
     this.listAnswer();
-    this.postAnswerAudio();
     this.getCondition();
     return this.router;
   }
@@ -36,44 +35,4 @@ export class AnswerAPI {
     this.router.post("/answer", this.controllerContext.create());
   }
 
-  // private getAudio() {
-  //   // list of completed session+prolifc id
-  //   this.router.get("/answers/audio", this.controllerContext.list());
-  // }
-
-  private postAnswerAudio() {
-    const uploadsDir =
-      process.env.UPLOADS_DIR || path.join(__dirname, "../..", "audio");
-
-    // Configure multer for audio file storage
-    const storage = multer.diskStorage({
-      destination: function (req, file, cb) {
-        const participantDir = path.join(uploadsDir, req.body.sessionId);
-        if (!fs.existsSync(participantDir)) {
-          fs.mkdirSync(participantDir, { recursive: true });
-        }
-        // Set the destination folder for audio files
-        cb(null, participantDir);
-      },
-      filename: function (req, file, cb) {
-        // Use the original filename with current date to avoid name conflicts
-        cb(
-          null,
-          file.originalname
-        );
-      },
-    });
-
-    const upload = multer({ storage: storage });
-
-    this.router.post(
-      "/answer/audio",
-      upload.single("audio"),
-      this.controllerContext.createAudio()
-    );
-  }
-
-  private saveAnswer() {
-    // this.router.put("/answer", this.controllerContext.update())
-  }
 }
