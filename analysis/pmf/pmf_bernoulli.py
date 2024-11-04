@@ -3,11 +3,26 @@ import torch.nn as nn
 import torch.optim as optim
 import numpy as np
 from sklearn.model_selection import train_test_split
+import pandas as pd
+# from auto_substituion import replace_response_at_question_level_nan
 
-# Generate synthetic binary data (1 for interaction, 0 for no interaction)
-n_users = 100  # Number of users
-n_items = 50   # Number of items
-data = np.random.binomial(1, 0.1, size=(n_users, n_items))  # Sparse binary interactions
+rng = np.random.default_rng()
+
+def get_df():
+    gcb_particpant_df = pd.read_csv("https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/gcb/gcb_by_participant_df.csv").reset_index()
+    analysis_df = gcb_particpant_df[["X_id", "gameID", "accuracy", "gcbID",
+                                    "origStudy", "origStudy_taskCategorization",
+                                    "graphType", "math_sum", "recruitmentPlatform"]
+                                    ].dropna()
+    gcb_particpant_df["gcbItem"] = gcb_particpant_df["gcbID"]
+    df = analysis_df.pivot(index='gameID', columns='gcbID', values='accuracy').to_numpy()
+    return df
+
+
+data = get_df()
+n_users = data.shape[0]  # Number of users
+n_items = data.shape[1]   # Number of items
+# data = np.random.binomial(1, 0.1, size=(n_users, n_items))  # Sparse binary interactions
 
 train_data, test_data = train_test_split(data, test_size=0.2, random_state=42)
 
