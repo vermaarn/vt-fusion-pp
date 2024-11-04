@@ -50,7 +50,7 @@ def masked_nmf(V, mask, rank, max_iter=1000, tol=1e-5, epsilon=1e-10):
 
     for iteration in range(max_iter):
         # Compute the current approximation of V
-        WH = np.dot(W, H)
+        WH = np.dot(W, H) #
         
         # Update H
         WH_masked = mask * WH
@@ -98,6 +98,34 @@ def make_heatmap(data, title="", dict=None, order=None):
 # mask = ~np.isnan(df)  # Mask with 1 for observed, 0 for missing
 # df[np.isnan(df)] = 0  # Replace NaNs with zeros for the computation
 
+def find_rmse_over_mask(df, reconstructed_df, mask_transformed): 
+    diff = (df - reconstructed_df) * mask_transformed  # only keep values in mask
+    squared_error = np.square(diff)
+    mse = np.sum(squared_error) / np.sum(mask_transformed)  # mean over observed entries
+    rmse = np.sqrt(mse)
+    return rmse
+
+def compute_fvu_for_rank(df, transformed_df, mask_transformed, i, rank):
+    W, H = masked_nmf(transformed_df, mask_transformed, max_iter=10000, rank=rank)
+    reconstructed_df = np.dot(W, H)
+
+    fvu = fraction_of_variance_unexplained(df, reconstructed_df)
+    observed_rmse = find_rmse_over_mask(df, reconstructed_df, mask_transformed)
+    unobserved_rmse = find_rmse_over_mask(df, reconstructed_df, 1 - mask_transformed)
+    
+    # Frobenius norm (sum of squared errors)
+    reconstruction_error = np.linalg.norm(df - reconstructed_df, 'fro')
+    variance_explained_ratio = 1 - ((reconstruction_error ** 2) / (np.linalg.norm(df, 'fro') ** 2))
+    
+    chart_dict = {'fvu': unobserved_rmse, 'imputations': i, 'rank': rank}
+
+    if chart_dict['fvu'] > 1:
+        chart_dict['fvu'] = 1
+
+    print(f"fvu: {fvu}, rank: {rank}, imp: {i}")
+
+    return chart_dict
+
 def measure_fvus():
     gcb_particpant_df = pd.read_csv("https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/gcb/gcb_by_participant_df.csv").reset_index()
     analysis_df = gcb_particpant_df[["X_id", "gameID", "accuracy", "gcbID",
@@ -110,10 +138,10 @@ def measure_fvus():
     heatmaps = []
     fvus = []
 
-    for _ in range(10):
+    for _ in range(2):
         # Generating the heatmap with the transformed data
         #1,10,20,30,40,50
-        for i in [60]: #[1, 10, 20, 30, 40, 50, 60]:  #[1, 10, 20, 30, 40, 50, 60] ,60
+        for i in [20, 30, 40,]: #[1, 10, 20, 30, 40, 50, 60]:  #[1, 10, 20, 30, 40, 50, 60] ,60
             transformed_df, nan_sub_df = replace_response_at_question_level_nan(df, num_questions_changed=i)
             mask_transformed = ~np.isnan(nan_sub_df)
             # transformed_df = pd.DataFrame(transformed_df)
@@ -121,16 +149,19 @@ def measure_fvus():
             # transformed_df = transformed_df  # increase all values by 1 so incorrect is 1, correct is 2, 
             # transformed_df = transformed_df.fillna(2)  # Replace NaNs with zeros so unknown is 0
 
-            for rank in list(range(2, 20)):
+            for rank in list(range(3, 7)):
+                stats_dict = compute_fvu_for_rank(df, transformed_df, mask_transformed, i, rank)
+                fvus.append(stats_dict)
 
-                W, H = masked_nmf(transformed_df, mask_transformed, max_iter=10000,rank=rank)
-                reconstructed_df = np.dot(W, H)
-                fvu = fraction_of_variance_unexplained(df, reconstructed_df)
+                # W, H = masked_nmf(transformed_df, mask_transformed, max_iter=10000,rank=rank)
+                # reconstructed_df = np.dot(W, H)
+                # # fvu = fraction_of_variance_unexplained(df, reconstructed_df)
+                # fvu = np.linalg.norm(df - reconstructed_df, 'fro')
 
-                if fvu > 10:
-                    pass
-                fvus.append({'fvu': fvu, 'imputations': i, 'rank': rank})
-                print(f"fvu: {fvu}, rank: {rank}, imp: {i}")
+                # if fvu > 10:
+                #     pass
+                # fvus.append({'fvu': fvu, 'imputations': i, 'rank': rank})
+                
 
                 # data = pd.DataFrame(np.flip(H.T, axis=1), columns=[j+1 for j in range(rank)])
                 # heatmap = make_heatmap(data).properties(title=f"Heatmap ({i} imputations, {rank} factors)")
@@ -188,14 +219,18 @@ def make_lineplot_ranks(fvus):
 #     y='shared'
 # ).properties(title="Mean Substitution Factor Loadings Across Varying Numbers of Item Imputations").save("./nmf_matrix/masked_mean_sub.pdf")
 
-# fvu_df = pd.DataFrame(fvus)
+
 # fvu_df.to_csv("./nmf_matrix/fvu_df.csv")
-fvu_df = pd.read_csv("./nmf_matrix/fvu_df.csv")
+# fvu_df = pd.read_csv("./nmf_matrix/fvu_df.csv")
 # fvu_df = fvu_df[
 #     (fvu_df['fvu'] < 20)
 #     # & ()
 # ]
 
+
+
+fvus, heatmaps = measure_fvus()
+fvu_df = pd.DataFrame(fvus)
 fvus_agg = fvu_df.groupby(['imputations', 'rank']).agg(
     fvu=('fvu', 'median'), 
     fvu_std=('fvu', 'std')  
@@ -205,5 +240,4 @@ fvus_agg = fvu_df.groupby(['imputations', 'rank']).agg(
 #     (fvus_agg['fvu_std'] < 2)
 # ]
 
-measure_fvus()
-# make_lineplot_ranks(fvus_agg).save("./nmf_matrix/fvu-ranks-median-restricted.pdf")
+make_lineplot_ranks(fvus_agg).save("./nmf_matrix/fvu-ranks-median-restricted.pdf")
