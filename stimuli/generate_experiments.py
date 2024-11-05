@@ -39,6 +39,7 @@ def save_all_tests():
     for test in tests:
         test_df = pd.read_csv(f"https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/{test}/questions.csv")
         test_df['text_input_type'] = 'multiple_choice_question'
+        test_df['test_type'] = test
         test_dfs.append(test_df)
         
 

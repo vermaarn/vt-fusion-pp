@@ -5,6 +5,11 @@ export interface IVisualizationTask {
   task_id: string;
   set_id: string;
   image_link: string;
+  text_input_type: "multiple_choice_question" | "numerical_cho",
+  mc1?: string,
+  mc2?: string,
+  mc3?: string,
+  mc4?: string,
 }
 
 import { useState, useEffect } from "react";

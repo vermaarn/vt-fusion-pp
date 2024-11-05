@@ -16,7 +16,7 @@ const Task: React.FC<{
   const [visualizationTask, setVisualizationTask] =
     useState<IVisualizationTask>();
   const navigate = useNavigate();
-  const [answer, setAnswer] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<number | string | null>(null);
   const [timeState, setTimeState] = useState<{
     timestamp_start: number;
     local_time_start: string;
@@ -40,8 +40,8 @@ const Task: React.FC<{
   const onSubmitClick: React.MouseEventHandler<
     HTMLButtonElement
   > = async () => {
-    if (answer === null || isNaN(answer)) {
-      alert("Please input a number before submitting.");
+    if (answer === null) {
+      alert("Please pick an answer before submitting.");
       return;
     }
 
@@ -130,23 +130,32 @@ const Task: React.FC<{
         <div>{visualizationTask.question}</div>
         <div className="font-bold">Answer: </div>
         <div className="mb-4">
-          Input only a number. Do <u>not</u> use any special symbols (eg. $, %).
-          The submission button will be disabled if you input anything other
-          than a number.
-        </div>
-        <div>
-          Please try to be as accurate as possible! You may use decimals in your
-          response.
-        </div>
-        <div>
-          <input
-            onWheel={(e) => e.currentTarget.blur()}
-            onChange={(e) => setAnswer(parseFloat(e.target.value))}
-            className="border border-black px-2 rounded-sm"
-            type="number"
-          />{" "}
-          {visualizationTask.units}
-        </div>
+              Please select one of the choices below.
+            </div>
+            <div className="space-y-4 mt-4 mx-auto w-full text-center">
+              { visualizationTask.text_input_type === "multiple_choice_question" && ["mc1", "mc2", "mc3", "mc4"].map((mc_str, idx) => {
+                const option_labels = ["A", "B", "C", "D"]
+                const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
+                const option = visualizationTask[mc_num];
+                if (option && option !== "NaN" && option != "Skip") {
+                  return (
+                    <div
+                      key={option}
+                      onClick={() => setAnswer(option)}
+                      className={`flex justify-center mx-auto py-2 w-1/2 text-center my-auto cursor-pointer rounded-lg align-middle ${
+                        answer === option
+                          ? "bg-orange-300"
+                          : "bg-gray-200 hover:bg-orange-200"
+                      }`}
+                    >
+                      <b className="flex mx-4">{option_labels[idx]}. {" "}</b> {" "} {option}
+                    </div>
+                  );
+                } else {
+                  return <></>;
+                }
+              })}
+            </div>
 
         {
           <button

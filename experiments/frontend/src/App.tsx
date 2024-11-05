@@ -37,15 +37,15 @@ function App() {
       <Toaster />
       <Routes>
         <Route path="/" element={<Instructions nextUrl="/task" />} />
-        <Route
+        {/* <Route
           path="/demonstration"
           element={
             <Demonstration
               nextUrl={"/section_alert"}
             />
           }
-        />
-        <Route
+        /> */}
+        {/* <Route
           path="/section_alert"
           element={
             <SectionAlert
@@ -71,7 +71,7 @@ function App() {
               nextUrl="/task"
             />
           }
-        />
+        /> */}
         <Route
           path="/task"
           element={
