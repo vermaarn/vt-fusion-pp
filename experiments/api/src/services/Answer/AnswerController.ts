@@ -6,7 +6,6 @@ import {
   sendHttpOk,
 } from "../../utils/Responses";
 import { Answer, IAnswer } from "./AnswerSchema";
-import { s3 } from "../../App";
 import { GetObjectCommand, ListObjectsCommand } from "@aws-sdk/client-s3";
 import dotenv from "dotenv";
 import csv from "csv-parser";
