@@ -38,8 +38,11 @@ def save_all_tests():
     test_dfs = []
     for test in tests:
         test_df = pd.read_csv(f"https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/{test}/questions.csv")
+        test_df['text_input_type'] = 'multiple_choice_question'
         test_dfs.append(test_df)
+        
 
     pd.concat(test_dfs).to_csv("./experiments.csv")
+    
 
 save_all_tests()
