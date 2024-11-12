@@ -178,8 +178,8 @@ const Task: React.FC<{
               Please select one of the choices below.
             </div>
             <div className="space-y-4 mt-4 mx-auto w-full text-center">
-              { visualizationTask.text_input_type === "multiple_choice_question" && ["mc1", "mc2", "mc3", "mc4"].map((mc_str, idx) => {
-                const option_labels = ["A", "B", "C", "D"]
+              { visualizationTask.text_input_type === "multiple_choice_question" && Array.from({ length: 10 }, (_, i) => `mc${i + 1}`).map((mc_str, idx) => {
+                const option_labels = Array.from("ABCDEFGHIJ")
                 const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
                 const option = visualizationTask[mc_num];
                 if (option && option !== "NaN" && option != "Skip") {

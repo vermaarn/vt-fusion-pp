@@ -25,7 +25,7 @@ const tasks: IColorBlindTask[] = [
   {
     question: "What is the number in the image below?",
     text_input_type: "numerical_choice",
-    task_id: "2",
+    task_id: "3",
     image_link: "/vite.svg",
   },
 ];
