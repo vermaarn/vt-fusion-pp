@@ -17,20 +17,19 @@ const BASE_IMAGE_LINK =
   "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com";
 const AWS_BUCKET = "data-visualization-benchmark";
 let condition_iteration = 0;
-let conditions_completed = []
+let conditions_completed = [];
 
 export class AnswerController {
-  private num_items = 25;
+  private num_items = 58;
   private stimuli_dir: string;
 
   constructor() {
-    
     const stimli_dir = process.env.STIMULI_DIR;
 
     if (!stimli_dir) {
       throw new InternalServerError("Stimuli directory not found");
     }
-    this.stimuli_dir = stimli_dir
+    this.stimuli_dir = stimli_dir;
     // this.experiment_dir = `${stimli_dir}/experiment_jsons`;
   }
 
@@ -58,7 +57,7 @@ export class AnswerController {
           //   condition_iteration = 0
           // }
         });
-      
+
       // node read csv file
     };
   }
@@ -87,32 +86,7 @@ export class AnswerController {
         study_start_timestamp,
         parsed_params,
         survey,
-        order0,
-        order1,
-        order2,
-        order3,
-        order4,
-        order5,
-        order6,
-        order7,
-        order8,
-        order9,
-        order10,
-        order11,
-        order12,
-        order13,
-        order14,
-        order15,
-        order16,
-        order17,
-        order18,
-        order19,
-        order20,
-        order21,
-        order22,
-        order23,
-        order24,
-        order25,
+        ...order
       } = req.body;
 
       // const imageUrl = `${BASE_IMAGE_LINK}/${testType}/images/${imageFile}`;
@@ -120,35 +94,10 @@ export class AnswerController {
       try {
         const newAnswer = await Answer.create({
           study_end_timestamp,
-        study_start_timestamp,
-        parsed_params,
-        survey,
-        order0,
-        order1,
-        order2,
-        order3,
-        order4,
-        order5,
-        order6,
-        order7,
-        order8,
-        order9,
-        order10,
-        order11,
-        order12,
-        order13,
-        order14,
-        order15,
-        order16,
-        order17,
-        order18,
-        order19,
-        order20,
-        order21,
-        order22,
-        order23,
-        order24,
-        order25,
+          study_start_timestamp,
+          parsed_params,
+          survey,
+          ...order,
         });
 
         if (newAnswer) {

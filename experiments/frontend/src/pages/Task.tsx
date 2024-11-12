@@ -4,6 +4,7 @@ import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
 
 const QUESTION_LENGTH = 25;
+const TIME_LIMIT =  30 * 1000
 
 const Task: React.FC<{
   tasks: IVisualizationTask[];
@@ -12,6 +13,8 @@ const Task: React.FC<{
   const [currentProgress, setCurrentProgress] = useState(
     (1 * 100) / QUESTION_LENGTH
   );
+  const [timerActive, setTimerActive] = useState(false);
+  const [timeElapsed, setTimeElapsed] = useState(0);
   const [currentTaskIndex, setCurrentTaskIndex] = useState(0);
   const [visualizationTask, setVisualizationTask] =
     useState<IVisualizationTask>();
@@ -22,12 +25,23 @@ const Task: React.FC<{
     local_time_start: string;
   }>();
 
+  const startTimer = () => {
+    setTimerActive(true);
+  };
+
+  const stopTimer = () => {
+    setTimerActive(false);
+    setTimeElapsed(0);
+  };
+
+
   useEffect(() => {
     const timeState = {
       timestamp_start: new Date().getTime(),
       local_time_start: new Date().toLocaleTimeString("en-US"),
     };
     setTimeState(timeState);
+    startTimer()
   }, [currentTaskIndex]);
 
   useEffect(() => {
@@ -37,13 +51,35 @@ const Task: React.FC<{
     }
   }, [tasks]);
 
-  const onSubmitClick: React.MouseEventHandler<
-    HTMLButtonElement
-  > = async () => {
-    if (answer === null) {
+  useEffect(() => {
+    let interval = 0;
+
+    if (timerActive) {
+      const startTime = Date.now() - timeElapsed;
+      interval = setInterval(() => {
+        const time = Date.now() - startTime;
+        setTimeElapsed(time);
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [timerActive, timeElapsed]);
+
+  useEffect(() => {
+    if (timeElapsed > TIME_LIMIT) {
+      alert("Time is up. Let's move on to the next question!")
+      setAnswer("<TIMEOUT>")
+      onSubmitClick()
+    }
+  }, [timeElapsed])
+
+  const onSubmitClick = async () => {
+    if (answer === null && timeElapsed < TIME_LIMIT) {
       alert("Please pick an answer before submitting.");
       return;
     }
+
+    stopTimer();
 
     const uploadTaskAudio = async () => {
 
@@ -90,6 +126,8 @@ const Task: React.FC<{
     return <div>Loading...</div>;
   }
 
+ 
+
   return (
     <div
       key={currentTaskIndex}
@@ -101,9 +139,15 @@ const Task: React.FC<{
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.
       </p>
+      <div className="mt-6">
+        You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit your response!{""} Here's how long it's been so far:{" "}
+        <span className="text-blue-400">
+          {Math.floor(timeElapsed / 1000)} seconds{""}.
+        </span>
+      </div>
 
       <div className="mt-8 pt-2">
-        <div>Current progress: {currentTaskIndex + 1} / 25 </div>
+        <div>Current progress: {currentTaskIndex + 1} / {tasks.length} </div>
         <div className="bg-gray-300 rounded-lg">
           <div
             className="bg-green-300 h-4 rounded-lg"
