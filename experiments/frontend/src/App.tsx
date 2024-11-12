@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 import useURLParameters from "./hooks/useURLParameters";
 import useFetchTasks from "./hooks/useFetchTasks";
 import { useResponse } from "./hooks/useResponse";
+import ColorBlindCheck from "./pages/ColorBlindCheck";
 // import { useResponse } from "./hooks/useResponse";
 
 function App() {
@@ -33,7 +34,7 @@ function App() {
     <Router>
       <Toaster />
       <Routes>
-        <Route path="/" element={<Instructions nextUrl="/task" />} />
+        <Route path="/" element={<Instructions nextUrl="/cb-check" />} />
         {/* <Route
           path="/demonstration"
           element={
@@ -69,6 +70,14 @@ function App() {
             />
           }
         /> */}
+        <Route
+          path="/cb-check"
+          element={
+            <ColorBlindCheck
+              addResponse={addResponse}
+            />
+          }
+        />
         <Route
           path="/task"
           element={

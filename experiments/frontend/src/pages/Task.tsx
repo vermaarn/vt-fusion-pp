@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
 
-const QUESTION_LENGTH = 25;
+const QUESTION_LENGTH = 58;
 const TIME_LIMIT =  30 * 1000
 
 const Task: React.FC<{
   tasks: IVisualizationTask[];
   addResponse: (object: Object) => void;
 }> = ({ tasks, addResponse }) => {
+
   const [currentProgress, setCurrentProgress] = useState(
     (1 * 100) / QUESTION_LENGTH
   );
