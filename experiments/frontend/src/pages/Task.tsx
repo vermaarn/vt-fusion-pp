@@ -167,7 +167,7 @@ const Task: React.FC<{
         <img
           key={visualizationTask.image_link}
           className="mx-auto"
-          style={{ width: "600px" }}
+          style={{ maxWidth: "800px" }}
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
         />

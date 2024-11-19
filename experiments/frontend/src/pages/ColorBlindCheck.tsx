@@ -11,22 +11,22 @@ interface IColorBlindTask {
 
 const tasks: IColorBlindTask[] = [
   {
-    question: "What is the number in the image below?",
+    question: "What is the number is inside the circle in the image?",
     text_input_type: "numerical_choice",
     task_id: "1",
-    image_link: "/vite.svg",
+    image_link: "cb_images/a.webp",
   },
   {
-    question: "What is the number in the image below?",
+    question: "What is the number is inside the circle in the image?",
     text_input_type: "numerical_choice",
     task_id: "2",
-    image_link: "/vite.svg",
+    image_link: "cb_images/b.webp",
   },
   {
-    question: "What is the number in the image below?",
+    question: "What is the number is inside the circle in the image?",
     text_input_type: "numerical_choice",
     task_id: "3",
-    image_link: "/vite.svg",
+    image_link: "cb_images/c.webp",
   },
 ];
 

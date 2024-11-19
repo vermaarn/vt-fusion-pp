@@ -1,7 +1,7 @@
 ## ignoring by default
 .DS_Store
 .ipynb_checkpoints/
-*.csv
+# *.csv
 *.json
 *.pdf
 *.png
@@ -54,7 +54,7 @@ __pycache__/
 *.pdf
 
 .DS_Store
-*.csv
+# *.csv
 *.json
 *.pdf
 *.png
@@ -164,3 +164,5 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+experiments_old.csv
+analysis/nmf_matrix/fvu_df.csv
