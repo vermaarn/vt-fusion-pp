@@ -13,6 +13,7 @@ const visualizationTask: IVisualizationTask = {
     "This is a practice round for you to try out before starting the study. Because graphs can be complicated to look at, you'll be shown a description about the graph above the image. There will be a question just below the image.",
   task_id: "practice",
   set_id: "practice",
+  text_input_type: "numerical_cho",
 };
 
 const PracticeTask: React.FC<{
