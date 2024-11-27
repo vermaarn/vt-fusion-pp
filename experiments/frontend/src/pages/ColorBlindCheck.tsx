@@ -11,19 +11,19 @@ interface IColorBlindTask {
 
 const tasks: IColorBlindTask[] = [
   {
-    question: "What is the number is inside the circle in the image?",
+    question: "Please tell us what you see in the image.",
     text_input_type: "numerical_choice",
     task_id: "1",
     image_link: "cb_images/a.webp",
   },
   {
-    question: "What is the number is inside the circle in the image?",
+    question: "Please tell us what you see in the image.",
     text_input_type: "numerical_choice",
     task_id: "2",
     image_link: "cb_images/b.webp",
   },
   {
-    question: "What is the number is inside the circle in the image?",
+    question: "Please tell us what you see in the image.",
     text_input_type: "numerical_choice",
     task_id: "3",
     image_link: "cb_images/c.webp",
@@ -155,8 +155,7 @@ const ColorBlindCheck: React.FC<{
         {visualizationTask.text_input_type === "numerical_choice" && (
           <>
             <div className="mb-4">
-              Input only a number. The submission button will be disabled if you input anything
-              other than a number.
+              Please tell us what you see in the image.
             </div>
             <div>
               <input

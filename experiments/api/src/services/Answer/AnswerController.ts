@@ -97,8 +97,9 @@ export class AnswerController {
           study_start_timestamp,
           parsed_params,
           survey,
-          ...order,
+          order,
         });
+        console.log(newAnswer)
 
         if (newAnswer) {
           sendHttpCreated(res, "Study response profile created");

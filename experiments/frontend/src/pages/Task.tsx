@@ -4,7 +4,7 @@ import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
 
 const QUESTION_LENGTH = 58;
-const TIME_LIMIT =  30 * 1000
+const TIME_LIMIT =  60 * 1000
 
 const Task: React.FC<{
   tasks: IVisualizationTask[];
@@ -140,6 +140,9 @@ const Task: React.FC<{
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.
       </p>
+      <p className="mt-4">
+        You might have to wait couple of seconds for the graph to load.
+      </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit your response!{""} Here's how long it's been so far:{" "}
         <span className="text-blue-400">
@@ -167,7 +170,7 @@ const Task: React.FC<{
         <img
           key={visualizationTask.image_link}
           className="mx-auto"
-          style={{ maxWidth: "800px" }}
+          style={{ maxWidth: "700px", maxHeight: "500px" }}
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
         />
@@ -187,7 +190,7 @@ const Task: React.FC<{
                     <div
                       key={option}
                       onClick={() => setAnswer(option)}
-                      className={`flex justify-center mx-auto py-2 w-1/2 text-center my-auto cursor-pointer rounded-lg align-middle ${
+                      className={`flex justify-left mx-auto py-2 w-1/2 text-left my-auto cursor-pointer rounded-lg align-middle ${
                         answer === option
                           ? "bg-orange-300"
                           : "bg-gray-200 hover:bg-orange-200"

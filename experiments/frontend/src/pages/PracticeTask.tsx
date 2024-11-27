@@ -133,9 +133,7 @@ const PracticeTask: React.FC<{
         <div>{visualizationTask.question}</div>
         <div className="font-bold">Answer: </div>
         <div className="mb-4">
-          Input only a number. Do <u>not</u> use any special symbols (eg. $, %).
-          The submission button will be disabled if you input anything other
-          than a number.
+          Input only a number.
         </div>
         <div>
           Please try to be as accurate as possible! You may use decimals in your
