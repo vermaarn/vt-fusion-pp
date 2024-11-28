@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
+import FullscreenImage from "../components/FullscreenImage";
 
 const QUESTION_LENGTH = 58;
-const TIME_LIMIT =  60 * 1000
+const TIME_LIMIT = 60 * 1000;
 
 const Task: React.FC<{
   tasks: IVisualizationTask[];
   addResponse: (object: Object) => void;
 }> = ({ tasks, addResponse }) => {
-
   const [currentProgress, setCurrentProgress] = useState(
     (1 * 100) / QUESTION_LENGTH
   );
@@ -35,14 +35,13 @@ const Task: React.FC<{
     setTimeElapsed(0);
   };
 
-
   useEffect(() => {
     const timeState = {
       timestamp_start: new Date().getTime(),
       local_time_start: new Date().toLocaleTimeString("en-US"),
     };
     setTimeState(timeState);
-    startTimer()
+    startTimer();
   }, [currentTaskIndex]);
 
   useEffect(() => {
@@ -66,13 +65,13 @@ const Task: React.FC<{
     return () => clearInterval(interval);
   }, [timerActive, timeElapsed]);
 
-  useEffect(() => {
-    if (timeElapsed > TIME_LIMIT) {
-      alert("Time is up. Let's move on to the next question!")
-      setAnswer("<TIMEOUT>")
-      onSubmitClick()
-    }
-  }, [timeElapsed])
+  // useEffect(() => {
+  //   if (timeElapsed > TIME_LIMIT) {
+  //     alert("Time is up. Let's move on to the next question!");
+  //     setAnswer("<TIMEOUT>");
+  //     onSubmitClick();
+  //   }
+  // }, [timeElapsed]);
 
   const onSubmitClick = async () => {
     if (answer === null && timeElapsed < TIME_LIMIT) {
@@ -83,11 +82,10 @@ const Task: React.FC<{
     stopTimer();
 
     const uploadTaskAudio = async () => {
-
       if (!timeState) {
         return;
       }
-      console.log('uploading')
+      console.log("uploading");
       const order_id = `order${currentTaskIndex + 1}`;
 
       const timestamp_end = new Date().getTime();
@@ -108,7 +106,7 @@ const Task: React.FC<{
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
         setCurrentProgress(currentProgress + (1 * 100) / QUESTION_LENGTH);
-        console.log("AAA")
+        console.log("AAA");
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
@@ -127,8 +125,6 @@ const Task: React.FC<{
     return <div>Loading...</div>;
   }
 
- 
-
   return (
     <div
       key={currentTaskIndex}
@@ -144,14 +140,17 @@ const Task: React.FC<{
         You might have to wait couple of seconds for the graph to load.
       </p>
       <div className="mt-6">
-        You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit your response!{""} Here's how long it's been so far:{" "}
+        You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
+        your response!{""} Here's how long it's been so far:{" "}
         <span className="text-blue-400">
           {Math.floor(timeElapsed / 1000)} seconds{""}.
         </span>
       </div>
 
       <div className="mt-8 pt-2">
-        <div>Current progress: {currentTaskIndex + 1} / {tasks.length} </div>
+        <div>
+          Current progress: {currentTaskIndex + 1} / {tasks.length}{" "}
+        </div>
         <div className="bg-gray-300 rounded-lg">
           <div
             className="bg-green-300 h-4 rounded-lg"
@@ -167,22 +166,29 @@ const Task: React.FC<{
         style={{ width: "800px" }}
         className="flex flex-col border mx-auto p-6 bg-white rounded-lg shadow-lg mt-6"
       >
-        <img
+        {/* <img
           key={visualizationTask.image_link}
           className="mx-auto"
           style={{ maxWidth: "700px", maxHeight: "500px" }}
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
+        /> */}
+        <div style={{ maxWidth: "700px", maxHeight: "500px" }}>
+        <FullscreenImage
+          key={visualizationTask.image_link}
+          src={visualizationTask.image_link}
+          alt={visualizationTask.image_link}
         />
+        </div>
         <div className="font-bold">Question: </div>
         <div>{visualizationTask.question}</div>
         <div className="font-bold">Answer: </div>
-        <div className="mb-4">
-              Please select one of the choices below.
-            </div>
-            <div className="space-y-4 mt-4 mx-auto w-full text-center">
-              { visualizationTask.text_input_type === "multiple_choice_question" && Array.from({ length: 10 }, (_, i) => `mc${i + 1}`).map((mc_str, idx) => {
-                const option_labels = Array.from("ABCDEFGHIJ")
+        <div className="mb-4">Please select one of the choices below.</div>
+        <div className="space-y-4 mt-4 mx-auto w-full text-center">
+          {visualizationTask.text_input_type === "multiple_choice_question" &&
+            Array.from({ length: 10 }, (_, i) => `mc${i + 1}`).map(
+              (mc_str, idx) => {
+                const option_labels = Array.from("ABCDEFGHIJ");
                 const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
                 const option = visualizationTask[mc_num];
                 if (option && option !== "NaN" && option != "Skip") {
@@ -196,14 +202,16 @@ const Task: React.FC<{
                           : "bg-gray-200 hover:bg-orange-200"
                       }`}
                     >
-                      <b className="flex mx-4">{option_labels[idx]}. {" "}</b> {" "} {option}
+                      <b className="flex mx-4">{option_labels[idx]}. </b>{" "}
+                      {option}
                     </div>
                   );
                 } else {
                   return <></>;
                 }
-              })}
-            </div>
+              }
+            )}
+        </div>
 
         {
           <button
