@@ -20,7 +20,7 @@ let condition_iteration = 0;
 let conditions_completed = [];
 
 export class AnswerController {
-  private num_items = 58;
+  private num_items = 56;
   private stimuli_dir: string;
 
   constructor() {
@@ -52,10 +52,10 @@ export class AnswerController {
           // console.log(this.conditions);
           // Handle the parsed data here
           sendHttpOk(res, { tasks: conditions });
-          // condition_iteration += 1
-          // if (condition_iteration === 5) {
-          //   condition_iteration = 0
-          // }
+          condition_iteration += 1
+          if (condition_iteration === 4) {
+            condition_iteration = 0
+          }
         });
 
       // node read csv file
