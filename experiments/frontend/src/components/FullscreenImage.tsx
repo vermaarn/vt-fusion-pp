@@ -7,6 +7,7 @@ interface FullscreenImageProps {
 
 const ZoomInIcon: React.FC = () => (
 <svg
+    className=""
   xmlns="http://www.w3.org/2000/svg"
   viewBox="0 0 24 24"
   fill="none"
@@ -14,8 +15,8 @@ const ZoomInIcon: React.FC = () => (
   strokeWidth="2"
   strokeLinecap="round"
   strokeLinejoin="round"
-  width="24"
-  height="24"
+  width="32"
+  height="32"
 >
   <path d="M3 8V5a2 2 0 0 1 2-2h3" />
   <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
@@ -42,7 +43,7 @@ const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
 
   return (
     <div className="">
-      <div onClick={handleImageClick} className="flex mx-auto cursor-zoom-in text-gray-800 hover:text-gray-500 hover:outline-gray-500 hover:shadow-md transition duration-200">
+      <div  className="flex mx-auto text-gray-800 hover:text-gray-500 hover:outline-gray-500  transition duration-200">
         <img
           src={src}
           alt={alt}
@@ -50,7 +51,7 @@ const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
           className="rounded-lg mx-auto"
         />
         {/* Zoom Icon */}
-        <div className="rounded-full p-2">
+        <div onClick={handleImageClick} className="rounded-lg p-2 cursor-pointer h-full bg-gray-100 hover:bg-gray-200 ">
           <ZoomInIcon />
         </div>
       </div>

@@ -35,6 +35,7 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
   const [classesTaken, setClassesTaken] = useState({});
   const [experience, setExperience] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [colorBlindness, setColorBlindness] = useState("")
   // const [responseUploaded, setResponseUploaded] = useState(false);
   const navigate = useNavigate();
 
@@ -42,7 +43,9 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
     // Cehck if all fields are filled
     if (
       education === "" ||
-      graphMakingFrequency === "" 
+      graphMakingFrequency === "" ||
+      colorBlindness === "" ||
+      Object.keys(classesTaken).length === 0
     ) {
       alert("Please fill out all fields.");
       return;
@@ -86,12 +89,26 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
         All the questions require a response!
       </p>
       <p>
+        Did it ever seem like there were parts of a graph that were the same color that should have appeared <br /> in different colors?
+        <span className="text-red-500">{" "}* (required)</span>
+        <select
+          className="bg-gray-200 px-2 py-2 ml-2 rounded-md w-32"
+          value={colorBlindness}
+          onChange={(e) => setColorBlindness(e.target.value)}
+        >
+          <option value="">---</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </p>
+      <p>
         What is the highest academic degree you have attained?{" "}
         <span className="text-red-500">* (required)</span>
         <select
           className="bg-gray-200 px-2 py-2 ml-2 rounded-md"
           onChange={(e) => setEducation(e.target.value)}
         >
+          <option value="">---</option>
           <option value="none">None</option>
           <option value="shs">Some high-school</option>
           <option value="hsd">High school diploma</option>
@@ -132,7 +149,7 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
           className="bg-gray-200 px-2 py-2 ml-2 rounded-md"
           onChange={(e) => setGraphMakingFrequency(e.target.value)}
         >
-          <option value="">Select</option>
+          <option value="">---</option>
           <option value="1">Not comfortable</option>
           <option value="2">Somewhat comfortable</option>
           <option value="3">Comfortable</option>

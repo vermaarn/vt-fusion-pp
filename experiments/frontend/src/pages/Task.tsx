@@ -4,7 +4,7 @@ import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
 
-const QUESTION_LENGTH = 58;
+const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
 
 const Task: React.FC<{
