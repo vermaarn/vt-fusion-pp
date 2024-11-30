@@ -10,47 +10,34 @@ tests = [
     "wainer" # 32 items
 ]
 
-SPLITS = 6
+SPLITS = 4
 
 def assign_balanced_partitions(df, group_columns):
     """
-    Assign balanced partitions to a DataFrame while ensuring:
+    Assign balanced partitions to a DataFrame (in 'partition_group' column) while ensuring:
     - Each partition has at least `min_items`.
     - No partition has more than `min_items + 1`.
     """
     # Shuffle the DataFrame for randomness
     df = df.sample(frac=1, random_state=42).reset_index(drop=True)
-    
-    # Initialize partition counts
-    partition_counts = {i: 0 for i in range(0, SPLITS)}
-    partitions = []
+    df["partition_group"] = -1 # for debugging reasons
+    min_items = len(df)
 
-    # Group by specified columns
-    grouped = df.groupby(group_columns)
-    min_items = len(df) // SPLITS
-    
-    for _, group in grouped:
-        for _, row in group.iterrows():
-            # Find partitions that are eligible
-            eligible_partitions = [
-                p for p, count in partition_counts.items()
-                if count < min_items or count < min_items + 1
-            ]
-            
-            # Prioritize partitions with fewer than min_items
-            if any(partition_counts[p] < min_items for p in eligible_partitions):
-                eligible_partitions = [
-                    p for p in eligible_partitions if partition_counts[p] < min_items
-                ]
-            
-            # Assign to the first eligible partition
-            partition = eligible_partitions[0]
-            partitions.append((row.name, partition))
-            partition_counts[partition] += 1
-    
-    # Assign partition labels back to the DataFrame
-    partition_map = dict(partitions)
-    df['partition_group'] = df.index.map(partition_map)
+    groups = df.groupby(group_columns)
+
+    i = 0
+    curr_i = 0 
+    for _, group in groups:
+        group_indices = group.index
+        group_partition = [] 
+        while i < len(group_indices):
+            group_partition.append(curr_i % SPLITS)
+            i += 1
+            curr_i += 1
+
+        i = 0
+        df.loc[group_indices, "partition_group"] = group_partition
+
     
     return df
 
@@ -66,35 +53,29 @@ def add_split_idx_df(orig_df, test_type):
 
     elif test_type == 'vlat':
         df = assign_balanced_partitions(df, "chart_type")
-       
+        swap_arr = df['partition_group'].tolist()
+        i = 0
+        while swap_arr[i] != 0:
+            i += 1
+        swap_arr[i] = 2
+        df['partition_group'] = swap_arr
+
     elif test_type == 'calvi':
         df['trick'] = df.apply(lambda r : r['image_file'].startswith("T"), axis=1)
         df = assign_balanced_partitions(df, ["chart_type", "trick"])
-        # df_trick = df[df['trick'] == 1].sample(frac=1, random_state=42).reset_index(drop=True)
-        # df_reg = df[df['trick'] == 0].sample(frac=1, random_state=42).reset_index(drop=True)
+        swap_arr = df['partition_group'].tolist()
 
-        # df_reg['partition_group'] = (
-        #     df_reg.groupby("chart_type")
-        #     .cumcount()
-        #     .apply(lambda r: (r % SPLITS) + 1)
-        # )
-
-        # df_trick['partition_group'] = (
-        #     df_trick.groupby("chart_type")
-        #     .cumcount()
-        #     .apply(lambda r: (r % SPLITS) + 1)
-        # )
-
-        # df = pd.concat([df_reg, df_trick]).reset_index(drop=True)
 
     elif test_type == 'ggr-mc':
 
         df = assign_balanced_partitions(df, "chart_type")
         swap_arr = df['partition_group'].tolist()
         if SPLITS == 3:
-            swap_arr[0] = 2 # group 2 needs 1 more item
-        # elif SPLITS == 6:
-        #     swap_arr[0] = 5
+            swap_arr[SPLITS-1] = 2 # group 2 needs 1 more item
+        elif SPLITS == 4:
+            swap_arr[SPLITS-1] = 3
+        elif SPLITS == 6:
+            swap_arr[SPLITS-1] = 5
         df['partition_group'] = swap_arr
 
 
