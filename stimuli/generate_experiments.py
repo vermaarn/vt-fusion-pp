@@ -108,8 +108,17 @@ def save_all_tests():
     })
     
     test_dfs = test_dfs.sort_values(by=["partition_group", "test_type"])
-    
-    test_dfs.to_csv("./experiments.csv")
+
+    return test_dfs
+
+def save_multiple_tests():
+    dfs = []
+    for _ in range(5):
+        test_dfs = save_all_tests()
+        dfs.append(test_dfs)
+
+    dfs = pd.concat(dfs)
+    dfs.to_csv("./experiments.csv")
     
 
-save_all_tests()
+save_multiple_tests()
