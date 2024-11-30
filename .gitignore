@@ -166,3 +166,4 @@ venv.bak/
 .mypy_cache/
 experiments_old.csv
 analysis/nmf_matrix/fvu_df.csv
+stimuli/examine.ipynb

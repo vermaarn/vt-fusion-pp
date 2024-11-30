@@ -5,7 +5,7 @@ import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
 
 const QUESTION_LENGTH = 58;
-const TIME_LIMIT = 60 * 1000;
+const TIME_LIMIT = 90 * 1000;
 
 const Task: React.FC<{
   tasks: IVisualizationTask[];
@@ -65,13 +65,13 @@ const Task: React.FC<{
     return () => clearInterval(interval);
   }, [timerActive, timeElapsed]);
 
-  // useEffect(() => {
-  //   if (timeElapsed > TIME_LIMIT) {
-  //     alert("Time is up. Let's move on to the next question!");
-  //     setAnswer("<TIMEOUT>");
-  //     onSubmitClick();
-  //   }
-  // }, [timeElapsed]);
+  useEffect(() => {
+    if (timeElapsed > TIME_LIMIT) {
+      alert("Time is up. Let's move on to the next question!");
+      setAnswer("<TIMEOUT>");
+      onSubmitClick();
+    }
+  }, [timeElapsed]);
 
   const onSubmitClick = async () => {
     if (answer === null && timeElapsed < TIME_LIMIT) {
@@ -137,7 +137,7 @@ const Task: React.FC<{
         and as accurately as you can.
       </p>
       <p className="mt-4">
-        You might have to wait couple of seconds for the graph to load.
+        You might have to wait for a couple of seconds for the image to load.
       </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
@@ -163,7 +163,7 @@ const Task: React.FC<{
         <br />
       </div>
       <div
-        style={{ width: "800px" }}
+        style={{ width: "1200px" }}
         className="flex flex-col border mx-auto p-6 bg-white rounded-lg shadow-lg mt-6"
       >
         {/* <img
@@ -173,7 +173,7 @@ const Task: React.FC<{
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
         /> */}
-        <div style={{ maxWidth: "700px", maxHeight: "500px" }}>
+        <div >
         <FullscreenImage
           key={visualizationTask.image_link}
           src={visualizationTask.image_link}

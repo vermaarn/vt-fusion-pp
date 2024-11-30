@@ -46,13 +46,13 @@ const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
         <img
           src={src}
           alt={alt}
-          style={{ maxWidth: "700px", maxHeight: "500px" }}
-          className="rounded-lg"
+          style={{ maxWidth: "1000px", maxHeight: "600px" }}
+          className="rounded-lg mx-auto"
         />
         {/* Zoom Icon */}
-        {!isFullscreen && <div className="rounded-full ml-2">
+        <div className="rounded-full p-2">
           <ZoomInIcon />
-        </div>}
+        </div>
       </div>
       {isFullscreen && (
         <div
