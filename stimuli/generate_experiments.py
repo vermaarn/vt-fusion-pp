@@ -86,22 +86,30 @@ def add_split_idx_df(orig_df, test_type):
 
 def save_all_tests():
     test_dfs = []
-    for test in tests:
+    test_order = list(range(len(tests)))
+    rng.shuffle(test_order)
+
+    for i, test in enumerate(tests):
         test_df = pd.read_csv(f"https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/{test}/questions.csv")
         test_df = test_df.rename(columns={'graph_type': 'chart_type'})
         test_df['text_input_type'] = 'multiple_choice_question'
-        test_df['test_type'] = test
+        test_df['test_type'] = str(test_order[i]) + "_" + test
+        
         test_df = add_split_idx_df(test_df, test_type=test)
-        test_df = test_df.sample(frac=1, random_state=42).reset_index(drop=True)
+        # test_df = test_df.sample(frac=1, random_state=42).reset_index(drop=True)
         test_dfs.append(test_df)
         
-    test_dfs = pd.concat(test_dfs)
+    test_dfs = pd.concat(test_dfs).reset_index(drop=True)
+    print(test_dfs[['partition_group']].value_counts().reset_index())
+
     test_dfs = test_dfs.replace({
         "TRUE": "True",
         "FALSE": "False"
     })
     
-    test_dfs.sort_values(by="partition_group").to_csv("./experiments.csv")
+    test_dfs = test_dfs.sort_values(by=["partition_group", "test_type"])
+    
+    test_dfs.to_csv("./experiments.csv")
     
 
 save_all_tests()
