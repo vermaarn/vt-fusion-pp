@@ -51,8 +51,9 @@ const Instructions: React.FC<{
       <h2 className="text-2xl font-bold">Consent</h2>
       <p>
         By following the instructions, you are participating in a study being
-        performed by researchers at Stanford University's Psychology Department.
-        If you have questions about this research, please contact us at{" "}
+        performed by researchers in the Department of Psychology at Stanford
+        University. If you have questions about this research, please contact us
+        at{" "}
         <a
           className="text-blue-700 underline"
           href="mailto:cogtoolslab.requester@gmail.com"
@@ -92,7 +93,9 @@ const Instructions: React.FC<{
         <span> I have read and agree with the above.</span>
       </p>
 
-      <h2 className="text-2xl font-bold">Before you start, please answer the following question: </h2>
+      <h2 className="text-2xl font-bold">
+        Before you start, please answer the following question:{" "}
+      </h2>
       <p>What is the purpose of this study?</p>
       <div className="ml-6">
         <p>

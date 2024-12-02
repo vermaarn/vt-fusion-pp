@@ -7,6 +7,14 @@ import FullscreenImage from "../components/FullscreenImage";
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
 
+function shuffle(array: any[]) {
+  for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]]; // Swap elements
+  }
+  return array; // Return the shuffled array
+}
+
 const Task: React.FC<{
   tasks: IVisualizationTask[];
   addResponse: (object: Object) => void;
@@ -25,6 +33,8 @@ const Task: React.FC<{
     timestamp_start: number;
     local_time_start: string;
   }>();
+  const [mcArray, setMCArray] = useState(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`))
+
 
   const startTimer = () => {
     setTimerActive(true);
@@ -118,8 +128,23 @@ const Task: React.FC<{
 
   useEffect(() => {
     setVisualizationTask(tasks[currentTaskIndex]);
-    console.log("Starting record");
   }, [currentTaskIndex]);
+
+  useEffect(() => {
+    const arr: any = shuffle(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)).map((mc_str) => {
+      if (!visualizationTask) {
+        return
+      }
+      const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
+      const option = visualizationTask[mc_num];
+      if (option === "NaN" || option === "Skip" || option === undefined) {
+        return ""
+      }
+      return option
+    }).filter((r) => r !== "")
+
+    setMCArray(arr)
+  }, [visualizationTask])
 
   if (!visualizationTask) {
     return <div>Loading...</div>;
@@ -135,9 +160,6 @@ const Task: React.FC<{
       <p className="mt-4">
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.
-      </p>
-      <p className="mt-4">
-        You might have to wait for a couple of seconds for the image to load.
       </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
@@ -186,11 +208,8 @@ const Task: React.FC<{
         <div className="mb-4">Please select one of the choices below.</div>
         <div className="space-y-4 mt-4 mx-auto w-full text-center">
           {visualizationTask.text_input_type === "multiple_choice_question" &&
-            Array.from({ length: 10 }, (_, i) => `mc${i + 1}`).map(
-              (mc_str, idx) => {
+            mcArray.map((option, idx) => {
                 const option_labels = Array.from("ABCDEFGHIJ");
-                const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
-                const option = visualizationTask[mc_num];
                 if (option && option !== "NaN" && option != "Skip") {
                   return (
                     <div

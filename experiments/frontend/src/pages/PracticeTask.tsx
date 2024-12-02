@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
+import FullscreenImage from "../components/FullscreenImage";
 
 const visualizationTask: IVisualizationTask = {
   image_link:
-    "https://datavis-verbal-reasoning.s3.us-west-2.amazonaws.com/images/penguin_pie_chart.svg",
+    "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/penguin_pie_chart.svg",
   question:
     "How many times larger is the population of Adelie penguins compared to that of Chinstrap penguins?",
   units: "times",
@@ -13,34 +14,34 @@ const visualizationTask: IVisualizationTask = {
     "This is a practice round for you to try out before starting the study. Because graphs can be complicated to look at, you'll be shown a description about the graph above the image. There will be a question just below the image.",
   task_id: "practice",
   set_id: "practice",
-  text_input_type: "numerical_cho",
+  text_input_type: "multiple_choice_question",
 };
+
+const TIME_LIMIT = 90 * 1000
 
 const PracticeTask: React.FC<{
   nextUrl: string;
   addResponse: (object: Object) => void;
-}> = ({
-  nextUrl,
-  addResponse,
-}) => {
+}> = ({ nextUrl, addResponse }) => {
+  const mcArray: string[] = ['2', '2.22', '3', '4'];
   const navigate = useNavigate();
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [timerActive, setTimerActive] = useState(false);
-  const [answer, setAnswer] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<string | null>(null);
   const [timeState, setTimeState] = useState<{
     timestamp_start: number;
     local_time_start: string;
     time_limit: number;
-  }>()
+  }>();
 
-  useEffect(() => { 
+  useEffect(() => {
     const timeState = {
       timestamp_start: new Date().getTime(),
-      local_time_start: new Date().toLocaleTimeString('en-US'),
+      local_time_start: new Date().toLocaleTimeString("en-US"),
       time_limit: 20000,
     };
-    setTimeState(timeState)
-  }, [])
+    setTimeState(timeState);
+  }, []);
 
   useEffect(() => {
     let interval: any = 0;
@@ -69,10 +70,18 @@ const PracticeTask: React.FC<{
     startTimer();
   }, []);
 
+  useEffect(() => {
+    if (timeElapsed > TIME_LIMIT) {
+      alert("Time is up. Let's move on to the next question!");
+      setAnswer("<TIMEOUT>");
+      onSubmitClick();
+    }
+  }, [timeElapsed]);
+
   const uploadTaskAudio = async () => {
     const task_id = visualizationTask?.task_id;
 
-    if ( !task_id || !timeState) {
+    if (!task_id || !timeState) {
       return;
     }
     const order_id = `order0`;
@@ -84,16 +93,14 @@ const PracticeTask: React.FC<{
         answer,
         time_elapsed: timestamp_end - timeState.timestamp_start,
         ...timeState,
-        local_time_end: new Date().toLocaleTimeString('en-US'),
+        local_time_end: new Date().toLocaleTimeString("en-US"),
         timestamp_end: new Date().getTime(),
       },
     });
     navigate(nextUrl);
   };
 
-  const onSubmitClick: React.MouseEventHandler<
-    HTMLButtonElement
-  > = async () => {
+  const onSubmitClick = async () => {
     if (answer === null) {
       alert("Please input a number before submitting.");
       return;
@@ -101,54 +108,58 @@ const PracticeTask: React.FC<{
     stopTimer();
     uploadTaskAudio();
     window.scrollTo(0, 0);
-
-    if (answer) {
-      const correctAnswer = 2.22;
-      const diff = Math.abs(correctAnswer - answer);
-      const answerDiff = Math.round(diff * 100) / 100;
-      alert(
-        `The correct answer is ${correctAnswer} times. You were off by around ${answerDiff} from the answer. `
-      );
-    }
   };
 
   return (
-    <div id="overall" className="px-20 py-10 flex flex-col">
+    <div id="overall" className="px-20 py-10 flex flex-col space-y-2">
       <h1 className="text-4xl font-bold">What does this graph say?</h1>
       <p className="mt-4">
-        Take a look at the graph below and try to answer the question as quickly and as accurately as you can.
-        <br /> 
+        Take a look at the graph below and try to answer the question as quickly
+        and as accurately as you can.
       </p>
+      <div className="">
+        You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
+        your response!{""} Here's how long it's been so far:{" "}
+        <span className="text-blue-400">
+          {Math.floor(timeElapsed / 1000)} seconds{""}.
+        </span>
+      </div>
+
       <div
-        style={{ width: "900px" }}
+        style={{ width: "1200px" }}
         className="flex flex-col border mx-auto p-6 bg-white rounded-lg shadow-lg mt-6"
       >
-        <img
-          className="mx-auto"
-          style={{ width: "800px", height: "500px" }}
+         <FullscreenImage
+          key={visualizationTask.image_link}
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
         />
         <div className="font-bold">Question: </div>
         <div>{visualizationTask.question}</div>
         <div className="font-bold">Answer: </div>
-        <div className="mb-4">
-          Input only a number.
-        </div>
-        <div>
-          Please try to be as accurate as possible! You may use decimals in your
-          response.
-        </div>
-        <div>
-          <input
-            onChange={(e) => setAnswer(parseFloat(e.target.value))}
-            className="border border-black px-2 rounded-sm"
-            type="number"
-          />{" "}
-          {" " + visualizationTask.units}
+        <div className="mb-4">Please select one of the choices below.</div>
+        <div className="space-y-4 mt-4 mx-auto w-full text-center">
+          {visualizationTask.text_input_type === "multiple_choice_question" &&
+            mcArray.map((option, idx) => {
+              const option_labels = Array.from("ABCDEFGHIJ");
+
+              return (
+                <div
+                  key={option}
+                  onClick={() => setAnswer(option)}
+                  className={`flex justify-left mx-auto py-2 w-1/2 text-left my-auto cursor-pointer rounded-lg align-middle ${
+                    answer === option
+                      ? "bg-orange-300"
+                      : "bg-gray-200 hover:bg-orange-200"
+                  }`}
+                >
+                  <b className="flex mx-4">{option_labels[idx]}. </b> {option}
+                </div>
+              );
+            })}
         </div>
 
-        {(
+        {
           <button
             // disabled={Math.floor(timeElapsed / 1000) < 20 || answer === null}
             onClick={onSubmitClick}
@@ -160,7 +171,7 @@ const PracticeTask: React.FC<{
           >
             Submit Answer
           </button>
-        )}
+        }
       </div>
     </div>
   );
