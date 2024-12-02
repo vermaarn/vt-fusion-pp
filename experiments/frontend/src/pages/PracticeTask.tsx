@@ -23,7 +23,7 @@ const PracticeTask: React.FC<{
   nextUrl: string;
   addResponse: (object: Object) => void;
 }> = ({ nextUrl, addResponse }) => {
-  const mcArray: string[] = ['2', '2.22', '3', '4'];
+  const mcArray: string[] = ['2', '2.22', '3', '3.22'];
   const navigate = useNavigate();
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [timerActive, setTimerActive] = useState(false);
@@ -112,7 +112,7 @@ const PracticeTask: React.FC<{
 
   return (
     <div id="overall" className="px-20 py-10 flex flex-col space-y-2">
-      <h1 className="text-4xl font-bold">What does this graph say?</h1>
+      <h1 className="text-4xl font-bold">Let's Practice: What does this graph say?</h1>
       <p className="mt-4">
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.

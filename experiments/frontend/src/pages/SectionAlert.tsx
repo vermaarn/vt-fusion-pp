@@ -23,8 +23,7 @@ const SectionAlert: React.FC<ISectionAlertProps> = ({  nextUrl }) => {
       <div className="my-auto">
         <div className="mx-auto text-4xl">
           {/* {text} */}
-          Let's get started with the real questions. <br /> 
-          You won't be told the correct answer after writing your responses.
+          Let's get started with the real questions!
         </div>
         <button
           onClick={onClickContinue}

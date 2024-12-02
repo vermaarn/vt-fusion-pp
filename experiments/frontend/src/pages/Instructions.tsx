@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const protocolUnderstanding = [
-  "To understand why many data visualizations are often misleading.",
+  "To understand why graphs are often misleading.",
   "To understand how people read graphs.",
   "To write incorrect answers.",
-  "To understand how people think about data.",
+  "To understand how people think about numbers.",
 ];
 
 const Instructions: React.FC<{
@@ -45,7 +45,7 @@ const Instructions: React.FC<{
         people read graphs.
       </p>
       <p>
-        Over the next 20 minutes or so, we'll show you a few different graphs
+        Over the next 60 minutes or so, we'll show you a few different graphs
         and ask you some questions about them.
       </p>
       <h2 className="text-2xl font-bold">Consent</h2>
