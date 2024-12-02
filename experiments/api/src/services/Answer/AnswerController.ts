@@ -97,7 +97,7 @@ export class AnswerController {
           study_start_timestamp,
           parsed_params,
           survey,
-          order,
+          order: order[0],
         });
         // console.log(newAnswer)
 

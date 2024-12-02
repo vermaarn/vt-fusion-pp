@@ -56,6 +56,7 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
         graphMakingFrequency,
         experience,
         classesTaken,
+        colorBlindness
       },
       study_end_timestamp: new Date().getTime() 
     });
@@ -89,7 +90,7 @@ const EndSurvey: React.FC<IEndSurveyProps> = ({
         All the questions require a response!
       </p>
       <p>
-        Did it ever seem like there were parts of a graph that were the same color that should have appeared <br /> in different colors?
+        Did it ever seem like there were parts of a graph that were the same color that should have appeared in different colors?
         <span className="text-red-500">{" "}* (required)</span>
         <select
           className="bg-gray-200 px-2 py-2 ml-2 rounded-md w-32"
