@@ -99,7 +99,7 @@ export class AnswerController {
           survey,
           order,
         });
-        console.log(newAnswer)
+        // console.log(newAnswer)
 
         if (newAnswer) {
           sendHttpCreated(res, "Study response profile created");
