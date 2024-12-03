@@ -3,7 +3,7 @@ import { Schema, Document, model } from "mongoose";
 export interface IAnswer extends Document {
   parsed_params: Object;
   survey: Object;
-  order: Object[];
+  order: Object;
   study_end_timestamp: Number,
   study_start_timestamp: Number,
 }
@@ -11,7 +11,7 @@ export interface IAnswer extends Document {
 export const AnswerSchema = new Schema({
   parsed_params: { type: Object },
   survey: { type: Object },
-  order: {type: [Object]},
+  order: {type: Object},
   study_end_timestamp: {type: Number},
   study_start_timestamp: {type: Number},
   // question: { type: String },
