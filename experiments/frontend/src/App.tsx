@@ -12,7 +12,7 @@ import PracticeTask from "./pages/PracticeTask";
 // import { useResponse } from "./hooks/useResponse";
 
 function App() {
-    const { addResponse, uploadResponse } = useResponse();
+    const { addResponse, uploadResponse, getResponse } = useResponse();
   const params = useURLParameters(addResponse);
   const { tasks } = useFetchTasks("/api/condition");
 
@@ -85,6 +85,7 @@ function App() {
           element={
             <Task
               tasks={tasks || []}
+              getResponse={getResponse}
               addResponse={addResponse}
             />
           }

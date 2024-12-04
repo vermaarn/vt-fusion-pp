@@ -6,7 +6,6 @@ import FullscreenImage from "../components/FullscreenImage";
 import "./keyframes.css";
 import ConfettiButton from "../components/ConfettiButton";
 import Candle1 from "../components/Candle1";
-import BlockDivider from "./BlockDivider";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
@@ -22,7 +21,8 @@ function shuffle(array: any[]) {
 const Task: React.FC<{
   tasks: IVisualizationTask[];
   addResponse: (object: Object) => void;
-}> = ({ tasks, addResponse }) => {
+  getResponse: () => Object;
+}> = ({ tasks, addResponse, getResponse }) => {
   const [currentProgress, setCurrentProgress] = useState(
     (1 * 100) / QUESTION_LENGTH
   );
@@ -41,8 +41,8 @@ const Task: React.FC<{
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
   );
   const [showModal, setShowModal] = useState(false);
-  const [blockTest, setBlockTest] = useState("")
-  const [showBlockDivider, setShowBlockDivide] = useState(false)
+  const [blockTest, setBlockTest] = useState("");
+  const [showBlockDivider, setShowBlockDivide] = useState(false);
 
   const handleOpenModal = () => {
     setShowModal(true);
@@ -131,11 +131,8 @@ const Task: React.FC<{
       setAnswer(null);
 
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
-
         setCurrentTaskIndex(currentTaskIndex + 1);
         setCurrentProgress(currentProgress + (1 * 100) / QUESTION_LENGTH);
-        
-        
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
@@ -147,13 +144,13 @@ const Task: React.FC<{
 
   useEffect(() => {
     if (!visualizationTask?.test_type) {
-      return
+      return;
     }
     if (visualizationTask.test_type !== blockTest) {
-      setBlockTest(visualizationTask.test_type)
-      setShowBlockDivide(true)
+      setBlockTest(visualizationTask.test_type);
+      setShowBlockDivide(true);
     }
-  }, [visualizationTask])
+  }, [visualizationTask]);
 
   useEffect(() => {
     setVisualizationTask(tasks[currentTaskIndex]);
@@ -182,31 +179,47 @@ const Task: React.FC<{
   }
 
   if (showBlockDivider) {
-    const onClickBlockContinue: React.MouseEventHandler<HTMLButtonElement> = (e) => {
-      e.preventDefault()
-      setShowBlockDivide(false)
-    }
-    const test_items = tasks.filter(t => t.test_type === blockTest)
-    const num_test_items = test_items.length
-    const num_correct_items = 0
+    const onClickBlockContinue: React.MouseEventHandler<HTMLButtonElement> = (
+      e
+    ) => {
+      e.preventDefault();
+      setShowBlockDivide(false);
+    };
+    const test_items = tasks.filter((t) => t.test_type === blockTest);
+    const responses = getResponse();
+    const num_test_items = test_items.length;
+    const num_correct_items = 0;
 
-    return  <div
-    style={{ fontFamily: "Optima, sans-serif" }}
-    className="px-20 py-10 flex flex-col h-screen"
-  >
-    <div className="my-auto">
-      <div className="mx-auto text-4xl">
-        Great! You've just finished part N out of 5! 
-        In the previous part you answered {num_correct_items} / {num_test_items} correctly!
-      </div>
-      <button
+    return (
+      <div className="px-20 py-10 flex flex-col h-screen w-full">
+        <div className="my-auto ">
+          {/* <div className="w-1/2">
+            <img src="/images/section-divider.svg" className="w-full h-1/6" />
+          </div> */}
+          <div>
+            <div className="mx-auto text-4xl text-center space-y-12">
+              <div>
+                Great! You've just finished part{" "}
+                <span className="text-blue-600">N</span> out of{" "}
+                <span className="text-blue-600">5</span>!{" "}
+              </div>
+              <div>
+                In the previous part you answered{" "}
+                <span className="text-green-500">{num_correct_items}</span> out
+                of <span className="text-green-500">{num_test_items}</span>{" "}
+                correctly!
+              </div>
+            </div>
+          </div>
+        </div>
+        <button
           onClick={onClickBlockContinue}
-        className=" mt-6 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
-      >
-        Let's get started
-      </button>
-    </div>
-  </div>
+          className="w-full mt-32 h-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+        >
+          Let's get started
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -275,25 +288,25 @@ const Task: React.FC<{
                     key={option}
                     onClick={() => setAnswer(option)}
                     className={`
-                      ${answer === option ? "bg-[#ddf4ff] border-blue-400" : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"}
+                      ${
+                        answer === option
+                          ? "bg-[#ddf4ff] border-blue-400"
+                          : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"
+                      }
                       cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
                   >
                     <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
                       {option_labels[idx]}.
                     </p>
-                    <p className="w-full text-center text-gray-700">
-                      {option}
-                    </p>
+                    <p className="w-full text-center text-gray-700">{option}</p>
                   </div>
                 );
               } else {
                 return <></>;
               }
             })}
-     
         </div>
-        <ConfettiButton  onClickAction={onSubmitClick} />
-        
+        <ConfettiButton onClickAction={onSubmitClick} />
       </div>
     </div>
   );

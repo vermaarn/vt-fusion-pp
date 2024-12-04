@@ -13,6 +13,10 @@ export const useResponse = () => {
     });
   };
 
+  const getResponse = () => {
+    return response
+  }
+
   const uploadResponse = async () => {
     await fetch("/api/answer", {
       method: "POST",
@@ -23,5 +27,5 @@ export const useResponse = () => {
     });
   };
 
-  return { addResponse, uploadResponse };
+  return { addResponse, getResponse, uploadResponse };
 };
