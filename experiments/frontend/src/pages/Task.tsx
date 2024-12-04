@@ -3,14 +3,18 @@ import { useNavigate } from "react-router-dom";
 import "./task.css";
 import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
+import "./keyframes.css";
+import ConfettiButton from "../components/ConfettiButton";
+import Candle1 from "../components/Candle1";
+import BlockDivider from "./BlockDivider";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
 
 function shuffle(array: any[]) {
   for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]]; // Swap elements
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]]; // Swap elements
   }
   return array; // Return the shuffled array
 }
@@ -33,8 +37,20 @@ const Task: React.FC<{
     timestamp_start: number;
     local_time_start: string;
   }>();
-  const [mcArray, setMCArray] = useState(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`))
+  const [mcArray, setMCArray] = useState(
+    Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
+  );
+  const [showModal, setShowModal] = useState(false);
+  const [blockTest, setBlockTest] = useState("")
+  const [showBlockDivider, setShowBlockDivide] = useState(false)
 
+  const handleOpenModal = () => {
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
 
   const startTimer = () => {
     setTimerActive(true);
@@ -84,6 +100,7 @@ const Task: React.FC<{
   }, [timeElapsed]);
 
   const onSubmitClick = async () => {
+    handleOpenModal();
     if (answer === null && timeElapsed < TIME_LIMIT) {
       alert("Please pick an answer before submitting.");
       return;
@@ -114,9 +131,11 @@ const Task: React.FC<{
       setAnswer(null);
 
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
+
         setCurrentTaskIndex(currentTaskIndex + 1);
         setCurrentProgress(currentProgress + (1 * 100) / QUESTION_LENGTH);
-        console.log("AAA");
+        
+        
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
@@ -127,27 +146,67 @@ const Task: React.FC<{
   };
 
   useEffect(() => {
+    if (!visualizationTask?.test_type) {
+      return
+    }
+    if (visualizationTask.test_type !== blockTest) {
+      setBlockTest(visualizationTask.test_type)
+      setShowBlockDivide(true)
+    }
+  }, [visualizationTask])
+
+  useEffect(() => {
     setVisualizationTask(tasks[currentTaskIndex]);
   }, [currentTaskIndex]);
 
   useEffect(() => {
-    const arr: any = shuffle(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)).map((mc_str) => {
-      if (!visualizationTask) {
-        return
-      }
-      const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
-      const option = visualizationTask[mc_num];
-      if (option === "NaN" || option === "Skip" || option === undefined) {
-        return ""
-      }
-      return option
-    }).filter((r) => r !== "")
+    const arr: any = shuffle(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`))
+      .map((mc_str) => {
+        if (!visualizationTask) {
+          return;
+        }
+        const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
+        const option = visualizationTask[mc_num];
+        if (option === "NaN" || option === "Skip" || option === undefined) {
+          return "";
+        }
+        return option;
+      })
+      .filter((r) => r !== "");
 
-    setMCArray(arr)
-  }, [visualizationTask])
+    setMCArray(arr);
+  }, [visualizationTask]);
 
   if (!visualizationTask) {
     return <div>Loading...</div>;
+  }
+
+  if (showBlockDivider) {
+    const onClickBlockContinue: React.MouseEventHandler<HTMLButtonElement> = (e) => {
+      e.preventDefault()
+      setShowBlockDivide(false)
+    }
+    const test_items = tasks.filter(t => t.test_type === blockTest)
+    const num_test_items = test_items.length
+    const num_correct_items = 0
+
+    return  <div
+    style={{ fontFamily: "Optima, sans-serif" }}
+    className="px-20 py-10 flex flex-col h-screen"
+  >
+    <div className="my-auto">
+      <div className="mx-auto text-4xl">
+        Great! You've just finished part N out of 5! 
+        In the previous part you answered {num_correct_items} / {num_test_items} correctly!
+      </div>
+      <button
+          onClick={onClickBlockContinue}
+        className=" mt-6 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+      >
+        Let's get started
+      </button>
+    </div>
+  </div>
   }
 
   return (
@@ -195,53 +254,46 @@ const Task: React.FC<{
           src={visualizationTask.image_link}
           alt={visualizationTask.image_link}
         /> */}
-        <div >
-        <FullscreenImage
-          key={visualizationTask.image_link}
-          src={visualizationTask.image_link}
-          alt={visualizationTask.image_link}
-        />
+        <div>
+          <FullscreenImage
+            key={visualizationTask.image_link}
+            src={visualizationTask.image_link}
+            alt={visualizationTask.image_link}
+          />
         </div>
         <div className="font-bold">Question: </div>
         <div>{visualizationTask.question}</div>
         <div className="font-bold">Answer: </div>
         <div className="mb-4">Please select one of the choices below.</div>
-        <div className="space-y-4 mt-4 mx-auto w-full text-center">
+        <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
           {visualizationTask.text_input_type === "multiple_choice_question" &&
             mcArray.map((option, idx) => {
-                const option_labels = Array.from("ABCDEFGHIJ");
-                if (option && option !== "NaN" && option != "Skip") {
-                  return (
-                    <div
-                      key={option}
-                      onClick={() => setAnswer(option)}
-                      className={`flex justify-left mx-auto py-2 w-1/2 text-left my-auto cursor-pointer rounded-lg align-middle ${
-                        answer === option
-                          ? "bg-orange-300"
-                          : "bg-gray-200 hover:bg-orange-200"
-                      }`}
-                    >
-                      <b className="flex mx-4">{option_labels[idx]}. </b>{" "}
+              const option_labels = Array.from("ABCDEFGHIJ");
+              if (option && option !== "NaN" && option != "Skip") {
+                return (
+                  <div
+                    key={option}
+                    onClick={() => setAnswer(option)}
+                    className={`
+                      ${answer === option ? "bg-[#ddf4ff] border-blue-400" : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"}
+                      cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
+                  >
+                    <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
+                      {option_labels[idx]}.
+                    </p>
+                    <p className="w-full text-center text-gray-700">
                       {option}
-                    </div>
-                  );
-                } else {
-                  return <></>;
-                }
+                    </p>
+                  </div>
+                );
+              } else {
+                return <></>;
               }
-            )}
+            })}
+     
         </div>
-
-        {
-          <button
-            onClick={onSubmitClick}
-            className={
-              "bg-gray-300 hover:bg-gray-400 cursor-pointer px-4 py-2 mt-4 rounded-sm"
-            }
-          >
-            Submit Answer
-          </button>
-        }
+        <ConfettiButton  onClickAction={onSubmitClick} />
+        
       </div>
     </div>
   );

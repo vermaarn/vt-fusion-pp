@@ -1,5 +1,6 @@
 body {
-    background-color: #f8f0e3; /* Base color of old paper */
+    /* background-color: #f8f0e3;  */
+    background-color: rgba(253, 187, 116, 0.238);
     background-image:
         radial-gradient(circle, #f7f4ee 20%, transparent 20%),
         radial-gradient(circle, #f7f4ee 20%, transparent 20%);

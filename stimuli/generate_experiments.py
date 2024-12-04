@@ -96,7 +96,6 @@ def save_all_tests():
         test_df['test_type'] = str(test_order[i]) + "_" + test
         
         test_df = add_split_idx_df(test_df, test_type=test)
-        # test_df = test_df.sample(frac=1, random_state=42).reset_index(drop=True)
         test_dfs.append(test_df)
         
     test_dfs = pd.concat(test_dfs).reset_index(drop=True)
@@ -113,7 +112,7 @@ def save_all_tests():
 
 def save_multiple_tests():
     dfs = []
-    for _ in range(5):
+    for p in range(5):
         test_dfs = save_all_tests()
         dfs.append(test_dfs)
 
