@@ -18,13 +18,15 @@ const ConfettiButton: React.FC<{onClickAction: () => Promise<void>}> = ({onClick
       confetti({
         ...opts,
         particleCount: Math.floor(200 * particleRatio),
+        scalar: 1.4
       });
     };
 
+    const additionalVelocity = 20
     const confettiExplosion = () => {
       fire(0.25, {
         spread: 26,
-        startVelocity: 55,
+        startVelocity: 65 + additionalVelocity,
         origin,
       });
       fire(0.2, {
@@ -38,13 +40,13 @@ const ConfettiButton: React.FC<{onClickAction: () => Promise<void>}> = ({onClick
       });
       fire(0.1, {
         spread: 120,
-        startVelocity: 25,
+        startVelocity: 25 + additionalVelocity,
         decay: 0.92,
         origin,
       });
       fire(0.1, {
         spread: 120,
-        startVelocity: 45,
+        startVelocity: 45 + additionalVelocity,
         origin,
       });
     };

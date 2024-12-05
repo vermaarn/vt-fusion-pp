@@ -80,7 +80,7 @@ const Task: React.FC<{
   useEffect(() => {
     let interval = 0;
 
-    if (timerActive) {
+    if (timerActive && !showBlockDivider) {
       const startTime = Date.now() - timeElapsed;
       interval = setInterval(() => {
         const time = Date.now() - startTime;
@@ -89,7 +89,7 @@ const Task: React.FC<{
     }
 
     return () => clearInterval(interval);
-  }, [timerActive, timeElapsed]);
+  }, [timerActive, timeElapsed, showBlockDivider]);
 
   useEffect(() => {
     if (timeElapsed > TIME_LIMIT) {
@@ -185,22 +185,77 @@ const Task: React.FC<{
       e.preventDefault();
       setShowBlockDivide(false);
     };
-    const test_items = tasks.filter((t) => t.test_type === blockTest);
-    const responses = getResponse();
+
+    const responses: any = getResponse();
+    const mc: IVisualizationTask = responses[`order${currentTaskIndex}`];
+
+    if (!mc?.test_type) {
+      return (
+        <div className="px-20 py-10 flex flex-col h-screen w-full">
+          <div className="my-auto ">
+            {/* <div className="w-1/2">
+          <img src="/images/section-divider.svg" className="w-full h-1/6" />
+        </div> */}
+            <div>
+              <div className="mx-auto text-4xl text-center space-y-12">
+                <div>
+                  Great! You've just finished the warm up round! <br /> Let's
+                  get started with the real trial!
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={onClickBlockContinue}
+            className="w-full mt-32 h-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+          >
+            Let's get started
+          </button>
+        </div>
+      );
+    }
+
+    const test_items = tasks.filter((t) => t.test_type === mc.test_type);
     const num_test_items = test_items.length;
-    const num_correct_items = 0;
+    const block_items: boolean[] = Object.keys(responses)
+      .map((k) => {
+        if (responses[k]?.test_type === mc.test_type) {
+          return responses[k].correct_answer === responses[k].answer;
+        } else {
+          return false;
+        }
+      })
+      .filter((i) => i !== false);
+    const tests_completed: boolean[] = Array.from(
+      new Set(
+        Object.keys(responses).map((k) => {
+          return responses[k]?.test_type;
+        })
+      )
+    );
+    const block_count = tests_completed.length - 1;
+    console.log(tests_completed)
+    console.log("BLOCK", Object.keys(responses), block_items);
+
+    const num_correct_items = block_items.length - 1;
 
     return (
-      <div className="px-20 py-10 flex flex-col h-screen w-full">
-        <div className="my-auto ">
+      <div
+        id="task-container"
+        className="px-20 py-10 flex flex-col h-screen w-full"
+      >
+        <div className="h-full flex my-6">
           {/* <div className="w-1/2">
-            <img src="/images/section-divider.svg" className="w-full h-1/6" />
+            <img src="/images/section-divider.svg" className="h-fu" />
           </div> */}
-          <div>
+          <div className="w-1/4 justify-center my-auto ml-16">
+            <img src="/images/section-divider.svg" className="" />
+          </div>
+          <div className="justify-center my-auto">
             <div className="mx-auto text-4xl text-center space-y-12">
               <div>
                 Great! You've just finished part{" "}
-                <span className="text-blue-600">N</span> out of{" "}
+                <span className="text-blue-600">{block_count}</span> out of{" "}
                 <span className="text-blue-600">5</span>!{" "}
               </div>
               <div>
@@ -214,7 +269,7 @@ const Task: React.FC<{
         </div>
         <button
           onClick={onClickBlockContinue}
-          className="w-full mt-32 h-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+          className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
         >
           Let's get started
         </button>

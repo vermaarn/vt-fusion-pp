@@ -16,7 +16,9 @@ export interface IVisualizationTask {
   mc8?: string,
   mc9?: string,
   mc10?: string,
-  test_type?: string
+  test_type?: string,
+  correct_answer?: string,
+  order_id?: string
 }
 
 import { useState, useEffect } from "react";
