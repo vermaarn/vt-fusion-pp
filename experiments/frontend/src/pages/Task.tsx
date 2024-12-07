@@ -40,30 +40,82 @@ const Task: React.FC<{
   const [mcArray, setMCArray] = useState(
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
   );
-  const [showModal, setShowModal] = useState(false);
   const [blockTest, setBlockTest] = useState("");
   const [showBlockDivider, setShowBlockDivide] = useState(false);
   const [showItem, setShowItem] = useState(false);
+  const [lastResponseCorrectness, setLastResponseCorrectness] = useState(false);
+  const [blockLength, setBlockLength] = useState(0);
+  const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
 
   useEffect(() => {
-    if (timeElapsed === 5000) {
+    const responses: any = getResponse();
+    const mc: IVisualizationTask = tasks[currentTaskIndex];
+    const test_items = tasks.filter((t) => t.test_type === mc.test_type);
+
+    setBlockLength(test_items.length);
+    console.log(test_items, tasks, responses, "AAA")
+
+    const block_items: boolean[] = Object.keys(responses).map((k) => {
+      if (responses[k]?.test_type) {
+        return responses[k]?.test_type
+      }
+    }).filter(r => r !== undefined).filter(t => t === mc?.test_type)
+    console.log(block_items, responses, mc?.test_type)
+    
+    // .filter(k => responses[k]?.test_type !== mc.test_type)
+    console.log(block_items)
+      // .map((k) => {
+      //   if (responses[k]?.test_type === mc.test_type) {
+      //     return "";
+      //   } else {
+      //     return "";
+      //   }
+      // })
+      // .filter((i) => i !== "");
+    // const num_correct_items = block_items.length;
+    setBlockItemsCompleted(block_items.length);
+  }, [currentTaskIndex, getResponse]);
+
+  // useEffect(() => {
+  //   console.log(currentTaskIndex, "UPDA")
+  //   const responses: any = getResponse();
+
+  //   const mc: IVisualizationTask = responses[`order${currentTaskIndex}`];
+  //   const test_items = tasks.filter((t) => t.test_type === mc.test_type);
+  //   setBlockLength(test_items.length);
+
+  //   const block_items: boolean[] = Object.keys(responses)
+  //     .map((k) => {
+  //       if (responses[k]?.test_type === mc.test_type) {
+  //         return responses[k].correct_answer === responses[k].answer;
+  //       } else {
+  //         return "";
+  //       }
+  //     })
+  //     .filter((i) => i !== "");
+  //   const num_correct_items = block_items.length;
+  //   setBlockItemsCompleted(num_correct_items);
+  // }, [currentTaskIndex]);
+
+  useEffect(() => {
+    if (tasks[currentTaskIndex]?.correct_answer) {
+      setLastResponseCorrectness(
+        tasks[currentTaskIndex].correct_answer === answer
+      );
+      console.log(tasks[currentTaskIndex].correct_answer === answer);
+    }
+  }, [answer]);
+
+  useEffect(() => {
+    if (timeElapsed >= 5000) {
       setShowItem(true);
     }
   }, [timeElapsed]);
 
-  const handleOpenModal = () => {
-    setShowModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
-
   const startTimer = () => {
     setTimeout(() => {
       setTimerActive(true);
-    }, 2000 + 5000)
-    
+    }, 2000);
   };
 
   const stopTimer = () => {
@@ -110,7 +162,6 @@ const Task: React.FC<{
   }, [timeElapsed]);
 
   const onSubmitClick = async () => {
-    handleOpenModal();
     if (answer === null && timeElapsed < TIME_LIMIT) {
       alert("Please pick an answer before submitting.");
       return;
@@ -250,9 +301,6 @@ const Task: React.FC<{
       )
     );
     const block_count = tests_completed.length - 1;
-    console.log(tests_completed);
-    console.log("BLOCK", Object.keys(responses), block_items);
-
     const num_correct_items = block_items.length;
 
     return (
@@ -314,7 +362,7 @@ const Task: React.FC<{
 
       <div className="mt-8 pt-2">
         <div>
-          Current progress: {currentTaskIndex + 1} / {tasks.length}{" "}
+          Current progress: {blockItemsCompleted} / {blockLength}{" "}
         </div>
         <div className="bg-gray-300 rounded-lg">
           <div
@@ -338,7 +386,7 @@ const Task: React.FC<{
             alt={visualizationTask.image_link}
           />
         </div>
-        <div style={{ opacity: showItem ? 0 : 1 }}>
+        <div style={{ opacity: showItem ? 1 : 0 }}>
           <div className="font-bold">Question: </div>
           <div>{visualizationTask.question}</div>
           <div className="font-bold">Answer: </div>
@@ -373,12 +421,14 @@ const Task: React.FC<{
                 }
               })}
           </div>
-          <ConfettiButton isCorrect={
-            (tasks[currentTaskIndex].correct_answer === answer) && showBlockDivider
-            } onClickAction={onSubmitClick} />
+          <div style={{ opacity: showItem ? 1 : 0 }}>
+            <ConfettiButton
+              isCorrect={lastResponseCorrectness}
+              onClickAction={onSubmitClick}
+            />
+          </div>
         </div>
         {/* <Candle1 /> */}
-       
       </div>
     </div>
   );
