@@ -64,7 +64,7 @@ const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
             <img
               src={src}
               alt={alt}
-              className="h-3/4 mx-auto mt-10 rounded-lg cursor-zoom-out bg-white"
+              className="max-h-3/4 mx-auto mt-10 rounded-lg cursor-zoom-out bg-white"
             />
           </div>
           <button

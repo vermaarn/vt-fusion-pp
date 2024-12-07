@@ -1,7 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
+import "./responseModal.css";
+import Candle2 from "./Candle1";
 
-const ConfettiButton: React.FC<{onClickAction: () => Promise<void>}> = ({onClickAction}) => {
+const ConfettiButton: React.FC<{ onClickAction: () => Promise<void>, isCorrect: boolean }> = ({
+  onClickAction,
+  isCorrect
+}) => {
+  const [openModal, setOpenModal] = useState(true);
+
   const handleButtonClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const center = {
@@ -18,11 +25,11 @@ const ConfettiButton: React.FC<{onClickAction: () => Promise<void>}> = ({onClick
       confetti({
         ...opts,
         particleCount: Math.floor(200 * particleRatio),
-        scalar: 1.4
+        scalar: 1.4,
       });
     };
 
-    const additionalVelocity = 20
+    const additionalVelocity = 20;
     const confettiExplosion = () => {
       fire(0.25, {
         spread: 26,
@@ -50,19 +57,49 @@ const ConfettiButton: React.FC<{onClickAction: () => Promise<void>}> = ({onClick
         origin,
       });
     };
+    setOpenModal(true);
+    if (isCorrect) {
+      confettiExplosion();
+    }
+    
 
-    confettiExplosion();
-    await onClickAction()
+    await onClickAction();
   };
 
-  return (
+  useEffect(() => {
+    if (openModal) {
+    
+      setTimeout(() => {
+        setOpenModal(false);
+        confetti.reset()
+      }, 1600);
+    }
+  }, [openModal]);
 
+  return (
+    <>
       <button
         onClick={handleButtonClick}
-        className=" mt-6 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+        className="w-full mt-6 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
       >
         Submit Answer
       </button>
+      {openModal && (
+        <div id="response-modal" className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+          <div
+            
+            className="h-24 w-1/2 mx-auto rounded-lg cursor-zoom-out bg-white text-4xl flex items-center justify-center"
+          >
+            {isCorrect ? <div className="text-center text-green-800 text-4xl">
+            🙌 That's correct!
+            </div> : <div className="text-center text-orange-600 text-4xl">
+            🤔 Not quite, but nice try!
+            </div>}
+            {/* <Candle2 /> */}
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

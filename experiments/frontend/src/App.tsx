@@ -41,6 +41,7 @@ function App() {
           element={
             <PracticeTask
               nextUrl="/task"
+              getResponse={getResponse}
               addResponse={addResponse}
             />
           }

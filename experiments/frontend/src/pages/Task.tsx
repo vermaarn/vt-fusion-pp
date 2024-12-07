@@ -43,6 +43,13 @@ const Task: React.FC<{
   const [showModal, setShowModal] = useState(false);
   const [blockTest, setBlockTest] = useState("");
   const [showBlockDivider, setShowBlockDivide] = useState(false);
+  const [showItem, setShowItem] = useState(false);
+
+  useEffect(() => {
+    if (timeElapsed === 5000) {
+      setShowItem(true);
+    }
+  }, [timeElapsed]);
 
   const handleOpenModal = () => {
     setShowModal(true);
@@ -53,7 +60,10 @@ const Task: React.FC<{
   };
 
   const startTimer = () => {
-    setTimerActive(true);
+    setTimeout(() => {
+      setTimerActive(true);
+    }, 2000 + 5000)
+    
   };
 
   const stopTimer = () => {
@@ -191,25 +201,31 @@ const Task: React.FC<{
 
     if (!mc?.test_type) {
       return (
-        <div className="px-20 py-10 flex flex-col h-screen w-full">
-          <div className="my-auto ">
-            {/* <div className="w-1/2">
-          <img src="/images/section-divider.svg" className="w-full h-1/6" />
-        </div> */}
-            <div>
+        <div
+          id="task-container"
+          className="px-20 py-10 flex flex-col h-screen w-full"
+        >
+          <div className="h-full flex my-6">
+            <div className="w-1/4 justify-center my-auto ml-16">
+              <img src={`/images/section-divider-1.svg`} className="" />
+            </div>
+            <div className="justify-center my-auto">
               <div className="mx-auto text-4xl text-center space-y-12">
+                <div>Great! You've just finished the warm up round!</div>
                 <div>
-                  Great! You've just finished the warm up round! <br /> Let's
-                  get started with the real trial!
+                  In the previous part you answered{" "}
+                  <span className="text-green-500">5</span> out of{" "}
+                  <span className="text-green-500">5</span> correctly!
                 </div>
+                <div>Let's get started with the main event!</div>
               </div>
             </div>
           </div>
           <button
             onClick={onClickBlockContinue}
-            className="w-full mt-32 h-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+            className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
           >
-            Let's get started
+            Let's keep going
           </button>
         </div>
       );
@@ -234,10 +250,10 @@ const Task: React.FC<{
       )
     );
     const block_count = tests_completed.length - 1;
-    console.log(tests_completed)
+    console.log(tests_completed);
     console.log("BLOCK", Object.keys(responses), block_items);
 
-    const num_correct_items = block_items.length - 1;
+    const num_correct_items = block_items.length;
 
     return (
       <div
@@ -245,11 +261,11 @@ const Task: React.FC<{
         className="px-20 py-10 flex flex-col h-screen w-full"
       >
         <div className="h-full flex my-6">
-          {/* <div className="w-1/2">
-            <img src="/images/section-divider.svg" className="h-fu" />
-          </div> */}
           <div className="w-1/4 justify-center my-auto ml-16">
-            <img src="/images/section-divider.svg" className="" />
+            <img
+              src={`/images/section-divider-${block_count + 1}.svg`}
+              className=""
+            />
           </div>
           <div className="justify-center my-auto">
             <div className="mx-auto text-4xl text-center space-y-12">
@@ -271,7 +287,7 @@ const Task: React.FC<{
           onClick={onClickBlockContinue}
           className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
         >
-          Let's get started
+          Let's keep going
         </button>
       </div>
     );
@@ -315,53 +331,54 @@ const Task: React.FC<{
         style={{ width: "1200px" }}
         className="flex flex-col border mx-auto p-6 bg-white rounded-lg shadow-lg mt-6"
       >
-        {/* <img
-          key={visualizationTask.image_link}
-          className="mx-auto"
-          style={{ maxWidth: "700px", maxHeight: "500px" }}
-          src={visualizationTask.image_link}
-          alt={visualizationTask.image_link}
-        /> */}
-        <div>
+        <div className="">
           <FullscreenImage
             key={visualizationTask.image_link}
             src={visualizationTask.image_link}
             alt={visualizationTask.image_link}
           />
         </div>
-        <div className="font-bold">Question: </div>
-        <div>{visualizationTask.question}</div>
-        <div className="font-bold">Answer: </div>
-        <div className="mb-4">Please select one of the choices below.</div>
-        <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
-          {visualizationTask.text_input_type === "multiple_choice_question" &&
-            mcArray.map((option, idx) => {
-              const option_labels = Array.from("ABCDEFGHIJ");
-              if (option && option !== "NaN" && option != "Skip") {
-                return (
-                  <div
-                    key={option}
-                    onClick={() => setAnswer(option)}
-                    className={`
+        <div style={{ opacity: showItem ? 0 : 1 }}>
+          <div className="font-bold">Question: </div>
+          <div>{visualizationTask.question}</div>
+          <div className="font-bold">Answer: </div>
+          <div className="mb-4">Please select one of the choices below.</div>
+          <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
+            {visualizationTask.text_input_type === "multiple_choice_question" &&
+              mcArray.map((option, idx) => {
+                const option_labels = Array.from("ABCDEFGHIJ");
+                if (option && option !== "NaN" && option != "Skip") {
+                  return (
+                    <div
+                      key={option}
+                      onClick={() => setAnswer(option)}
+                      className={`
                       ${
                         answer === option
                           ? "bg-[#ddf4ff] border-blue-400"
                           : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"
                       }
                       cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
-                  >
-                    <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
-                      {option_labels[idx]}.
-                    </p>
-                    <p className="w-full text-center text-gray-700">{option}</p>
-                  </div>
-                );
-              } else {
-                return <></>;
-              }
-            })}
+                    >
+                      <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
+                        {option_labels[idx]}.
+                      </p>
+                      <p className="w-full text-center text-gray-700">
+                        {option}
+                      </p>
+                    </div>
+                  );
+                } else {
+                  return <></>;
+                }
+              })}
+          </div>
+          <ConfettiButton isCorrect={
+            (tasks[currentTaskIndex].correct_answer === answer) && showBlockDivider
+            } onClickAction={onSubmitClick} />
         </div>
-        <ConfettiButton onClickAction={onSubmitClick} />
+        {/* <Candle1 /> */}
+       
       </div>
     </div>
   );

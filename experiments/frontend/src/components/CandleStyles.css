@@ -5,6 +5,7 @@
     left: 50%;
     top: 70%;
     transform: scale(1.5, 1.5) translate(-50%, -50%);
+    background: white;
   }
   
   .floor {
@@ -136,7 +137,7 @@
     top: 65%;
     width: 42px;
     height: 60px;
-    background: #fff;
+    /* background: red; */
     border: 3px solid #673C63;
     border-bottom: 0px;
     border-radius: 3px;
@@ -196,7 +197,7 @@
     display: block;
     width: 16px;
     height: 20px;
-    /* background-color: red; */
+    background-color: red;
     border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
     background: #FF9800;
     transform: translate(-30%, -50%);
