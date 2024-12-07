@@ -47,64 +47,37 @@ const Task: React.FC<{
   const [blockLength, setBlockLength] = useState(0);
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
 
+  // set block information at the top of the page
   useEffect(() => {
     const responses: any = getResponse();
     const mc: IVisualizationTask = tasks[currentTaskIndex];
     const test_items = tasks.filter((t) => t.test_type === mc.test_type);
 
     setBlockLength(test_items.length);
-    console.log(test_items, tasks, responses, "AAA")
 
-    const block_items: boolean[] = Object.keys(responses).map((k) => {
-      if (responses[k]?.test_type) {
-        return responses[k]?.test_type
-      }
-    }).filter(r => r !== undefined).filter(t => t === mc?.test_type)
-    console.log(block_items, responses, mc?.test_type)
-    
-    // .filter(k => responses[k]?.test_type !== mc.test_type)
-    console.log(block_items)
-      // .map((k) => {
-      //   if (responses[k]?.test_type === mc.test_type) {
-      //     return "";
-      //   } else {
-      //     return "";
-      //   }
-      // })
-      // .filter((i) => i !== "");
-    // const num_correct_items = block_items.length;
+    const block_items: boolean[] = Object.keys(responses)
+      .map((k) => {
+        if (responses[k]?.test_type) {
+          return responses[k]?.test_type;
+        }
+      })
+      .filter((r) => r !== undefined)
+      .filter((t) => t === mc?.test_type);
+    console.log(block_items, responses, mc?.test_type);
+
     setBlockItemsCompleted(block_items.length);
   }, [currentTaskIndex, getResponse]);
 
+  // set correct solution to the button
   // useEffect(() => {
-  //   console.log(currentTaskIndex, "UPDA")
-  //   const responses: any = getResponse();
-
-  //   const mc: IVisualizationTask = responses[`order${currentTaskIndex}`];
-  //   const test_items = tasks.filter((t) => t.test_type === mc.test_type);
-  //   setBlockLength(test_items.length);
-
-  //   const block_items: boolean[] = Object.keys(responses)
-  //     .map((k) => {
-  //       if (responses[k]?.test_type === mc.test_type) {
-  //         return responses[k].correct_answer === responses[k].answer;
-  //       } else {
-  //         return "";
-  //       }
-  //     })
-  //     .filter((i) => i !== "");
-  //   const num_correct_items = block_items.length;
-  //   setBlockItemsCompleted(num_correct_items);
-  // }, [currentTaskIndex]);
-
-  useEffect(() => {
-    if (tasks[currentTaskIndex]?.correct_answer) {
-      setLastResponseCorrectness(
-        tasks[currentTaskIndex].correct_answer === answer
-      );
-      console.log(tasks[currentTaskIndex].correct_answer === answer);
-    }
-  }, [answer]);
+  //   console.log(currentTaskIndex, tasks[currentTaskIndex]?.correct_answer, tasks[currentTaskIndex].correct_answer === answer, "sasdasdas")
+  //   if (tasks[currentTaskIndex]?.correct_answer) {
+  //     setLastResponseCorrectness(
+  //       tasks[currentTaskIndex].correct_answer === answer
+  //     );
+  //     // console.log(tasks[currentTaskIndex].correct_answer === answer);
+  //   }
+  // }, [answer]);
 
   useEffect(() => {
     if (timeElapsed >= 5000) {
@@ -399,7 +372,22 @@ const Task: React.FC<{
                   return (
                     <div
                       key={option}
-                      onClick={() => setAnswer(option)}
+                      onClick={() => {
+                        setAnswer(option);
+
+                        console.log(
+                          currentTaskIndex,
+                          tasks[currentTaskIndex]?.correct_answer,
+                          tasks[currentTaskIndex].correct_answer === answer,
+                          "sasdasdas"
+                        );
+                        if (tasks[currentTaskIndex]?.correct_answer) {
+                          setLastResponseCorrectness(
+                            tasks[currentTaskIndex].correct_answer === answer
+                          );
+                          // console.log(tasks[currentTaskIndex].correct_answer === answer);
+                        }
+                      }}
                       className={`
                       ${
                         answer === option
