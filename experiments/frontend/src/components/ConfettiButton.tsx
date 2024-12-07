@@ -6,11 +6,21 @@ const ConfettiButton: React.FC<{
   onClickAction: () => Promise<void>;
   isCorrect: boolean;
 }> = ({ onClickAction, isCorrect }) => {
-  const [openModal, setOpenModal] = useState(false);
+  const [openMessageModal, setOpenMessageModal] = useState(false);
+
+  useEffect(() => {
+    console.log(openMessageModal, 'OPENMessageMODALS')
+  }, [openMessageModal])
+
+  useEffect(() => {
+    console.log(isCorrect, 'CORRECT')
+  }, [isCorrect])
 
   const handleButtonClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    console.log("ASDSDASD", openModal)
-    setOpenModal(true);
+    e.preventDefault()
+    setOpenMessageModal(true); 
+    console.log("ASDSDASD", openMessageModal)
+    
     confetti.reset();
     if (isCorrect) {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -23,7 +33,7 @@ const ConfettiButton: React.FC<{
         y: center.y / window.innerHeight,
       };
 
-      // Confetti cannon logic
+  //     // Confetti cannon logic
       const fire = (particleRatio: number, opts: any) => {
         confetti({
           ...opts,
@@ -62,20 +72,21 @@ const ConfettiButton: React.FC<{
       };
       confettiExplosion();
     }
-
-    await onClickAction();
+    
+    await onClickAction()
   }
 
   useEffect(() => {
-    if (openModal) {
-      setTimeout(() => {
-        setOpenModal(false);
+    if (openMessageModal) {
+      const timer = setTimeout(() => {
+        setOpenMessageModal(false);
         if (isCorrect) {
           confetti.reset();
         }
       }, 1600);
+      return () => clearTimeout(timer);
     }
-  }, [openModal]);
+  }, [openMessageModal, isCorrect]);
 
   return (
     <>
@@ -85,7 +96,7 @@ const ConfettiButton: React.FC<{
       >
         Submit Answer
       </button>
-      {openModal && (
+      {openMessageModal && (
         <div
           id="response-modal"
           className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"

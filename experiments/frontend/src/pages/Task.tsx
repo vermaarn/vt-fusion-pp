@@ -5,10 +5,12 @@ import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
 import "./keyframes.css";
 import ConfettiButton from "../components/ConfettiButton";
-import Candle1 from "../components/Candle1";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
+const WAIT_TIME = 10; //5000
+const IMAGE_BUFFER_DELAY = 250 // give .25s for the image to load
+const TRANSITION_DELAY = 1500;
 
 function shuffle(array: any[]) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -69,7 +71,7 @@ const Task: React.FC<{
   }, [currentTaskIndex, getResponse]);
 
   useEffect(() => {
-    if (timeElapsed >= 5000) {
+    if (timeElapsed >= WAIT_TIME) {
       setShowItem(true);
     }
   }, [timeElapsed]);
@@ -77,7 +79,8 @@ const Task: React.FC<{
   const startTimer = () => {
     setTimeout(() => {
       setTimerActive(true);
-    }, 2000);
+    }, IMAGE_BUFFER_DELAY)
+    
   };
 
   const stopTimer = () => {
@@ -130,7 +133,6 @@ const Task: React.FC<{
     }
 
     stopTimer();
-    setShowItem(false)
 
     const uploadTaskAudio = async () => {
       if (!timeState) {
@@ -161,7 +163,10 @@ const Task: React.FC<{
         navigate("/survey");
       }
     };
-    uploadTaskAudio();
+    setTimeout(async () => {
+      await uploadTaskAudio();
+      setShowItem(false);
+    }, TRANSITION_DELAY);
 
     window.scrollTo(0, 0);
   };
@@ -306,6 +311,8 @@ const Task: React.FC<{
     );
   }
 
+  // console.log(lastResponseCorrectness)
+
   return (
     <div
       key={currentTaskIndex}
@@ -351,55 +358,63 @@ const Task: React.FC<{
             alt={visualizationTask.image_link}
           />
         </div>
-        {showItem && <>
-          <div className="font-bold">Question: </div>
-          <div>{visualizationTask.question}</div>
-          <div className="font-bold">Answer: </div>
-          <div className="mb-4">Please select one of the choices below.</div>
-          <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
-            {visualizationTask.text_input_type === "multiple_choice_question" &&
-              mcArray.map((option, idx) => {
-                const option_labels = Array.from("ABCDEFGHIJ");
-                if (option && option !== "NaN" && option != "Skip") {
-                  return (
-                    <div
-                      key={option}
-                      onClick={() => {
-                        setAnswer(option);
-                        if (tasks[currentTaskIndex]?.correct_answer) {
-                          setLastResponseCorrectness(
-                            tasks[currentTaskIndex].correct_answer === answer
-                          );
-                        }
-                      }}
-                      className={`
+        {showItem && (
+          <>
+            <div className="font-bold">Question: </div>
+            <div>{visualizationTask.question}</div>
+            <div className="font-bold">Answer: </div>
+            <div className="mb-4">Please select one of the choices below.</div>
+            <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
+              {visualizationTask.text_input_type ===
+                "multiple_choice_question" &&
+                mcArray.map((option, idx) => {
+                  const option_labels = Array.from("ABCDEFGHIJ");
+                  if (option && option !== "NaN" && option != "Skip") {
+                    return (
+                      <div
+                        key={option}
+                        onClick={() => {
+                          setAnswer(option);
+                          if (tasks[currentTaskIndex]?.correct_answer) {
+                            console.log(
+                              tasks[currentTaskIndex].correct_answer === answer
+                            );
+                            setLastResponseCorrectness(
+                              tasks[currentTaskIndex].correct_answer === answer
+                            );
+                          }
+                        }}
+                        className={`
                       ${
                         answer === option
                           ? "bg-[#ddf4ff] border-blue-400"
                           : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"
                       }
                       cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
-                    >
-                      <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
-                        {option_labels[idx]}.
-                      </p>
-                      <p className="w-full text-center text-gray-700">
-                        {option}
-                      </p>
-                    </div>
-                  );
-                } else {
-                  return <></>;
-                }
-              })}
-          </div>
-          <div style={{ opacity: showItem ? 1 : 0 }}>
-            <ConfettiButton
-              isCorrect={lastResponseCorrectness}
-              onClickAction={onSubmitClick}
-            />
-          </div>
-        </>}
+                      >
+                        <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
+                          {option_labels[idx]}.
+                        </p>
+                        <p className="w-full text-center text-gray-700">
+                          {option}
+                        </p>
+                      </div>
+                    );
+                  } else {
+                    return <></>;
+                  }
+                })}
+            </div>
+            {showItem && (
+              <div>
+                <ConfettiButton
+                  isCorrect={lastResponseCorrectness}
+                  onClickAction={onSubmitClick}
+                />
+              </div>
+            )}
+          </>
+        )}
         {/* <Candle1 /> */}
       </div>
     </div>
