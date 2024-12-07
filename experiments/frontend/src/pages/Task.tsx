@@ -68,17 +68,6 @@ const Task: React.FC<{
     setBlockItemsCompleted(block_items.length);
   }, [currentTaskIndex, getResponse]);
 
-  // set correct solution to the button
-  // useEffect(() => {
-  //   console.log(currentTaskIndex, tasks[currentTaskIndex]?.correct_answer, tasks[currentTaskIndex].correct_answer === answer, "sasdasdas")
-  //   if (tasks[currentTaskIndex]?.correct_answer) {
-  //     setLastResponseCorrectness(
-  //       tasks[currentTaskIndex].correct_answer === answer
-  //     );
-  //     // console.log(tasks[currentTaskIndex].correct_answer === answer);
-  //   }
-  // }, [answer]);
-
   useEffect(() => {
     if (timeElapsed >= 5000) {
       setShowItem(true);
@@ -141,6 +130,7 @@ const Task: React.FC<{
     }
 
     stopTimer();
+    setShowItem(false)
 
     const uploadTaskAudio = async () => {
       if (!timeState) {
@@ -186,10 +176,12 @@ const Task: React.FC<{
     }
   }, [visualizationTask]);
 
+  //set current visualization task
   useEffect(() => {
     setVisualizationTask(tasks[currentTaskIndex]);
   }, [currentTaskIndex]);
 
+  // set the mc options
   useEffect(() => {
     const arr: any = shuffle(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`))
       .map((mc_str) => {
@@ -359,7 +351,7 @@ const Task: React.FC<{
             alt={visualizationTask.image_link}
           />
         </div>
-        <div style={{ opacity: showItem ? 1 : 0 }}>
+        {showItem && <>
           <div className="font-bold">Question: </div>
           <div>{visualizationTask.question}</div>
           <div className="font-bold">Answer: </div>
@@ -374,18 +366,10 @@ const Task: React.FC<{
                       key={option}
                       onClick={() => {
                         setAnswer(option);
-
-                        console.log(
-                          currentTaskIndex,
-                          tasks[currentTaskIndex]?.correct_answer,
-                          tasks[currentTaskIndex].correct_answer === answer,
-                          "sasdasdas"
-                        );
                         if (tasks[currentTaskIndex]?.correct_answer) {
                           setLastResponseCorrectness(
                             tasks[currentTaskIndex].correct_answer === answer
                           );
-                          // console.log(tasks[currentTaskIndex].correct_answer === answer);
                         }
                       }}
                       className={`
@@ -415,7 +399,7 @@ const Task: React.FC<{
               onClickAction={onSubmitClick}
             />
           </div>
-        </div>
+        </>}
         {/* <Candle1 /> */}
       </div>
     </div>

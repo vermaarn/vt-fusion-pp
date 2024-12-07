@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import "./responseModal.css";
 
@@ -6,9 +6,10 @@ const ConfettiButton: React.FC<{
   onClickAction: () => Promise<void>;
   isCorrect: boolean;
 }> = ({ onClickAction, isCorrect }) => {
-  const [openModal, setOpenModal] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
 
   const handleButtonClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    console.log("ASDSDASD", openModal)
     setOpenModal(true);
     confetti.reset();
     if (isCorrect) {
@@ -63,7 +64,7 @@ const ConfettiButton: React.FC<{
     }
 
     await onClickAction();
-  };
+  }
 
   useEffect(() => {
     if (openModal) {
@@ -89,7 +90,7 @@ const ConfettiButton: React.FC<{
           id="response-modal"
           className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
         >
-          <div className="h-24 w-1/2 mx-auto rounded-lg cursor-zoom-out bg-white text-4xl flex items-center justify-center">
+          <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center">
             {isCorrect ? (
               <div className="text-center text-green-800 text-4xl">
                 🙌 That's correct!
