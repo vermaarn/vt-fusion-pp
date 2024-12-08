@@ -1,8 +1,7 @@
-import { useNavigate } from "react-router-dom";
 
 
 const BlockDivider: React.FC<{}> = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const onClickContinue: React.MouseEventHandler<HTMLButtonElement> = async (
     e

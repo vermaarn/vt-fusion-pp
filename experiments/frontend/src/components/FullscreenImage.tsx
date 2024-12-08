@@ -5,34 +5,34 @@ interface FullscreenImageProps {
   alt: string;
 }
 
-const ZoomInIcon: React.FC = () => (
-<svg
-    className=""
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  width="32"
-  height="32"
->
-  <path d="M3 8V5a2 2 0 0 1 2-2h3" />
-  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-  <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
-</svg>
+// const ZoomInIcon: React.FC = () => (
+// <svg
+//     className=""
+//   xmlns="http://www.w3.org/2000/svg"
+//   viewBox="0 0 24 24"
+//   fill="none"
+//   stroke="currentColor"
+//   strokeWidth="2"
+//   strokeLinecap="round"
+//   strokeLinejoin="round"
+//   width="32"
+//   height="32"
+// >
+//   <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+//   <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+//   <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+//   <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+// </svg>
 
   
-);
+// );
 
 const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
-  const handleImageClick = () => {
-    setIsFullscreen(true);
-  };
+  // const handleImageClick = () => {
+  //   setIsFullscreen(true);
+  // };
 
   const handleCloseFullscreen = (
     event: React.MouseEvent<HTMLDivElement | HTMLButtonElement>

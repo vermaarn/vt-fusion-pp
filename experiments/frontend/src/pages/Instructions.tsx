@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const protocolUnderstanding = [
-  "To understand why graphs are often misleading.",
-  "To understand how people read graphs.",
-  "To write incorrect answers.",
-  "To understand how people think about numbers.",
-];
+// const protocolUnderstanding = [
+//   "To understand why graphs are often misleading.",
+//   "To understand how people read graphs.",
+//   "To write incorrect answers.",
+//   "To understand how people think about numbers.",
+// ];
 
 const Instructions: React.FC<{
   nextUrl: string;
 }> = ({ nextUrl }) => {
   const [consent, setConsent] = useState<string>("false");
-  const [Q1, setQ1] = useState<string>("false");
-  const [Q2, setQ2] = useState<string>("false");
-  const [Q3, setQ3] = useState<string>("false");
-  const [Q4, setQ4] = useState<string>("false");
+  // const [Q1, setQ1] = useState<string>("false");
+  // const [Q2, setQ2] = useState<string>("false");
+  // const [Q3, setQ3] = useState<string>("false");
+  // const [Q4, setQ4] = useState<string>("false");
   const navigate = useNavigate();
 
   const onClickContinue: React.MouseEventHandler<HTMLButtonElement> = () => {

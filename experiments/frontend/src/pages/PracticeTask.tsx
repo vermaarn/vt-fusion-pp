@@ -105,9 +105,9 @@ function shuffle(array: any[]) {
 
 const QUESTION_LENGTH = tasks.length;
 const TIME_LIMIT = 90 * 1000;
-const WAIT_TIME = 1; //5000;
-const IMAGE_BUFFER_DELAY = 1; //500; // give .5s for the image to load
-const TRANSITION_DELAY = 1; //1500;
+const WAIT_TIME = 5000;
+const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
+const TRANSITION_DELAY = 1500;
 
 const PracticeTask: React.FC<{
   addResponse: (object: Object) => void;
@@ -282,6 +282,7 @@ const PracticeTask: React.FC<{
         }
       }
     };
+    
     setTimeout(async () => {
       await uploadTaskAudio();
       setShowItem(false);
