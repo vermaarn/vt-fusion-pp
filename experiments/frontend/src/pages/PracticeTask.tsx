@@ -353,7 +353,10 @@ const PracticeTask: React.FC<{
             <div className="justify-center my-auto">
               <div className="mx-auto text-4xl text-left space-y-12">
                 <div>
-                  Let's do a warm up round with 5 questions! You can continue
+                  Let's do a warm up round with 5 questions! 
+              </div>
+              <div>
+              You can continue
                   after you answer all of the questions correctly.
                 </div>
               </div>
