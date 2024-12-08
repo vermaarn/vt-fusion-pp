@@ -138,6 +138,15 @@ const PracticeTask: React.FC<{
   const [blockLength, setBlockLength] = useState(0);
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
 
+  useEffect(() => {
+    if (tasks[currentTaskIndex]?.correct_answer) {
+      console.log(tasks[currentTaskIndex].correct_answer === answer);
+      setLastResponseCorrectness(
+        tasks[currentTaskIndex].correct_answer === answer
+      );
+    }
+  }, [answer]);
+
   // set block information at the top of the page
   useEffect(() => {
     const responses: any = getResponse();
@@ -250,7 +259,7 @@ const PracticeTask: React.FC<{
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         const responses: any = getResponse();
         // get practice 5 response
-        responses.practice5 = {...visualizationTask, answer}
+        responses.practice5 = { ...visualizationTask, answer };
 
         const block_items: boolean[] = Object.keys(responses)
           .map((k) => {
@@ -262,9 +271,8 @@ const PracticeTask: React.FC<{
           })
           .filter((i) => i !== false);
 
-        
         const num_correct_items = block_items.length;
-        console.log(responses, block_items, 'ITEMS');
+        console.log(responses, block_items, "ITEMS");
         if (num_correct_items === tasks.length) {
           navigate(nextUrl);
         } else {
@@ -427,14 +435,6 @@ const PracticeTask: React.FC<{
                         key={option}
                         onClick={() => {
                           setAnswer(option);
-                          if (tasks[currentTaskIndex]?.correct_answer) {
-                            console.log(
-                              tasks[currentTaskIndex].correct_answer === answer
-                            );
-                            setLastResponseCorrectness(
-                              tasks[currentTaskIndex].correct_answer === answer
-                            );
-                          }
                         }}
                         className={`
                       ${

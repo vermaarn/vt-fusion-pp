@@ -49,6 +49,15 @@ const Task: React.FC<{
   const [blockLength, setBlockLength] = useState(0);
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
 
+  useEffect(() => {
+    if (tasks[currentTaskIndex]?.correct_answer) {
+      console.log(tasks[currentTaskIndex].correct_answer === answer);
+      setLastResponseCorrectness(
+        tasks[currentTaskIndex].correct_answer === answer
+      );
+    }
+  }, [answer]);
+
   // set block information at the top of the page
   useEffect(() => {
     const responses: any = getResponse();
@@ -325,7 +334,8 @@ const Task: React.FC<{
       </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
-        your response!{""} Your choices will appear after {Math.floor(WAIT_TIME / 1000)} seconds. <br />
+        your response!{""} Your choices will appear after{" "}
+        {Math.floor(WAIT_TIME / 1000)} seconds. <br />
         Here's how long it's been so far:{" "}
         <span className="text-blue-400">
           {Math.floor(timeElapsed / 1000)} seconds{""}.
@@ -375,14 +385,6 @@ const Task: React.FC<{
                         key={option}
                         onClick={() => {
                           setAnswer(option);
-                          if (tasks[currentTaskIndex]?.correct_answer) {
-                            console.log(
-                              tasks[currentTaskIndex].correct_answer === answer
-                            );
-                            setLastResponseCorrectness(
-                              tasks[currentTaskIndex].correct_answer === answer
-                            );
-                          }
                         }}
                         className={`
                       ${
