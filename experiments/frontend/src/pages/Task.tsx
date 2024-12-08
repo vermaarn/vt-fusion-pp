@@ -167,7 +167,7 @@ const Task: React.FC<{
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
         
-        setCurrentProgress(currentProgress + (1 * 100) / blockLength);
+        
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
@@ -179,6 +179,11 @@ const Task: React.FC<{
 
     window.scrollTo(0, 0);
   };
+
+  useEffect(() => {
+    console.log(blockItemsCompleted, blockLength, (blockItemsCompleted * 100) / blockLength, "CCC")
+    setCurrentProgress((blockItemsCompleted * 100) / blockLength);
+  }, [blockItemsCompleted, blockLength])
 
   useEffect(() => {
     if (!visualizationTask?.test_type) {
@@ -282,6 +287,7 @@ const Task: React.FC<{
     const block_count = tests_completed.length - 1;
     const num_correct_items = block_items.length;
 
+
     return (
       <div
         id="task-container"
@@ -380,7 +386,7 @@ const Task: React.FC<{
                 "multiple_choice_question" &&
                 mcArray.map((option, idx) => {
                   const option_labels = Array.from("ABCDEFGHIJ");
-                  if (option && option !== "NaN" && option != "Skip") {
+                  if (option && option !== "NaN" && option !== "Skip" && option !== "Don't Know") {
                     return (
                       <div
                         key={option}
