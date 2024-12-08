@@ -149,23 +149,25 @@ const PracticeTask: React.FC<{
 
   // set block information at the top of the page
   useEffect(() => {
-    const responses: any = getResponse();
+    // const responses: any = getResponse();
     const mc: IVisualizationTask = tasks[currentTaskIndex];
     const test_items = tasks.filter((t) => t.test_type === mc.test_type);
 
     setBlockLength(test_items.length);
 
-    const block_items: boolean[] = Object.keys(responses)
-      .map((k) => {
-        if (responses[k]?.test_type) {
-          return responses[k]?.test_type;
-        }
-      })
-      .filter((r) => r !== undefined)
-      .filter((t) => t === mc?.test_type);
-    console.log(block_items, responses, mc?.test_type);
+    // const block_items: boolean[] = Object.keys(responses)
+    //   .map((k) => {
+    //     if (responses[k]?.test_type) {
+    //       return responses[k]?.test_type;
+    //     }
+    //   })
+    //   .filter((r) => r !== undefined)
+    //   .filter((t) => t === mc?.test_type);
+    // console.log(block_items, responses, mc?.test_type);
+    
 
-    setBlockItemsCompleted(block_items.length);
+    // setBlockItemsCompleted(block_items.length);
+
   }, [currentTaskIndex, getResponse]);
 
   useEffect(() => {
@@ -232,6 +234,7 @@ const PracticeTask: React.FC<{
     stopTimer();
 
     const uploadTaskAudio = async () => {
+      setBlockItemsCompleted(i => i+1)
       if (!timeState) {
         return;
       }
