@@ -51,9 +51,9 @@ const FullscreenImage: React.FC<FullscreenImageProps> = ({ src, alt }) => {
           className="rounded-lg mx-auto"
         />
         {/* Zoom Icon */}
-        <div onClick={handleImageClick} className="rounded-lg p-2 cursor-pointer h-full bg-gray-100 hover:bg-gray-200 ">
+        {/* <div onClick={handleImageClick} className="rounded-lg p-2 cursor-pointer h-full bg-gray-100 hover:bg-gray-200 ">
           <ZoomInIcon />
-        </div>
+        </div> */}
       </div>
       {isFullscreen && (
         <div
