@@ -49,6 +49,8 @@ def add_split_idx_df(orig_df, test_type):
         df = assign_balanced_partitions(df, "chart_type")
         
     elif test_type == 'wainer':
+        # make it so that there is an even distribution of graphs
+        # i.e. 2 of each graph
         df = assign_balanced_partitions(df, ["question"])
 
     elif test_type == 'vlat':

@@ -229,12 +229,15 @@ const PracticeTask: React.FC<{
     if (answer === null && timeElapsed < TIME_LIMIT) {
       alert("Please pick an answer before submitting.");
       return;
+    } else {
+      setBlockItemsCompleted(i => i+1)
     }
 
     stopTimer();
 
     const uploadTaskAudio = async () => {
-      setBlockItemsCompleted(i => i+1)
+      console.log(answer, 'asdasd')
+      
       if (!timeState) {
         return;
       }
