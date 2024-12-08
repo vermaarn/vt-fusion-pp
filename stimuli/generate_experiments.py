@@ -49,7 +49,7 @@ def add_split_idx_df(orig_df, test_type):
         df = assign_balanced_partitions(df, "chart_type")
         
     elif test_type == 'wainer':
-        df = assign_balanced_partitions(df, ["chart_type", "task_category"])
+        df = assign_balanced_partitions(df, ["question"])
 
     elif test_type == 'vlat':
         df = assign_balanced_partitions(df, "chart_type")
