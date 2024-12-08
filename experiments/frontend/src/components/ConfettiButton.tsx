@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import "./responseModal.css";
 
@@ -111,7 +111,6 @@ const ConfettiButton: React.FC<{
                 🤔 Not quite, but nice try!
               </div>
             )}
-            {/* <Candle2 /> */}
           </div>
         </div>
       )}

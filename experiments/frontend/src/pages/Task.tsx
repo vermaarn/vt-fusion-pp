@@ -8,8 +8,8 @@ import ConfettiButton from "../components/ConfettiButton";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
-const WAIT_TIME = 10; //5000
-const IMAGE_BUFFER_DELAY = 250 // give .25s for the image to load
+const WAIT_TIME = 5000;
+const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
 const TRANSITION_DELAY = 1500;
 
 function shuffle(array: any[]) {
@@ -79,8 +79,7 @@ const Task: React.FC<{
   const startTimer = () => {
     setTimeout(() => {
       setTimerActive(true);
-    }, IMAGE_BUFFER_DELAY)
-    
+    }, IMAGE_BUFFER_DELAY);
   };
 
   const stopTimer = () => {
@@ -238,7 +237,7 @@ const Task: React.FC<{
                   <span className="text-green-500">5</span> out of{" "}
                   <span className="text-green-500">5</span> correctly!
                 </div>
-                <div>Let's get started with the main event!</div>
+                <div>Let's get started!</div>
               </div>
             </div>
           </div>
@@ -326,7 +325,8 @@ const Task: React.FC<{
       </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
-        your response!{""} Here's how long it's been so far:{" "}
+        your response!{""} Your choices will appear after {Math.floor(WAIT_TIME / 1000)} seconds. <br />
+        Here's how long it's been so far:{" "}
         <span className="text-blue-400">
           {Math.floor(timeElapsed / 1000)} seconds{""}.
         </span>
@@ -358,10 +358,10 @@ const Task: React.FC<{
             alt={visualizationTask.image_link}
           />
         </div>
+        <div className="font-bold">Question: </div>
+        <div>{visualizationTask.question}</div>
         {showItem && (
           <>
-            <div className="font-bold">Question: </div>
-            <div>{visualizationTask.question}</div>
             <div className="font-bold">Answer: </div>
             <div className="mb-4">Please select one of the choices below.</div>
             <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
@@ -415,7 +415,6 @@ const Task: React.FC<{
             )}
           </>
         )}
-        {/* <Candle1 /> */}
       </div>
     </div>
   );

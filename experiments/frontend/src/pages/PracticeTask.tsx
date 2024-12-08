@@ -5,10 +5,95 @@ import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
 import "./keyframes.css";
 import ConfettiButton from "../components/ConfettiButton";
-import Candle1 from "../components/Candle1";
 
-const QUESTION_LENGTH = 5;
-const TIME_LIMIT = 90 * 1000;
+const tasks: IVisualizationTask[] = [
+  {
+    question:
+      "The grid shows the location of several buildings. Which building is located at B3?",
+    units: "",
+    instructions: "",
+    task_id: "0",
+    set_id: "practice",
+    image_link:
+      "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/images/practice0.png",
+    text_input_type: "multiple_choice_question",
+    mc1: "Gym",
+    mc2: "Hospital",
+    mc3: "Library",
+    mc4: "School",
+    test_type: "practice",
+    correct_answer: "School",
+    order_id: "-1",
+  },
+  {
+    question:
+      "Aubery made a tower with 5 layers of cubes, as shown. She then removed the top 2 layers of the tower. How many cubes did she remove?",
+    units: "",
+    instructions: "",
+    task_id: "1",
+    set_id: "practice",
+    image_link:
+      "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/images/practice1.png",
+    text_input_type: "multiple_choice_question",
+    mc1: "2 cubes",
+    mc2: "8 cubes",
+    mc3: "12 cubes",
+    mc4: "24 cubes",
+    test_type: "practice",
+    correct_answer: "24 cubes",
+    order_id: "-1",
+  },
+  {
+    question: "What number is represented by point X on the number line?",
+    units: "",
+    instructions: "",
+    task_id: "2",
+    set_id: "practice",
+    image_link:
+      "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/images/practice2.png",
+    text_input_type: "multiple_choice_question",
+    mc1: "73",
+    mc2: "82",
+    mc3: "77",
+    mc4: "75",
+    test_type: "practice",
+    correct_answer: "75",
+    order_id: "-1",
+  },
+  {
+    question:
+      "The first six number of the patterns are shown. The pattern continues by adding the same number each time. What is the next number in the pattern?",
+    units: "",
+    instructions: "",
+    task_id: "3",
+    set_id: "practice",
+    image_link:
+      "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/images/practice3.png",
+    text_input_type: "multiple_choice_question",
+    mc1: "24",
+    mc2: "23",
+    mc3: "26",
+    mc4: "21",
+    test_type: "practice",
+    correct_answer: "23",
+    order_id: "-1",
+  },
+  {
+    question: "Determine whether the statement is True or False.",
+    units: "",
+    instructions: "",
+    task_id: "4",
+    set_id: "practice",
+    image_link:
+      "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/images/practice4.png",
+    text_input_type: "multiple_choice_question",
+    mc1: "True",
+    mc2: "False",
+    test_type: "practice",
+    correct_answer: "True",
+    order_id: "-1",
+  },
+];
 
 function shuffle(array: any[]) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -18,98 +103,19 @@ function shuffle(array: any[]) {
   return array; // Return the shuffled array
 }
 
-
-const tasks: IVisualizationTask[] = [
-    {
-      question:
-        "Which of the following units of measurement can be used to determine how many chairs can fit around a rectangular table?",
-      units: "",
-      instructions: "",
-      task_id: "0",
-      set_id: "practice",
-      image_link: "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/practice0.png",
-      text_input_type: "multiple_choice_question",
-      mc1: "Centimeters",
-      mc2: "Kilograms",
-      mc3: "Liters",
-      mc4: "Seconds",
-      test_type: "practice",
-      correct_answer: "Centimeters",
-      order_id: "-1",
-    },
-    {
-      question:
-        "Aubery made a tower with 5 layers of cubes, as shown. She then removed the top 2 layers of the tower. How many cubes did she remove?",
-      units: "",
-      instructions: "",
-      task_id: "1",
-      set_id: "practice",
-      image_link: "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/practice1.png",
-      text_input_type: "multiple_choice_question",
-      mc1: "2 cubes",
-      mc2: "8 cubes",
-      mc3: "12 cubes",
-      mc4: "24 cubes",
-      test_type: "practice",
-      correct_answer: "24 cubes",
-      order_id: "-1",
-    },
-    {
-      question: "What number is represented by point X on the number line?",
-      units: "",
-      instructions: "",
-      task_id: "2",
-      set_id: "practice",
-      image_link: "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/practice2.png",
-      text_input_type: "multiple_choice_question",
-      mc1: "73",
-      mc2: "82",
-      mc3: "77",
-      mc4: "75",
-      test_type: "practice",
-      correct_answer: "75",
-      order_id: "-1",
-    },
-    {
-      question:
-        "The first six number of the patterns are shown. The pattern continues by adding the same number each time. What is the next number in the pattern?",
-      units: "",
-      instructions: "",
-      task_id: "3",
-      set_id: "practice",
-      image_link: "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/practice3.png",
-      text_input_type: "multiple_choice_question",
-      mc1: "24",
-      mc2: "23",
-      mc3: "26",
-      mc4: "21",
-      test_type: "practice",
-      correct_answer: "23",
-      order_id: "-1",
-    },
-    {
-      question: "Determine whether the statement is True or False.",
-      units: "",
-      instructions: "",
-      task_id: "4",
-      set_id: "practice",
-      image_link: "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/practice/practice4.png",
-      text_input_type: "multiple_choice_question",
-      mc1: "True",
-      mc2: "False",
-      test_type: "practice",
-      correct_answer: "True",
-      order_id: "-1",
-    },
-];
+const QUESTION_LENGTH = tasks.length;
+const TIME_LIMIT = 90 * 1000;
+const WAIT_TIME = 1; //5000;
+const IMAGE_BUFFER_DELAY = 1; //500; // give .5s for the image to load
+const TRANSITION_DELAY = 1; //1500;
 
 const PracticeTask: React.FC<{
   addResponse: (object: Object) => void;
   getResponse: () => Object;
-  nextUrl: string
+  nextUrl: string;
 }> = ({ addResponse, getResponse, nextUrl }) => {
   const [currentProgress, setCurrentProgress] = useState(
-    (1 * 100) / QUESTION_LENGTH
+    0 //(1 * 100) / QUESTION_LENGTH
   );
   const [timerActive, setTimerActive] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
@@ -125,20 +131,44 @@ const PracticeTask: React.FC<{
   const [mcArray, setMCArray] = useState(
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
   );
-  const [showModal, setShowModal] = useState(false);
   const [blockTest, setBlockTest] = useState("");
   const [showBlockDivider, setShowBlockDivide] = useState(false);
+  const [showItem, setShowItem] = useState(false);
+  const [lastResponseCorrectness, setLastResponseCorrectness] = useState(false);
+  const [blockLength, setBlockLength] = useState(0);
+  const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
 
-  const handleOpenModal = () => {
-    setShowModal(true);
-  };
+  // set block information at the top of the page
+  useEffect(() => {
+    const responses: any = getResponse();
+    const mc: IVisualizationTask = tasks[currentTaskIndex];
+    const test_items = tasks.filter((t) => t.test_type === mc.test_type);
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
+    setBlockLength(test_items.length);
+
+    const block_items: boolean[] = Object.keys(responses)
+      .map((k) => {
+        if (responses[k]?.test_type) {
+          return responses[k]?.test_type;
+        }
+      })
+      .filter((r) => r !== undefined)
+      .filter((t) => t === mc?.test_type);
+    console.log(block_items, responses, mc?.test_type);
+
+    setBlockItemsCompleted(block_items.length);
+  }, [currentTaskIndex, getResponse]);
+
+  useEffect(() => {
+    if (timeElapsed >= WAIT_TIME) {
+      setShowItem(true);
+    }
+  }, [timeElapsed]);
 
   const startTimer = () => {
-    setTimerActive(true);
+    setTimeout(() => {
+      setTimerActive(true);
+    }, IMAGE_BUFFER_DELAY);
   };
 
   const stopTimer = () => {
@@ -185,7 +215,6 @@ const PracticeTask: React.FC<{
   }, [timeElapsed]);
 
   const onSubmitClick = async () => {
-    handleOpenModal();
     if (answer === null && timeElapsed < TIME_LIMIT) {
       alert("Please pick an answer before submitting.");
       return;
@@ -219,10 +248,36 @@ const PracticeTask: React.FC<{
         setCurrentTaskIndex(currentTaskIndex + 1);
         setCurrentProgress(currentProgress + (1 * 100) / QUESTION_LENGTH);
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
-        navigate(nextUrl);
+        const responses: any = getResponse();
+        // get practice 5 response
+        responses.practice5 = {...visualizationTask, answer}
+
+        const block_items: boolean[] = Object.keys(responses)
+          .map((k) => {
+            if (responses[k]?.test_type === "practice") {
+              return responses[k].correct_answer === responses[k].answer;
+            } else {
+              return false;
+            }
+          })
+          .filter((i) => i !== false);
+
+        
+        const num_correct_items = block_items.length;
+        console.log(responses, block_items, 'ITEMS');
+        if (num_correct_items === tasks.length) {
+          navigate(nextUrl);
+        } else {
+          setCurrentTaskIndex(0);
+          setCurrentProgress(0);
+          setBlockItemsCompleted(0);
+        }
       }
     };
-    uploadTaskAudio();
+    setTimeout(async () => {
+      await uploadTaskAudio();
+      setShowItem(false);
+    }, TRANSITION_DELAY);
 
     window.scrollTo(0, 0);
   };
@@ -237,10 +292,12 @@ const PracticeTask: React.FC<{
     }
   }, [visualizationTask]);
 
+  //set current visualization task
   useEffect(() => {
     setVisualizationTask(tasks[currentTaskIndex]);
   }, [currentTaskIndex]);
 
+  // set the mc options
   useEffect(() => {
     const arr: any = shuffle(Array.from({ length: 10 }, (_, i) => `mc${i + 1}`))
       .map((mc_str) => {
@@ -273,89 +330,38 @@ const PracticeTask: React.FC<{
 
     const responses: any = getResponse();
     const mc: IVisualizationTask = responses[`practice${currentTaskIndex}`];
-    const block_items: boolean[] = Object.keys(responses)
 
-      .map((k) => {
-        if (responses[k]?.test_type === mc.test_type) {
-          return responses[k].correct_answer === responses[k].answer;
-        } else {
-          return false;
-        }
-      })
-      .filter((i) => i !== false);
-
-    const num_test_items = tasks.length
-    const num_correct_items = 0
-    return (<div
-        id="task-container"
-        className="px-20 py-10 flex flex-col h-screen w-full"
-      >
-        <div className="h-full flex my-6">
-          <div className="w-1/4 justify-center my-auto ml-16">
-            <img src={`/images/section-divider-1.svg`} className="" />
-          </div>
-          <div className="justify-center my-auto">
-            <div className="mx-auto text-4xl text-center space-y-12">
-              <div>
-              Great! You've just finished the warm up round!
-              </div>
-              <div>
-                In the previous part you answered{" "}
-                <span className="text-green-500">{num_correct_items}</span> out
-                of <span className="text-green-500">{num_test_items}</span>{" "}
-                correctly!
-              </div>
-              <div>
-                Let's get started with the real trial!
-              </div>
-            </div>
-          </div>
-        </div>
-        <button
-          onClick={onClickBlockContinue}
-          className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
-        >
-          Let's keep going
-        </button>
-      </div>
-      )
-  }
-
-  if (showBlockDivider) {
-    const onClickBlockContinue: React.MouseEventHandler<HTMLButtonElement> = (
-      e
-    ) => {
-      e.preventDefault();
-      setShowBlockDivide(false);
-    };
-
+    if (!mc?.test_type) {
       return (
         <div
-        id="task-container"
-        className="px-20 py-10 flex flex-col h-screen w-full"
-      >
-        <div className="h-full flex my-6">
-          <div className="w-1/4 justify-center my-auto ml-16">
-            <img src={`/images/section-divider-1.svg`} className="" />
-          </div>
-          <div className="justify-center my-auto">
-            <div className="mx-auto text-4xl text-center space-y-12">
-              <div>
-                Let's warm up! You can continue after you answer all of the questions correctly.
+          id="task-container"
+          className="px-20 py-10 flex flex-col h-screen w-full"
+        >
+          <div className="h-full flex my-6">
+            <div className="w-1/4 justify-center my-auto ml-16">
+              <img src={`/images/section-divider-1.svg`} className="" />
+            </div>
+            <div className="justify-center my-auto">
+              <div className="mx-auto text-4xl text-left space-y-12">
+                <div>
+                  Let's do a warm up round with 5 questions! You can continue
+                  after you answer all of the questions correctly.
+                </div>
               </div>
-             
             </div>
           </div>
+          <button
+            onClick={onClickBlockContinue}
+            className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+          >
+            Let's start
+          </button>
         </div>
-        <button
-          onClick={onClickBlockContinue}
-          className="w-full h-16 mb-16 btn bg-[#fa8072] text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-[#f97263] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
-        >
-          Let's keep going
-        </button>
-      </div>
       );
+    }
   }
+
+  // console.log(lastResponseCorrectness)
 
   return (
     <div
@@ -363,14 +369,16 @@ const PracticeTask: React.FC<{
       id="overall"
       className="px-20 py-10 flex flex-col space-y-2"
     >
-      <h1 className="text-4xl font-bold">What does this graph say?</h1>
+      <h1 className="text-4xl font-bold">What does this picture say?</h1>
       <p className="mt-4">
-        Take a look at the graph below and try to answer the question as quickly
-        and as accurately as you can.
+        Take a look at the picture below and try to answer the question as
+        quickly and as accurately as you can.
       </p>
       <div className="mt-6">
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
-        your response!{""} Here's how long it's been so far:{" "}
+        your response!{""} Your choices will appear after{" "}
+        {Math.floor(WAIT_TIME / 1000)} seconds. <br />
+        Here's how long it's been so far:{" "}
         <span className="text-blue-400">
           {Math.floor(timeElapsed / 1000)} seconds{""}.
         </span>
@@ -378,7 +386,7 @@ const PracticeTask: React.FC<{
 
       <div className="mt-8 pt-2">
         <div>
-          Current progress: {currentTaskIndex + 1} / {tasks.length}{" "}
+          Current progress: {blockItemsCompleted} / {blockLength}{" "}
         </div>
         <div className="bg-gray-300 rounded-lg">
           <div
@@ -395,7 +403,7 @@ const PracticeTask: React.FC<{
         style={{ width: "1200px" }}
         className="flex flex-col border mx-auto p-6 bg-white rounded-lg shadow-lg mt-6"
       >
-        <div>
+        <div className="">
           <FullscreenImage
             key={visualizationTask.image_link}
             src={visualizationTask.image_link}
@@ -404,38 +412,61 @@ const PracticeTask: React.FC<{
         </div>
         <div className="font-bold">Question: </div>
         <div>{visualizationTask.question}</div>
-        <div className="font-bold">Answer: </div>
-        <div className="mb-4">Please select one of the choices below.</div>
-        <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
-          {visualizationTask.text_input_type === "multiple_choice_question" &&
-            mcArray.map((option, idx) => {
-              const option_labels = Array.from("ABCDEFGHIJ");
-              if (option && option !== "NaN" && option != "Skip") {
-                return (
-                  <div
-                    key={option}
-                    onClick={() => setAnswer(option)}
-                    className={`
+        {showItem && (
+          <>
+            <div className="font-bold">Answer: </div>
+            <div className="mb-4">Please select one of the choices below.</div>
+            <div className="flex flex-col justify-center items-center w-3/4 mx-auto">
+              {visualizationTask.text_input_type ===
+                "multiple_choice_question" &&
+                mcArray.map((option, idx) => {
+                  const option_labels = Array.from("ABCDEFGHIJ");
+                  if (option && option !== "NaN" && option != "Skip") {
+                    return (
+                      <div
+                        key={option}
+                        onClick={() => {
+                          setAnswer(option);
+                          if (tasks[currentTaskIndex]?.correct_answer) {
+                            console.log(
+                              tasks[currentTaskIndex].correct_answer === answer
+                            );
+                            setLastResponseCorrectness(
+                              tasks[currentTaskIndex].correct_answer === answer
+                            );
+                          }
+                        }}
+                        className={`
                       ${
                         answer === option
                           ? "bg-[#ddf4ff] border-blue-400"
                           : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"
                       }
                       cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
-                  >
-                    <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
-                      {option_labels[idx]}.
-                    </p>
-                    <p className="w-full text-center text-gray-700">{option}</p>
-                  </div>
-                );
-              } else {
-                return <></>;
-              }
-            })}
-        </div>
-        {/* <Candle1 /> */}
-        <ConfettiButton onClickAction={onSubmitClick} />
+                      >
+                        <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
+                          {option_labels[idx]}.
+                        </p>
+                        <p className="w-full text-center text-gray-700">
+                          {option}
+                        </p>
+                      </div>
+                    );
+                  } else {
+                    return <></>;
+                  }
+                })}
+            </div>
+            {showItem && (
+              <div>
+                <ConfettiButton
+                  isCorrect={lastResponseCorrectness}
+                  onClickAction={onSubmitClick}
+                />
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
