@@ -21,10 +21,10 @@ const Instructions: React.FC<{
   const onClickContinue: React.MouseEventHandler<HTMLButtonElement> = () => {
     if (
       !(
-        Q1 === "false" &&
-        Q2 === "true" &&
-        Q3 === "false" &&
-        Q4 === "false" &&
+        // Q1 === "false" &&
+        // Q2 === "true" &&
+        // Q3 === "false" &&
+        // Q4 === "false" &&
         consent === "true"
       )
     ) {
@@ -93,7 +93,7 @@ const Instructions: React.FC<{
         <span> I have read and agree with the above.</span>
       </p>
 
-      <h2 className="text-2xl font-bold">
+      {/* <h2 className="text-2xl font-bold">
         Before you start, please answer the following question:{" "}
       </h2>
       <p>What is the purpose of this study?</p>
@@ -134,7 +134,7 @@ const Instructions: React.FC<{
           />
           <span> {protocolUnderstanding[3]}</span>
         </p>
-      </div>
+      </div> */}
 
       <button
         onClick={onClickContinue}
