@@ -26,7 +26,7 @@ const Task: React.FC<{
   getResponse: () => Object;
 }> = ({ tasks, addResponse, getResponse }) => {
   const [currentProgress, setCurrentProgress] = useState(
-    (1 * 100) / QUESTION_LENGTH
+    0 //(1 * 100) / QUESTION_LENGTH
   );
   const [timerActive, setTimerActive] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
@@ -166,7 +166,8 @@ const Task: React.FC<{
 
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
-        setCurrentProgress(currentProgress + (1 * 100) / QUESTION_LENGTH);
+        
+        setCurrentProgress(currentProgress + (1 * 100) / blockLength);
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
