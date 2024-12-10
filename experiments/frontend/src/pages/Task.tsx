@@ -209,12 +209,20 @@ const Task: React.FC<{
         }
         const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
         const option = visualizationTask[mc_num];
-        if (option === "NaN" || option === "Skip" || option === undefined) {
+        if (option === "NaN" || option === "Skip" || option === undefined || option === "Don't Know") {
           return "";
         }
         return option;
       })
       .filter((r) => r !== "");
+
+      // swap mc required to be at the bottom  
+      function swapLastElement(arr: any[]) {
+        const index = arr.indexOf('last');
+        if (index !== -1 && index !== arr.length - 1) [arr[index], arr[arr.length - 1]] = [arr[arr.length - 1], 'last'];
+        return arr;
+    }
+    
 
     setMCArray(arr);
   }, [visualizationTask]);
@@ -417,6 +425,7 @@ const Task: React.FC<{
             {showItem && (
               <div>
                 <ConfettiButton
+                  isEmptyAnswer={(answer === null) && (timeElapsed < TIME_LIMIT)}
                   isCorrect={lastResponseCorrectness}
                   onClickAction={onSubmitClick}
                 />

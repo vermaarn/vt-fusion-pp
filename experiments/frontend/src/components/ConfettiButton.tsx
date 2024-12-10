@@ -5,7 +5,8 @@ import "./responseModal.css";
 const ConfettiButton: React.FC<{
   onClickAction: () => Promise<void>;
   isCorrect: boolean;
-}> = ({ onClickAction, isCorrect }) => {
+  isEmptyAnswer: boolean
+}> = ({ onClickAction, isCorrect, isEmptyAnswer }) => {
   const [openMessageModal, setOpenMessageModal] = useState(false);
 
   useEffect(() => {
@@ -18,7 +19,12 @@ const ConfettiButton: React.FC<{
 
   const handleButtonClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    setOpenMessageModal(true); 
+    if (!isEmptyAnswer) {
+      setOpenMessageModal(true); 
+    } else {
+      setOpenMessageModal(false); 
+    }
+    
     console.log("ASDSDASD", openMessageModal)
     
     confetti.reset();

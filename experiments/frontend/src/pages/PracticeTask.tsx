@@ -467,9 +467,11 @@ const PracticeTask: React.FC<{
                   }
                 })}
             </div>
+            {console.log(answer, timeElapsed, timeElapsed < TIME_LIMIT,TIME_LIMIT, "ANSWRE")}
             {showItem && (
               <div>
                 <ConfettiButton
+                  isEmptyAnswer={(answer === null) && (timeElapsed < TIME_LIMIT)}
                   isCorrect={lastResponseCorrectness}
                   onClickAction={onSubmitClick}
                 />
