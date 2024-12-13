@@ -108,8 +108,7 @@ const QUESTION_LENGTH = tasks.length;
 const TIME_LIMIT = 90 * 1000;
 const WAIT_TIME = 5000;
 const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
-const TRANSITION_DELAY = 1500;
-const LOOP_MESSAGE_DELAY = 5000;
+const TRANSITION_DELAY = 1400;
 const TIMEOUT_MESSAGE_DELAY = 5000;
 const NO_CHOICE_DELAY = 3000;
 
@@ -160,7 +159,6 @@ const PracticeTask: React.FC<{
     const test_items = tasks.filter((t) => t.test_type === mc.test_type);
 
     setBlockLength(test_items.length);
-
   }, [currentTaskIndex, getResponse]);
 
   useEffect(() => {
@@ -231,7 +229,6 @@ const PracticeTask: React.FC<{
   }, [showTimeoutMessage]);
 
   const onSubmitClick = async () => {
-    console.log("CLICK STARTED", showTimeoutMessage);
     if (answer === null && timeElapsed < TIME_LIMIT) {
       // alert("Please pick an answer before submitting.");
       setShowNoAnswerMessage(true);
@@ -300,26 +297,24 @@ const PracticeTask: React.FC<{
       }
     };
 
-
-    setTimeout(async () => {
-      console.log("UPLOADING")
-      await uploadTaskAudio();
-      setShowItem(false);
-    }, showTimeoutMessage ? 0 : TRANSITION_DELAY);
+    setTimeout(
+      async () => {
+        console.log("UPLOADING");
+        await uploadTaskAudio();
+        setShowItem(false);
+      },
+      showTimeoutMessage ? 0 : TRANSITION_DELAY
+    );
 
     window.scrollTo(0, 0);
   };
 
-  useEffect(() => {
-    if (showLoopMessage) {
-      setTimeout(() => {
-        setCurrentTaskIndex(0);
-        setCurrentProgress(0);
-        setBlockItemsCompleted(0);
-        setShowLoopMessage(false);
-      }, LOOP_MESSAGE_DELAY);
-    }
-  }, [showLoopMessage]);
+  const loopMessageClick = () => {
+    setShowLoopMessage(false);
+    setCurrentTaskIndex(0);
+    setCurrentProgress(0);
+    setBlockItemsCompleted(0);
+  };
 
   useEffect(() => {
     if (!visualizationTask?.test_type) {
@@ -409,7 +404,6 @@ const PracticeTask: React.FC<{
       id="overall"
       className="px-20 py-10 flex flex-col space-y-2"
     >
-      <h1 className="text-4xl font-bold">What does this picture say?</h1>
       <p className="mt-4">
         Take a look at the picture below and try to answer the question as
         quickly and as accurately as you can.
@@ -528,34 +522,38 @@ const PracticeTask: React.FC<{
             className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
           >
             <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center px-4">
-              Please pick an answer before submitting.
-            </div>
-          </div>
-        )}
-        {showLoopMessage && (
-          <div
-            style={{
-              animationName: "fadeInOpacityFast",
-              animationIterationCount: "1",
-              animationTimingFunction: "ease-out",
-              animationDuration: `${LOOP_MESSAGE_DELAY}ms`,
-              animationFillMode: "forwards",
-            }}
-            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
-          >
-            <div className="h-48 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center text-center justify-center px-4 my-auto">
-              You can continue after you answer all of the questions correctly.
-              Try again!
+              Please select one of the response options.
             </div>
           </div>
         )}
 
-        {/* {showLoopMessage && (
-          <MessagePopup
-            timeout={LOOP_MESSAGE_DELAY}
-            message="You can continue after you answer all of the questions correctly. Try again!"
-          />
-        )} */}
+        {/* Actively close this one */}
+        {showLoopMessage && (
+          <div
+            style={{
+              animationName: "fadeInOnly",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `3s`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-72 w-1/2 bg-white rounded-lg p-4">
+              <div className="py-4 w-full mx-auto rounded-lg bg-white text-4xl flex items-center text-center justify-center apx-4 my-auto">
+                Nice try! Unfortunately, you missed at least one of the warmup
+                questions. Feel free to try again. You will be able to continue
+                once you have answered all questions correctly!
+              </div>
+              <button
+                onClick={loopMessageClick}
+                className="w-full text-center cursor-pointer btn bg-gray-600 text-white font-bold uppercase tracking-wide rounded-md py-3 px-6 transition-all ease-in-out duration-200 shadow-md hover:bg-gray-500 hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97263] focus-visible:ring-offset-2"
+              >
+                Try again
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,8 @@ const TIME_LIMIT = 90 * 1000;
 const WAIT_TIME = 5000;
 const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
 const TRANSITION_DELAY = 1400;
+const TIMEOUT_MESSAGE_DELAY = 5000;
+const NO_CHOICE_DELAY = 3000;
 
 function shuffle(array: any[]) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -48,6 +50,8 @@ const Task: React.FC<{
   const [lastResponseCorrectness, setLastResponseCorrectness] = useState(false);
   const [blockLength, setBlockLength] = useState(0);
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
+  const [showTimeoutMessage, setShowTimeoutMessage] = useState(false);
+  const [showNoAnswerMessage, setShowNoAnswerMessage] = useState(false);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
@@ -128,15 +132,30 @@ const Task: React.FC<{
 
   useEffect(() => {
     if (timeElapsed > TIME_LIMIT) {
-      alert("Time is up. Let's move on to the next question!");
-      setAnswer("<TIMEOUT>");
-      onSubmitClick();
+      // alert("Time is up. Let's move on to the next question!");
+      setShowTimeoutMessage(true);
     }
   }, [timeElapsed]);
 
+  useEffect(() => {
+    console.log("SHOWTIMEOUT", showTimeoutMessage);
+    if (showTimeoutMessage) {
+      setTimeout(async () => {
+        setShowTimeoutMessage(false);
+        // setAnswer("<TIMEOUT>");
+        await onSubmitClick();
+      }, TIMEOUT_MESSAGE_DELAY);
+    }
+  }, [showTimeoutMessage]);
+
+
   const onSubmitClick = async () => {
     if (answer === null && timeElapsed < TIME_LIMIT) {
-      alert("Please pick an answer before submitting.");
+      // alert("Please pick an answer before submitting.");
+      setShowNoAnswerMessage(true);
+      setTimeout(() => {
+        setShowNoAnswerMessage(false);
+      }, NO_CHOICE_DELAY);
       return;
     }
 
@@ -342,7 +361,6 @@ const Task: React.FC<{
       id="overall"
       className="px-20 py-10 flex flex-col space-y-2"
     >
-      <h1 className="text-4xl font-bold">Research Study: What Makes a Graph Effective?</h1>
       <p className="mt-4">
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.
