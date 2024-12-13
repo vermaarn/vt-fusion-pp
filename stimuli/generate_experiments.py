@@ -51,7 +51,8 @@ def add_split_idx_df(orig_df, test_type):
     elif test_type == 'wainer':
         # make it so that there is an even distribution of graphs
         # i.e. 2 of each graph
-        df = assign_balanced_partitions(df, ["question"])
+        df['question_image'] = df['question'] + "_" + df['chart_type']
+        df = assign_balanced_partitions(df, ["question_image"])
 
     elif test_type == 'vlat':
         df = assign_balanced_partitions(df, "chart_type")
@@ -63,13 +64,14 @@ def add_split_idx_df(orig_df, test_type):
         df['partition_group'] = swap_arr
 
     elif test_type == 'calvi':
-        df['trick'] = df.apply(lambda r : r['image_file'].startswith("T"), axis=1)
-        df = assign_balanced_partitions(df, ["chart_type", "trick"])
+        # image_file[0] give your T or N for trick or Normal
+        # swince we wwant to divide items evenly, we add trick / normal to this
+        df['chart_type'] = df.apply(lambda r : r['image_file'][0] + "-" + r['chart_type'], axis=1)
+        df = assign_balanced_partitions(df, ["chart_type"])
         swap_arr = df['partition_group'].tolist()
 
 
     elif test_type == 'ggr-mc':
-
         df = assign_balanced_partitions(df, "chart_type")
         swap_arr = df['partition_group'].tolist()
         if SPLITS == 3:
@@ -79,6 +81,10 @@ def add_split_idx_df(orig_df, test_type):
         elif SPLITS == 6:
             swap_arr[SPLITS-1] = 5
         df['partition_group'] = swap_arr
+
+    else:
+        df['chart_type'] = df['chart_type'].apply(lambda r : "-".join(r.split("-")[0:-1]))
+        df = assign_balanced_partitions(df, "chart_type")
 
 
 
