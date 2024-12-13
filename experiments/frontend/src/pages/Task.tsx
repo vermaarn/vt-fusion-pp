@@ -242,16 +242,15 @@ const Task: React.FC<{
       })
       .filter((r) => r !== "");
 
-    const finalMCArray = swapLastElement(arr)
-
     // swap mc required to be at the bottom
     function swapLastElement(arr: any[]) {
       const index = arr.indexOf("None of the above.");
       if (index !== -1 && index !== arr.length - 1)
-        [arr[index], arr[arr.length - 1]] = [arr[arr.length - 1], "last"];
+        [arr[index], arr[arr.length - 1]] = [arr[arr.length - 1], arr[index]];
       return arr;
     }
 
+    const finalMCArray = swapLastElement(arr)
     setMCArray(finalMCArray);
   }, [visualizationTask]);
 
