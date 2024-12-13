@@ -342,7 +342,7 @@ const Task: React.FC<{
       id="overall"
       className="px-20 py-10 flex flex-col space-y-2"
     >
-      <h1 className="text-4xl font-bold">What does this graph say?</h1>
+      <h1 className="text-4xl font-bold">Research Study: What Makes a Graph Effective?</h1>
       <p className="mt-4">
         Take a look at the graph below and try to answer the question as quickly
         and as accurately as you can.

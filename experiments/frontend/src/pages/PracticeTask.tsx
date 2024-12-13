@@ -5,6 +5,7 @@ import { IVisualizationTask } from "../hooks/useFetchTasks";
 import FullscreenImage from "../components/FullscreenImage";
 import "./keyframes.css";
 import ConfettiButton from "../components/ConfettiButton";
+import "./messagePopup.css";
 
 const tasks: IVisualizationTask[] = [
   {
@@ -108,6 +109,9 @@ const TIME_LIMIT = 90 * 1000;
 const WAIT_TIME = 5000;
 const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
 const TRANSITION_DELAY = 1500;
+const LOOP_MESSAGE_DELAY = 5000;
+const TIMEOUT_MESSAGE_DELAY = 5000;
+const NO_CHOICE_DELAY = 3000;
 
 const PracticeTask: React.FC<{
   addResponse: (object: Object) => void;
@@ -137,6 +141,9 @@ const PracticeTask: React.FC<{
   const [lastResponseCorrectness, setLastResponseCorrectness] = useState(false);
   const [blockLength, setBlockLength] = useState(0);
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
+  const [showLoopMessage, setShowLoopMessage] = useState(false);
+  const [showTimeoutMessage, setShowTimeoutMessage] = useState(false);
+  const [showNoAnswerMessage, setShowNoAnswerMessage] = useState(false);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
@@ -149,24 +156,10 @@ const PracticeTask: React.FC<{
 
   // set block information at the top of the page
   useEffect(() => {
-    // const responses: any = getResponse();
     const mc: IVisualizationTask = tasks[currentTaskIndex];
     const test_items = tasks.filter((t) => t.test_type === mc.test_type);
 
     setBlockLength(test_items.length);
-
-    // const block_items: boolean[] = Object.keys(responses)
-    //   .map((k) => {
-    //     if (responses[k]?.test_type) {
-    //       return responses[k]?.test_type;
-    //     }
-    //   })
-    //   .filter((r) => r !== undefined)
-    //   .filter((t) => t === mc?.test_type);
-    // console.log(block_items, responses, mc?.test_type);
-    
-
-    // setBlockItemsCompleted(block_items.length);
 
   }, [currentTaskIndex, getResponse]);
 
@@ -218,26 +211,44 @@ const PracticeTask: React.FC<{
   }, [timerActive, timeElapsed, showBlockDivider]);
 
   useEffect(() => {
-    if (timeElapsed > TIME_LIMIT) {
-      alert("Time is up. Let's move on to the next question!");
-      setAnswer("<TIMEOUT>");
-      onSubmitClick();
+    console.log(timeElapsed, showTimeoutMessage, "SHOWING MESSAGE");
+    if (timeElapsed > TIME_LIMIT && !showTimeoutMessage) {
+      // alert("Time is up. Let's move on to the next question!");
+      setShowTimeoutMessage(true);
     }
   }, [timeElapsed]);
 
+  useEffect(() => {
+    console.log("SHOWTIMEOUT", showTimeoutMessage);
+    if (showTimeoutMessage) {
+      setTimeout(async () => {
+        console.log("ASDSDasdasdasd", showTimeoutMessage);
+        setShowTimeoutMessage(false);
+        setAnswer("<TIMEOUT>");
+        await onSubmitClick();
+      }, TIMEOUT_MESSAGE_DELAY);
+    }
+  }, [showTimeoutMessage]);
+
   const onSubmitClick = async () => {
+    console.log("CLICK STARTED", showTimeoutMessage);
     if (answer === null && timeElapsed < TIME_LIMIT) {
-      alert("Please pick an answer before submitting.");
+      // alert("Please pick an answer before submitting.");
+      setShowNoAnswerMessage(true);
+      setTimeout(() => {
+        setShowNoAnswerMessage(false);
+      }, NO_CHOICE_DELAY);
+
       return;
     } else {
-      setBlockItemsCompleted(i => i+1)
+      setBlockItemsCompleted((i) => i + 1);
     }
 
     stopTimer();
 
     const uploadTaskAudio = async () => {
-      console.log(answer, 'asdasd')
-      
+      console.log(answer, "asdasd");
+
       if (!timeState) {
         return;
       }
@@ -282,20 +293,33 @@ const PracticeTask: React.FC<{
         if (num_correct_items === tasks.length) {
           navigate(nextUrl);
         } else {
-          setCurrentTaskIndex(0);
-          setCurrentProgress(0);
-          setBlockItemsCompleted(0);
+          if (!showLoopMessage) {
+            setShowLoopMessage(true);
+          }
         }
       }
     };
-    
+
+
     setTimeout(async () => {
+      console.log("UPLOADING")
       await uploadTaskAudio();
       setShowItem(false);
-    }, TRANSITION_DELAY);
+    }, showTimeoutMessage ? 0 : TRANSITION_DELAY);
 
     window.scrollTo(0, 0);
   };
+
+  useEffect(() => {
+    if (showLoopMessage) {
+      setTimeout(() => {
+        setCurrentTaskIndex(0);
+        setCurrentProgress(0);
+        setBlockItemsCompleted(0);
+        setShowLoopMessage(false);
+      }, LOOP_MESSAGE_DELAY);
+    }
+  }, [showLoopMessage]);
 
   useEffect(() => {
     if (!visualizationTask?.test_type) {
@@ -358,12 +382,10 @@ const PracticeTask: React.FC<{
             </div>
             <div className="justify-center my-auto">
               <div className="mx-auto text-4xl text-left space-y-12">
+                <div>Let's do a warm up round with 5 questions!</div>
                 <div>
-                  Let's do a warm up round with 5 questions! 
-              </div>
-              <div>
-              You can continue
-                  after you answer all of the questions correctly.
+                  You can continue after you answer all of the questions
+                  correctly.
                 </div>
               </div>
             </div>
@@ -467,11 +489,10 @@ const PracticeTask: React.FC<{
                   }
                 })}
             </div>
-            {console.log(answer, timeElapsed, timeElapsed < TIME_LIMIT,TIME_LIMIT, "ANSWRE")}
             {showItem && (
               <div>
                 <ConfettiButton
-                  isEmptyAnswer={(answer === null) && (timeElapsed < TIME_LIMIT)}
+                  isEmptyAnswer={answer === null && timeElapsed < TIME_LIMIT}
                   isCorrect={lastResponseCorrectness}
                   onClickAction={onSubmitClick}
                 />
@@ -479,6 +500,62 @@ const PracticeTask: React.FC<{
             )}
           </>
         )}
+        {showTimeoutMessage && (
+          <div
+            style={{
+              animationName: "fadeInOpacityFast",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `${TIMEOUT_MESSAGE_DELAY}ms`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center px-4">
+              Time is up. Let's move on to the next question!
+            </div>
+          </div>
+        )}
+        {showNoAnswerMessage && (
+          <div
+            style={{
+              animationName: "fadeInOpacityFast",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `${NO_CHOICE_DELAY}ms`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center px-4">
+              Please pick an answer before submitting.
+            </div>
+          </div>
+        )}
+        {showLoopMessage && (
+          <div
+            style={{
+              animationName: "fadeInOpacityFast",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `${LOOP_MESSAGE_DELAY}ms`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-48 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center text-center justify-center px-4 my-auto">
+              You can continue after you answer all of the questions correctly.
+              Try again!
+            </div>
+          </div>
+        )}
+
+        {/* {showLoopMessage && (
+          <MessagePopup
+            timeout={LOOP_MESSAGE_DELAY}
+            message="You can continue after you answer all of the questions correctly. Try again!"
+          />
+        )} */}
       </div>
     </div>
   );
