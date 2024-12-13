@@ -148,7 +148,6 @@ const Task: React.FC<{
     }
   }, [showTimeoutMessage]);
 
-
   const onSubmitClick = async () => {
     if (answer === null && timeElapsed < TIME_LIMIT) {
       // alert("Please pick an answer before submitting.");
@@ -185,8 +184,6 @@ const Task: React.FC<{
 
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
-        
-        
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
         navigate("/survey");
       }
@@ -200,9 +197,14 @@ const Task: React.FC<{
   };
 
   useEffect(() => {
-    console.log(blockItemsCompleted, blockLength, (blockItemsCompleted * 100) / blockLength, "CCC")
+    console.log(
+      blockItemsCompleted,
+      blockLength,
+      (blockItemsCompleted * 100) / blockLength,
+      "CCC"
+    );
     setCurrentProgress((blockItemsCompleted * 100) / blockLength);
-  }, [blockItemsCompleted, blockLength])
+  }, [blockItemsCompleted, blockLength]);
 
   useEffect(() => {
     if (!visualizationTask?.test_type) {
@@ -228,20 +230,25 @@ const Task: React.FC<{
         }
         const mc_num = mc_str as "mc1" | "mc2" | "mc3" | "mc4";
         const option = visualizationTask[mc_num];
-        if (option === "NaN" || option === "Skip" || option === undefined || option === "Don't Know") {
+        if (
+          option === "NaN" ||
+          option === "Skip" ||
+          option === undefined ||
+          option === "Don't Know"
+        ) {
           return "";
         }
         return option;
       })
       .filter((r) => r !== "");
 
-      // swap mc required to be at the bottom  
-      function swapLastElement(arr: any[]) {
-        const index = arr.indexOf('last');
-        if (index !== -1 && index !== arr.length - 1) [arr[index], arr[arr.length - 1]] = [arr[arr.length - 1], 'last'];
-        return arr;
+    // swap mc required to be at the bottom
+    function swapLastElement(arr: any[]) {
+      const index = arr.indexOf("last");
+      if (index !== -1 && index !== arr.length - 1)
+        [arr[index], arr[arr.length - 1]] = [arr[arr.length - 1], "last"];
+      return arr;
     }
-    
 
     setMCArray(arr);
   }, [visualizationTask]);
@@ -313,7 +320,6 @@ const Task: React.FC<{
     );
     const block_count = tests_completed.length - 1;
     const num_correct_items = block_items.length;
-
 
     return (
       <div
@@ -412,7 +418,12 @@ const Task: React.FC<{
                 "multiple_choice_question" &&
                 mcArray.map((option, idx) => {
                   const option_labels = Array.from("ABCDEFGHIJ");
-                  if (option && option !== "NaN" && option !== "Skip" && option !== "Don't Know") {
+                  if (
+                    option &&
+                    option !== "NaN" &&
+                    option !== "Skip" &&
+                    option !== "Don't Know"
+                  ) {
                     return (
                       <div
                         key={option}
@@ -443,13 +454,45 @@ const Task: React.FC<{
             {showItem && (
               <div>
                 <ConfettiButton
-                  isEmptyAnswer={(answer === null) && (timeElapsed < TIME_LIMIT)}
+                  isEmptyAnswer={answer === null && timeElapsed < TIME_LIMIT}
                   isCorrect={lastResponseCorrectness}
                   onClickAction={onSubmitClick}
                 />
               </div>
             )}
           </>
+        )}
+        {showTimeoutMessage && (
+          <div
+            style={{
+              animationName: "fadeInOpacityFast",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `${TIMEOUT_MESSAGE_DELAY}ms`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center px-4">
+              Time is up. Let's move on to the next question!
+            </div>
+          </div>
+        )}
+        {showNoAnswerMessage && (
+          <div
+            style={{
+              animationName: "fadeInOpacityFast",
+              animationIterationCount: "1",
+              animationTimingFunction: "ease-out",
+              animationDuration: `${NO_CHOICE_DELAY}ms`,
+              animationFillMode: "forwards",
+            }}
+            className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
+          >
+            <div className="h-24 w-1/2 mx-auto rounded-lg bg-white text-4xl flex items-center justify-center px-4">
+              Please select one of the response options.
+            </div>
+          </div>
         )}
       </div>
     </div>
