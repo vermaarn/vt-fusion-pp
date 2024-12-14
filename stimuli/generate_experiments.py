@@ -12,6 +12,36 @@ tests = [
 
 SPLITS = 4
 
+def assign_wainer_balanced_partitions(df: pd.DataFrame):
+    """
+    Assign balanced partitions to a DataFrame (in 'partition_group' column) while ensuring:
+    - Each partition has at least `min_items`.
+    - No partition has more than `min_items + 1`.
+    """
+    
+    df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+    partitions = { 
+        i: {
+            'question': list(df['question'].unique()), 
+            'chart_type': rng.permutation(list(df['chart_type'].unique()) * 2)
+        } for i in range(SPLITS)
+    }
+
+    df_arr = []
+    for p in range(SPLITS):
+        partition = partitions[p]
+        for i in range(len(df['question'].unique())):
+            row = df[
+                (df['question'] == partition['question'][i]) &
+                (df['chart_type'] == partition['chart_type'][i])
+            ].iloc[0]
+            row['partition_group'] = p
+            df_arr.append(row.to_dict())
+
+    df_arr = pd.DataFrame(df_arr).reset_index(drop=True)
+    return df_arr
+
+
 def assign_balanced_partitions(df, group_columns):
     """
     Assign balanced partitions to a DataFrame (in 'partition_group' column) while ensuring:
@@ -51,8 +81,15 @@ def add_split_idx_df(orig_df, test_type):
     elif test_type == 'wainer':
         # make it so that there is an even distribution of graphs
         # i.e. 2 of each graph
-        df['question_image'] = df['question'] + "_" + df['chart_type']
-        df = assign_balanced_partitions(df, ["question_image"])
+        # df['question_chart'] = df['question'] + "_" + df['chart_type']
+        df = assign_wainer_balanced_partitions(df)
+        # df_arr = []
+        # for question in df['question'].unique():
+        #     df_arr.append(
+        #         assign_balanced_partitions(df[df["question"] == question], "chart_type")
+        #     )
+        # df = pd.concat(df_arr)
+  
 
     elif test_type == 'vlat':
         df = assign_balanced_partitions(df, "chart_type")
