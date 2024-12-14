@@ -8,8 +8,8 @@ import ConfettiButton from "../components/ConfettiButton";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
-const WAIT_TIME = 5000;
-const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
+const WAIT_TIME = 1//5000;
+const IMAGE_BUFFER_DELAY = 1 //500; // give .5s for the image to load
 const TRANSITION_DELAY = 1400;
 const TIMEOUT_MESSAGE_DELAY = 5000;
 const NO_CHOICE_DELAY = 3000;
@@ -185,7 +185,8 @@ const Task: React.FC<{
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
-        navigate("/survey");
+        // navigate("/survey");
+        setShowBlockDivide(true);
       }
     };
     setTimeout(async () => {
@@ -264,6 +265,9 @@ const Task: React.FC<{
       e
     ) => {
       e.preventDefault();
+      if (currentTaskIndex == QUESTION_LENGTH - 1) {
+        navigate("/survey");
+      }
       setShowBlockDivide(false);
     };
 
@@ -429,6 +433,7 @@ const Task: React.FC<{
                     return (
                       <div
                         key={option}
+                        style={{height: '4.75rem'}}
                         onClick={() => {
                           setAnswer(option);
                         }}
@@ -438,7 +443,7 @@ const Task: React.FC<{
                           ? "bg-[#ddf4ff] border-blue-400"
                           : "border-gray-300 hover:bg-[#ddf4ff] hover:border-[#1cb0f6]"
                       }
-                      cursor-pointer p-4 h-16 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
+                      cursor-pointer p-4 flex items-center min-w-full rounded-lg border-2 border-b-[6px] mb-2 transition-all duration-100  active:border-b-2`}
                       >
                         <p className="flex justify-center items-center w-12 h-12 rounded-lg text-center mr-4">
                           {option_labels[idx]}.
