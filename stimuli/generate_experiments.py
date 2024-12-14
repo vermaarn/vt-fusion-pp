@@ -19,13 +19,25 @@ def assign_wainer_balanced_partitions(df: pd.DataFrame):
     - No partition has more than `min_items + 1`.
     """
     
-    df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+    # df = df.sample(frac=1, random_state=42).reset_index(drop=True)
+    question_list = rng.permutation(list(df['question'].unique()))
+    chart_type_list = rng.permutation(list(df['chart_type'].unique()))
+    chart_type_list = [chart for chart in chart_type_list for _ in range(2)]
+
     partitions = { 
         i: {
-            'question': list(df['question'].unique()), 
-            'chart_type': rng.permutation(list(df['chart_type'].unique()) * 2)
+            'question': [], 
+            'chart_type': []
         } for i in range(SPLITS)
     }
+
+    for i in range(SPLITS):
+        partitions[i] = {
+            'question': question_list, 
+            'chart_type': chart_type_list
+        }
+        chart_type_list = chart_type_list[2:] + chart_type_list[:2]
+
 
     df_arr = []
     for p in range(SPLITS):
