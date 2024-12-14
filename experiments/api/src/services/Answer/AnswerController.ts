@@ -16,7 +16,7 @@ dotenv.config();
 const BASE_IMAGE_LINK =
   "https://data-visualization-benchmark.s3.us-west-2.amazonaws.com";
 const AWS_BUCKET = "data-visualization-benchmark";
-let condition_iteration = 0;
+let condition_iteration = 3;
 let conditions_completed = [];
 
 export class AnswerController {
