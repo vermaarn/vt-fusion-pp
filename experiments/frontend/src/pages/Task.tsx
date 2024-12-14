@@ -8,8 +8,8 @@ import ConfettiButton from "../components/ConfettiButton";
 
 const QUESTION_LENGTH = 56;
 const TIME_LIMIT = 90 * 1000;
-const WAIT_TIME = 1//5000;
-const IMAGE_BUFFER_DELAY = 1 //500; // give .5s for the image to load
+const WAIT_TIME = 5000;
+const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
 const TRANSITION_DELAY = 1400;
 const TIMEOUT_MESSAGE_DELAY = 5000;
 const NO_CHOICE_DELAY = 3000;
