@@ -38,7 +38,7 @@ const Instructions: React.FC<{
 
   return (
     <div className="px-20 py-10 flex flex-col space-y-4">
-      <h1 className="text-3xl font-bold">What does this graph say?</h1>
+      <h1 className="text-3xl font-bold">Research Study: What Makes a Graph Effective?</h1>
 
       <p>
         Welcome! We're researchers at Stanford University interested in how
