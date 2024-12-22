@@ -105,7 +105,7 @@ function shuffle(array: any[]) {
 }
 
 const QUESTION_LENGTH = tasks.length;
-const TIME_LIMIT = 90 * 1000;
+const TIME_LIMIT = 60 * 1000;
 const WAIT_TIME = 5000;
 const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
 const TRANSITION_DELAY = 1400;

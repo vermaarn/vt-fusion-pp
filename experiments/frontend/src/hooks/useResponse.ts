@@ -11,11 +11,23 @@ export const useResponse = () => {
         ...object,
       };
     });
+
+    fetch("/api/answer", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...object,
+        params: (response as any).parsed_params || {},
+        timestamp: new Date().getTime()
+      }),
+    });
   };
 
   const getResponse = () => {
-    return response
-  }
+    return response;
+  };
 
   const uploadResponse = async () => {
     await fetch("/api/answer", {
