@@ -40,13 +40,9 @@ const Task: React.FC<{
   const [timeState, setTimeState] = useState<{
     timestamp_start: number;
     local_time_start: string;
-    timestamp_end: number;
-    local_time_end: string;
   }>({
     timestamp_start: -1,
-    local_time_start: "",
-    timestamp_end: -1,
-    local_time_end: "",
+    local_time_start: ""
   });
   const [mcArray, setMCArray] = useState(
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
@@ -178,7 +174,7 @@ const Task: React.FC<{
     
 
     const uploadTask = async () => {
-      if (!timeState.timestamp_end || !timeState.timestamp_start) {
+      if (!timeState.timestamp_start) {
         return;
       }
       const order_id = `order${currentTaskIndex + 1}`;
