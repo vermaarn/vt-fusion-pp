@@ -143,10 +143,12 @@ const PracticeTask: React.FC<{
   const [showLoopMessage, setShowLoopMessage] = useState(false);
   const [showTimeoutMessage, setShowTimeoutMessage] = useState(false);
   const [showNoAnswerMessage, setShowNoAnswerMessage] = useState(false);
+  const [optionHistory, setOptionHistory] = useState<
+    { option: string; timestamp: number }[]
+  >([]);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
-      console.log(tasks[currentTaskIndex].correct_answer === answer);
       setLastResponseCorrectness(
         tasks[currentTaskIndex].correct_answer === answer
       );
@@ -184,12 +186,10 @@ const PracticeTask: React.FC<{
       local_time_start: new Date().toLocaleTimeString("en-US"),
     };
     setTimeState(timeState);
-    console.log(timeState)
     startTimer();
   }, [currentTaskIndex]);
 
   useEffect(() => {
-    console.log(visualizationTask, tasks, tasks[0], "TASKS");
     if (tasks.length > 0) {
       setVisualizationTask(tasks[0]);
     }
@@ -210,19 +210,16 @@ const PracticeTask: React.FC<{
   }, [timerActive, timeElapsed, showBlockDivider]);
 
   useEffect(() => {
-    // console.log(timeElapsed, showTimeoutMessage, "SHOWING MESSAGE");
     if (timeElapsed > TIME_LIMIT && !showTimeoutMessage) {
       setShowTimeoutMessage(true);
     }
   }, [timeElapsed]);
 
   useEffect(() => {
-    console.log("SHOWTIMEOUT", showTimeoutMessage);
     if (showTimeoutMessage) {
       setTimeout(async () => {
-        console.log("ASDSDasdasdasd", showTimeoutMessage);
+        
         setShowTimeoutMessage(false);
-        setAnswer("<TIMEOUT>");
         await onSubmitClick();
       }, TIMEOUT_MESSAGE_DELAY);
     }
@@ -241,27 +238,30 @@ const PracticeTask: React.FC<{
       setBlockItemsCompleted((i) => i + 1);
     }
 
+    const timeEndState = {
+      timestamp_end: new Date().getTime(),
+      local_time_end: new Date().toLocaleTimeString("en-US"),
+    };
+    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0
+
     stopTimer();
 
     const uploadTaskAudio = async () => {
-      console.log(answer, "asdasd");
 
       if (!timeState) {
         return;
       }
-      console.log("uploading");
       const order_id = `practice${currentTaskIndex + 1}`;
 
-      const timestamp_end = new Date().getTime();
       addResponse({
         [order_id]: {
           ...visualizationTask,
           order_id,
           answer,
-          time_elapsed: timestamp_end - timeState.timestamp_start,
+          time_elapsed: timeEndState.timestamp_end - timeState.timestamp_start,
           ...timeState,
-          local_time_end: new Date().toLocaleTimeString("en-US"),
-          timestamp_end: new Date().getTime(),
+          ...timeEndState,
+          optionHistory,
         },
       });
 
@@ -286,7 +286,6 @@ const PracticeTask: React.FC<{
           .filter((i) => i !== false);
 
         const num_correct_items = block_items.length;
-        console.log(responses, block_items, "ITEMS");
         if (num_correct_items === tasks.length) {
           navigate(nextUrl);
         } else {
@@ -299,11 +298,10 @@ const PracticeTask: React.FC<{
 
     setTimeout(
       async () => {
-        console.log("UPLOADING");
         await uploadTaskAudio();
         setShowItem(false);
       },
-      showTimeoutMessage ? 0 : TRANSITION_DELAY
+      showTimeoutMessage ? 0 : TRANSITION_DELAY + ADDITIONAL_DELAY
     );
 
     window.scrollTo(0, 0);
@@ -396,8 +394,6 @@ const PracticeTask: React.FC<{
     }
   }
 
-  // console.log(lastResponseCorrectness)
-
   return (
     <div
       key={currentTaskIndex}
@@ -460,6 +456,10 @@ const PracticeTask: React.FC<{
                       <div
                         key={option}
                         onClick={() => {
+                          setOptionHistory((o) => [
+                            ...o,
+                            { option, timestamp: new Date().getTime() },
+                          ]);
                           setAnswer(option);
                         }}
                         className={`

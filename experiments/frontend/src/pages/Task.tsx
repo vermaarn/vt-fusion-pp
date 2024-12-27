@@ -159,7 +159,6 @@ const Task: React.FC<{
       timestamp_end: new Date().getTime(),
       local_time_end: new Date().toLocaleTimeString("en-US"),
     };
-    //
     const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0
 
     if (answer === null && timeElapsed < TIME_LIMIT) {
