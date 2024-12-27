@@ -40,7 +40,14 @@ const Task: React.FC<{
   const [timeState, setTimeState] = useState<{
     timestamp_start: number;
     local_time_start: string;
-  }>();
+    timestamp_end: number;
+    local_time_end: string;
+  }>({
+    timestamp_start: -1,
+    local_time_start: "",
+    timestamp_end: -1,
+    local_time_end: "",
+  });
   const [mcArray, setMCArray] = useState(
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
   );
@@ -52,10 +59,12 @@ const Task: React.FC<{
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
   const [showTimeoutMessage, setShowTimeoutMessage] = useState(false);
   const [showNoAnswerMessage, setShowNoAnswerMessage] = useState(false);
+  const [optionHistory, setOptionHistory] = useState<
+    { option: string; timestamp: number }[]
+  >([]);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
-      console.log(tasks[currentTaskIndex].correct_answer === answer);
       setLastResponseCorrectness(
         tasks[currentTaskIndex].correct_answer === answer
       );
@@ -78,7 +87,6 @@ const Task: React.FC<{
       })
       .filter((r) => r !== undefined)
       .filter((t) => t === mc?.test_type);
-    console.log(block_items, responses, mc?.test_type);
 
     setBlockItemsCompleted(block_items.length);
   }, [currentTaskIndex, getResponse]);
@@ -101,16 +109,15 @@ const Task: React.FC<{
   };
 
   useEffect(() => {
-    const timeState = {
+    setTimeState((t) => ({
+      ...t,
       timestamp_start: new Date().getTime(),
       local_time_start: new Date().toLocaleTimeString("en-US"),
-    };
-    setTimeState(timeState);
+    }));
     startTimer();
   }, [currentTaskIndex]);
 
   useEffect(() => {
-    console.log(visualizationTask, tasks, tasks[0], "TASKS");
     if (tasks.length > 0) {
       setVisualizationTask(tasks[0]);
     }
@@ -138,17 +145,27 @@ const Task: React.FC<{
   }, [timeElapsed]);
 
   useEffect(() => {
-    console.log("SHOWTIMEOUT", showTimeoutMessage);
+    
     if (showTimeoutMessage) {
+      onSubmitClick();
       setTimeout(async () => {
         setShowTimeoutMessage(false);
         // setAnswer("<TIMEOUT>");
-        await onSubmitClick();
       }, TIMEOUT_MESSAGE_DELAY);
     }
   }, [showTimeoutMessage]);
 
+
+
+
   const onSubmitClick = async () => {
+    const timeEndState = {
+      timestamp_end: new Date().getTime(),
+      local_time_end: new Date().toLocaleTimeString("en-US"),
+    };
+    //
+    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0
+
     if (answer === null && timeElapsed < TIME_LIMIT) {
       // alert("Please pick an answer before submitting.");
       setShowNoAnswerMessage(true);
@@ -158,26 +175,27 @@ const Task: React.FC<{
       return;
     }
 
-    stopTimer();
+    
 
-    const uploadTaskAudio = async () => {
-      if (!timeState) {
+    const uploadTask = async () => {
+      if (!timeState.timestamp_end || !timeState.timestamp_start) {
         return;
       }
-      console.log("uploading");
       const order_id = `order${currentTaskIndex + 1}`;
+      const orderObject = {
+        ...visualizationTask,
+        order_id,
+        answer,
+        time_elapsed: timeEndState.timestamp_end - timeState.timestamp_start,
+        timestamp_start: timeState.timestamp_start,
+        local_time_start: timeState.local_time_start,
+        ...timeEndState,
+        optionHistory,
+      };
+      console.log(orderObject);
 
-      const timestamp_end = new Date().getTime();
       addResponse({
-        [order_id]: {
-          ...visualizationTask,
-          order_id,
-          answer,
-          time_elapsed: timestamp_end - timeState.timestamp_start,
-          ...timeState,
-          local_time_end: new Date().toLocaleTimeString("en-US"),
-          timestamp_end: new Date().getTime(),
-        },
+        [order_id]: orderObject,
       });
 
       setAnswer(null);
@@ -185,25 +203,21 @@ const Task: React.FC<{
       if (currentTaskIndex < QUESTION_LENGTH - 1) {
         setCurrentTaskIndex(currentTaskIndex + 1);
       } else if (currentTaskIndex == QUESTION_LENGTH - 1) {
-        // navigate("/survey");
         setShowBlockDivide(true);
       }
     };
+    
+    stopTimer();
     setTimeout(async () => {
-      await uploadTaskAudio();
+      await uploadTask();
       setShowItem(false);
-    }, TRANSITION_DELAY);
+      window.scrollTo(0, 0);
+    }, TRANSITION_DELAY + ADDITIONAL_DELAY);
 
-    window.scrollTo(0, 0);
+    
   };
 
   useEffect(() => {
-    console.log(
-      blockItemsCompleted,
-      blockLength,
-      (blockItemsCompleted * 100) / blockLength,
-      "CCC"
-    );
     setCurrentProgress((blockItemsCompleted * 100) / blockLength);
   }, [blockItemsCompleted, blockLength]);
 
@@ -252,7 +266,7 @@ const Task: React.FC<{
       return arr;
     }
 
-    const finalMCArray = swapLastElement(arr)
+    const finalMCArray = swapLastElement(arr);
     setMCArray(finalMCArray);
   }, [visualizationTask]);
 
@@ -269,6 +283,11 @@ const Task: React.FC<{
         navigate("/survey");
       }
       setShowBlockDivide(false);
+      setTimeState((t) => ({
+        ...t,
+        timestamp_start: new Date().getTime(),
+        local_time_start: new Date().toLocaleTimeString("en-US"),
+      }));
     };
 
     const responses: any = getResponse();
@@ -365,8 +384,6 @@ const Task: React.FC<{
     );
   }
 
-  // console.log(lastResponseCorrectness)
-
   return (
     <div
       key={currentTaskIndex}
@@ -433,8 +450,12 @@ const Task: React.FC<{
                     return (
                       <div
                         key={option}
-                        style={{height: '4.75rem'}}
+                        style={{ height: "4.75rem" }}
                         onClick={() => {
+                          setOptionHistory((o) => [
+                            ...o,
+                            { option, timestamp: new Date().getTime() },
+                          ]);
                           setAnswer(option);
                         }}
                         className={`

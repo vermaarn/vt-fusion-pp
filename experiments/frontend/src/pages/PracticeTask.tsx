@@ -184,6 +184,7 @@ const PracticeTask: React.FC<{
       local_time_start: new Date().toLocaleTimeString("en-US"),
     };
     setTimeState(timeState);
+    console.log(timeState)
     startTimer();
   }, [currentTaskIndex]);
 
@@ -209,9 +210,8 @@ const PracticeTask: React.FC<{
   }, [timerActive, timeElapsed, showBlockDivider]);
 
   useEffect(() => {
-    console.log(timeElapsed, showTimeoutMessage, "SHOWING MESSAGE");
+    // console.log(timeElapsed, showTimeoutMessage, "SHOWING MESSAGE");
     if (timeElapsed > TIME_LIMIT && !showTimeoutMessage) {
-      // alert("Time is up. Let's move on to the next question!");
       setShowTimeoutMessage(true);
     }
   }, [timeElapsed]);
