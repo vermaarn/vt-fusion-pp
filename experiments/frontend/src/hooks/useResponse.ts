@@ -11,13 +11,14 @@ export const useResponse = () => {
         ...object,
       };
     });
-
+    
     const partialJson = {
-      ...Object.values(object)[0],
+      // ...Object.values(object)[0],
+      order: object,
       params: (response as any).parsed_params || {},
       timestamp: new Date().getTime()
     }
-    // console.log(partialJson)
+    console.log(partialJson)
     fetch("/api/answer", {
       method: "POST",
       headers: {
