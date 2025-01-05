@@ -69,20 +69,23 @@ def fetch_all_tests(tests):
         test_df = pd.read_csv(f"https://data-visualization-benchmark.s3.us-west-2.amazonaws.com/{test}/questions.csv")
         test_df = test_df.rename(columns={'graph_type': 'chart_type'})
         test_df['text_input_type'] = 'multiple_choice_question'
-        test_df['test_type'] = test
+        test_df['test_type'] = str(i) + "_" + test
 
         if test == "calvi":
             test_df['test_type'] = test_df.apply(lambda r : r['test_type'] + "*" + r['image_file'][0], axis=1)
             test_df['chart_type'] = test_df.apply(lambda r : r['image_file'][0] + "-" + r['chart_type'], axis=1)
         if test == 'brbf':
-            test_df['test_type'] = 'brbf*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
+            test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
         if test == 'wainer':
-            test_df['test_type'] = 'wainer*' + test_df['chart_type']
+            test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type']
         
         test_dfs.append(test_df)
         
     test_dfs = pd.concat(test_dfs).reset_index(drop=True)
-    test_dfs = test_dfs.sort_values(by=["test_type", "chart_type"])
+
+    test_dfs['random_tie_breaker'] = np.random.rand(len(test_dfs))
+    test_dfs = test_dfs.sort_values(by=["test_type", "random_tie_breaker"])
+    test_dfs = test_dfs.drop(columns=['random_tie_breaker'])
     return test_dfs
 
 
@@ -96,16 +99,17 @@ combined_df = fetch_all_tests(tests = [
     'wainer'
 ])
 
-combined_df = combined_df.sort_values(by=["test_type", "chart_type"])
-
 new_rows = []
 for i, row in combined_df.iterrows():
-    row['partition'] = i % SPLITS
+    row['partition_group'] = i % SPLITS
     new_rows.append(row.to_dict())
-new_rows = pd.DataFrame(new_rows)
-new_rows = new_rows.sort_values(by='partition')
-new_rows['test'] = new_rows['test_type'].apply(lambda t : t.split("*")[0])
 
-# new_rows.groupby("partition").apply(lambda g : print(g.iloc[0]['partition'], g[['test_type']].value_counts(), "\n"))
-new_rows.groupby("partition").apply(lambda g : print(g[g['test'] == 'wainer'][['question']].nunique(), "\n"))
+partitioned_df = pd.DataFrame(new_rows)
+partitioned_df = partitioned_df.sort_values(by='partition_group')
+partitioned_df['test_type'] = partitioned_df['test_type'].apply(lambda t : t.split("*")[0])
+
+partitioned_df.to_csv("./experiments.csv")
+
+# new_rows.groupby("partition").apply(lambda g : print(g.iloc[0]['partition_group'], g[['test_type']].value_counts(), "\n"))
+partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'] == 'wainer'][['question']].nunique(), "\n"))
 
