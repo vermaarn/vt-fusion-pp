@@ -20,7 +20,7 @@ let condition_iteration = 0;
 let conditions_completed = [];
 
 export class AnswerController {
-  private num_items = 56;
+  private num_items = 46; //230/5
   private stimuli_dir: string;
 
   constructor() {

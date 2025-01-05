@@ -6,7 +6,7 @@ import FullscreenImage from "../components/FullscreenImage";
 import "./keyframes.css";
 import ConfettiButton from "../components/ConfettiButton";
 
-const QUESTION_LENGTH = 56;
+const QUESTION_LENGTH = 46;
 const TIME_LIMIT = 60 * 1000;
 const WAIT_TIME = 5000;
 const IMAGE_BUFFER_DELAY = 500; // give .5s for the image to load
