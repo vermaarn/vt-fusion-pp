@@ -6,11 +6,11 @@ tests = [
     "ggr-mc", # 13 items
     "vlat", # 53 items
     "calvi", # 4515=60 items
-    "brbf", # 48+18=66 items
+    "brbf", # 36+36=72 items
     "wainer" # 32 items
 ]
 
-SPLITS = 4
+SPLITS = 5
 
 def assign_wainer_balanced_partitions(df: pd.DataFrame):
     """
@@ -158,19 +158,15 @@ def save_all_tests():
     test_dfs = pd.concat(test_dfs).reset_index(drop=True)
     print(test_dfs[['partition_group']].value_counts().reset_index())
 
-    test_dfs = test_dfs.replace({
-        "TRUE": "True",
-        "FALSE": "False"
-    })
-    
     test_dfs = test_dfs.sort_values(by=["partition_group", "test_type"])
 
     return test_dfs
 
 def save_multiple_tests():
     dfs = []
-    for p in range(5):
+    for p in range(1):
         test_dfs = save_all_tests()
+        test_dfs['seed'] = p
         dfs.append(test_dfs)
 
     dfs = pd.concat(dfs)
