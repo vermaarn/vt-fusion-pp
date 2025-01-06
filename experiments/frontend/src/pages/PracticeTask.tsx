@@ -218,7 +218,6 @@ const PracticeTask: React.FC<{
   useEffect(() => {
     if (showTimeoutMessage) {
       setTimeout(async () => {
-        
         setShowTimeoutMessage(false);
         await onSubmitClick();
       }, TIMEOUT_MESSAGE_DELAY);
@@ -242,12 +241,11 @@ const PracticeTask: React.FC<{
       timestamp_end: new Date().getTime(),
       local_time_end: new Date().toLocaleTimeString("en-US"),
     };
-    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0
+    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0;
 
     stopTimer();
 
-    const uploadTaskAudio = async () => {
-
+    const uploadTask = async () => {
       if (!timeState) {
         return;
       }
@@ -298,7 +296,8 @@ const PracticeTask: React.FC<{
 
     setTimeout(
       async () => {
-        await uploadTaskAudio();
+        await uploadTask();
+        setOptionHistory([])
         setShowItem(false);
       },
       showTimeoutMessage ? 0 : TRANSITION_DELAY + ADDITIONAL_DELAY
@@ -408,10 +407,12 @@ const PracticeTask: React.FC<{
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
         your response!{""} Your choices will appear after{" "}
         {Math.floor(WAIT_TIME / 1000)} seconds. <br />
-        Here's how long it's been so far:{" "}
-        <span className="text-blue-400">
-          {Math.floor(timeElapsed / 1000)} seconds{""}.
-        </span>
+        <div>
+          Here's how long it's been so far:{" "}
+          <span className="text-blue-400">
+            {Math.floor(timeElapsed / 1000)} seconds{""}.
+          </span>
+        </div>
       </div>
 
       <div className="mt-8 pt-2">
