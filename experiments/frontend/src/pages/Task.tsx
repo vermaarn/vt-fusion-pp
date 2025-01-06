@@ -42,7 +42,7 @@ const Task: React.FC<{
     local_time_start: string;
   }>({
     timestamp_start: -1,
-    local_time_start: ""
+    local_time_start: "",
   });
   const [mcArray, setMCArray] = useState(
     Array.from({ length: 10 }, (_, i) => `mc${i + 1}`)
@@ -55,9 +55,26 @@ const Task: React.FC<{
   const [blockItemsCompleted, setBlockItemsCompleted] = useState(0);
   const [showTimeoutMessage, setShowTimeoutMessage] = useState(false);
   const [showNoAnswerMessage, setShowNoAnswerMessage] = useState(false);
+  const [isHeaderFixed, setIsHeaderFixed] = useState(false);
   const [optionHistory, setOptionHistory] = useState<
     { option: string; timestamp: number }[]
   >([]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      if (scrollPosition > 64) {
+        setIsHeaderFixed(true);
+      } else {
+        setIsHeaderFixed(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
@@ -141,7 +158,6 @@ const Task: React.FC<{
   }, [timeElapsed]);
 
   useEffect(() => {
-    
     if (showTimeoutMessage) {
       onSubmitClick();
       setTimeout(async () => {
@@ -151,15 +167,12 @@ const Task: React.FC<{
     }
   }, [showTimeoutMessage]);
 
-
-
-
   const onSubmitClick = async () => {
     const timeEndState = {
       timestamp_end: new Date().getTime(),
       local_time_end: new Date().toLocaleTimeString("en-US"),
     };
-    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0
+    const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0;
 
     if (answer === null && timeElapsed < TIME_LIMIT) {
       // alert("Please pick an answer before submitting.");
@@ -169,8 +182,6 @@ const Task: React.FC<{
       }, NO_CHOICE_DELAY);
       return;
     }
-
-    
 
     const uploadTask = async () => {
       if (!timeState.timestamp_start) {
@@ -201,15 +212,13 @@ const Task: React.FC<{
         setShowBlockDivide(true);
       }
     };
-    
+
     stopTimer();
     setTimeout(async () => {
       await uploadTask();
       setShowItem(false);
       window.scrollTo(0, 0);
     }, TRANSITION_DELAY + ADDITIONAL_DELAY);
-
-    
   };
 
   useEffect(() => {
@@ -393,10 +402,24 @@ const Task: React.FC<{
         You can take up to {Math.floor(TIME_LIMIT / 1000)} seconds to submit
         your response!{""} Your choices will appear after{" "}
         {Math.floor(WAIT_TIME / 1000)} seconds. <br />
-        Here's how long it's been so far:{" "}
-        <span className="text-blue-400">
-          {Math.floor(timeElapsed / 1000)} seconds{""}.
-        </span>
+        <div>
+          Here's how long it's been so far:{" "}
+          <span className="text-blue-400">
+            {Math.floor(timeElapsed / 1000)} seconds{""}.
+          </span>
+        </div>
+        {isHeaderFixed && (
+          <div
+            className={
+              "w-full transition-all duration-200 py-6 px-20 rounded-md fixed top-0 left-0 z-50 bg-white shadow-md"
+            }
+          >
+            Here's how long it's been so far:{" "}
+            <span className="text-blue-400">
+              {Math.floor(timeElapsed / 1000)} seconds{""}.
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="mt-8 pt-2">
@@ -519,6 +542,36 @@ const Task: React.FC<{
         )}
       </div>
     </div>
+  );
+};
+
+const Header = () => {
+  const [isHeaderFixed, setIsHeaderFixed] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      if (scrollPosition > 64) {
+        setIsHeaderFixed(true);
+      } else {
+        setIsHeaderFixed(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      style={{ fontFamily: "'Roboto Mono', monospace", height: "64px" }}
+      className={
+        "w-full text-xl flex justify-between transition-all duration-300 " +
+        (isHeaderFixed ? "fixed top-0 left-0 z-50 bg-white shadow-md" : "")
+      }
+    ></div>
   );
 };
 

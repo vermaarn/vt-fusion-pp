@@ -75,7 +75,10 @@ def fetch_all_tests(tests):
             test_df['test_type'] = test_df.apply(lambda r : r['test_type'] + "*" + r['image_file'][0], axis=1)
             test_df['chart_type'] = test_df.apply(lambda r : r['image_file'][0] + "-" + r['chart_type'], axis=1)
         if test == 'brbf':
-            test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
+            # test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
+            test_df['test_type'] =  test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[0]))
+            # test_df['is_table'] = 
+            # test_df['test_type'] = test_df['test_type'] + '*' + test_df['task_type']
         if test == 'wainer':
             test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type']
         
@@ -83,12 +86,34 @@ def fetch_all_tests(tests):
         
     test_dfs = pd.concat(test_dfs).reset_index(drop=True)
 
+    # influence how questions are distributed
     test_dfs['random_tie_breaker'] = np.random.rand(len(test_dfs))
-    test_dfs = test_dfs.sort_values(by=["test_type", "random_tie_breaker"])
+    test_dfs = test_dfs.sort_values(by=["test_type", "random_tie_breaker"]).reset_index(drop=True)
     test_dfs = test_dfs.drop(columns=['random_tie_breaker'])
+
+    # For WAINER test
+    # make sure wainer only unique questions show up
+    # works since we have 8 unique questions and 5 SPLITS
+    wainer_mask = test_dfs['test_type'].apply(lambda t : t.find('wainer') != -1)
+    # get all questions in wainer, arranged the {SPLITS}/N-th question is unique
+    wainer_question_order = rng.permutation(test_dfs[wainer_mask]['question'].unique()) 
+    wainer_df = test_dfs[wainer_mask].copy()
+    wainer_df['question'] = pd.Categorical(wainer_df['question'], categories=wainer_question_order, ordered=True)
+    wainer_df = wainer_df.sort_values(by=['test_type', 'question'])
+    wainer_df.index = test_dfs[wainer_mask].index
+    # shuffle so everything is unique
+    test_dfs.loc[test_dfs[wainer_mask].index] = wainer_df
+
+    # For BRBF test
+    brbf_mask = test_dfs['test_type'].apply(lambda t : 'brbf' in t)
+    brbf_task_order = rng.permutation(test_dfs[brbf_mask]['task_type'].unique())
+    brbf_df = test_dfs[brbf_mask].copy()
+    brbf_df['task_type'] = pd.Categorical(brbf_df['task_type'], categories=brbf_task_order, ordered=True)
+    brbf_df = brbf_df.sort_values(by=['test_type', 'task_type'])
+    brbf_df.index = test_dfs[brbf_mask].index
+    test_dfs.loc[test_dfs[brbf_mask].index] = brbf_df
+
     return test_dfs
-
-
 
 
 combined_df = fetch_all_tests(tests = [
@@ -101,15 +126,20 @@ combined_df = fetch_all_tests(tests = [
 
 new_rows = []
 for i, row in combined_df.iterrows():
-    row['partition_group'] = i % SPLITS
+    partition_group = i % SPLITS
+    row['partition_group'] = partition_group
     new_rows.append(row.to_dict())
 
 partitioned_df = pd.DataFrame(new_rows)
-partitioned_df = partitioned_df.sort_values(by='partition_group')
+
+# influeces how questions are save
+partitioned_df = partitioned_df.sort_values(by=['partition_group', 'test_type'])
+print(partitioned_df['test_type'].unique())
 partitioned_df['test_type'] = partitioned_df['test_type'].apply(lambda t : t.split("*")[0])
 
 partitioned_df.to_csv("./experiments.csv")
 
+print(partitioned_df['test_type'].unique())
 # new_rows.groupby("partition").apply(lambda g : print(g.iloc[0]['partition_group'], g[['test_type']].value_counts(), "\n"))
-partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'] == 'wainer'][['question']].nunique(), "\n"))
+# partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'].apply(lambda t : t.find('wainer') != -1)][['question']].nunique(), "\n"))
 
