@@ -54,7 +54,7 @@ export class AnswerController {
           sendHttpOk(res, { tasks: conditions });
           console.log("Iteration: ", condition_iteration)
           condition_iteration += 1
-          if (condition_iteration === 4*5) {
+          if (condition_iteration === 5) {
             condition_iteration = 0
           }
         });
