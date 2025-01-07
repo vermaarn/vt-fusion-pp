@@ -133,10 +133,13 @@ for i, row in combined_df.iterrows():
 partitioned_df = pd.DataFrame(new_rows)
 
 def shuffle_tests(g):
-    test_types = g['test_type'].unique()
+    test_types = g['test_type'].apply(lambda t : t.split("*")[0]).unique()
     new_test_types = rng.permutation(test_types)
-    new_test_dict = { test : str(i) + test[1:]  for i, test in enumerate(new_test_types)}
-    g['test_type'] = g['test_type'].apply(lambda t : new_test_dict[t])
+    new_test_dict = { test : str(i)  for i, test in enumerate(new_test_types)}
+    
+    g['test_type'] = g['test_type'].apply(
+        lambda t : new_test_dict[t.split("*")[0]] + t[1:]
+    )
     
 
     #unique test types
