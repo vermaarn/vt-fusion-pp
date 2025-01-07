@@ -217,33 +217,33 @@ const PracticeTask: React.FC<{
 
   useEffect(() => {
     if (showTimeoutMessage) {
-      setTimeout(async () => {
+      onSubmitClick();
+      setTimeout(() => {
         setShowTimeoutMessage(false);
-        await onSubmitClick();
       }, TIMEOUT_MESSAGE_DELAY);
     }
   }, [showTimeoutMessage]);
 
+  useEffect(() => {
+    console.log(timeState);
+  }, [timeState]);
+
   const onSubmitClick = async () => {
-    if (answer === null && timeElapsed < TIME_LIMIT) {
-      // alert("Please pick an answer before submitting.");
-      setShowNoAnswerMessage(true);
-      setTimeout(() => {
-        setShowNoAnswerMessage(false);
-      }, NO_CHOICE_DELAY);
-
-      return;
-    } else {
-      setBlockItemsCompleted((i) => i + 1);
-    }
-
     const timeEndState = {
       timestamp_end: new Date().getTime(),
       local_time_end: new Date().toLocaleTimeString("en-US"),
     };
     const ADDITIONAL_DELAY = showTimeoutMessage ? TIMEOUT_MESSAGE_DELAY : 0;
 
-    stopTimer();
+    if (answer === null && timeElapsed < TIME_LIMIT) {
+      setShowNoAnswerMessage(true);
+      setTimeout(() => {
+        setShowNoAnswerMessage(false);
+      }, NO_CHOICE_DELAY);
+      return;
+    } else {
+      setBlockItemsCompleted((i) => i + 1);
+    }
 
     const uploadTask = async () => {
       if (!timeState) {
@@ -257,7 +257,8 @@ const PracticeTask: React.FC<{
           order_id,
           answer,
           time_elapsed: timeEndState.timestamp_end - timeState.timestamp_start,
-          ...timeState,
+          timestamp_start: timeState.timestamp_start,
+          local_time_start: timeState.local_time_start,
           ...timeEndState,
           optionHistory,
         },
@@ -294,16 +295,13 @@ const PracticeTask: React.FC<{
       }
     };
 
-    setTimeout(
-      async () => {
-        await uploadTask();
-        setOptionHistory([])
-        setShowItem(false);
-      },
-      showTimeoutMessage ? 0 : TRANSITION_DELAY + ADDITIONAL_DELAY
-    );
-
-    window.scrollTo(0, 0);
+    stopTimer();
+    setTimeout(async () => {
+      await uploadTask();
+      setOptionHistory([]);
+      setShowItem(false);
+      window.scrollTo(0, 0);
+    }, TRANSITION_DELAY + ADDITIONAL_DELAY);
   };
 
   const loopMessageClick = () => {
@@ -357,6 +355,11 @@ const PracticeTask: React.FC<{
     ) => {
       e.preventDefault();
       setShowBlockDivide(false);
+      setTimeState((t) => ({
+        ...t,
+        timestamp_start: new Date().getTime(),
+        local_time_start: new Date().toLocaleTimeString("en-US"),
+      }));
     };
 
     const responses: any = getResponse();
