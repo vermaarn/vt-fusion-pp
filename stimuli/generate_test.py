@@ -76,7 +76,7 @@ def fetch_all_tests(tests):
             test_df['chart_type'] = test_df.apply(lambda r : r['image_file'][0] + "-" + r['chart_type'], axis=1)
         if test == 'brbf':
             # test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
-            test_df['test_type'] =  test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[0]))
+            test_df['test_type'] =  test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
             # test_df['is_table'] = 
             # test_df['test_type'] = test_df['test_type'] + '*' + test_df['task_type']
         if test == 'wainer':
