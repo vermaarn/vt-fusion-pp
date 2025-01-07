@@ -132,6 +132,24 @@ for i, row in combined_df.iterrows():
 
 partitioned_df = pd.DataFrame(new_rows)
 
+def shuffle_tests(g):
+    test_types = g['test_type'].unique()
+    new_test_types = rng.permutation(test_types)
+    new_test_dict = { test : str(i) + test[1:]  for i, test in enumerate(new_test_types)}
+    g['test_type'] = g['test_type'].apply(lambda t : new_test_dict[t])
+    
+
+    #unique test types
+    # test_type_order = {test :  for i, test in enumerate(test_types)}
+    
+    # g['test_type'] = g['test_type'].apply(lambda )
+    
+    # g = g.sort_values(by='test_type')
+    return g
+
+# shuffle tests
+partitioned_df = partitioned_df.groupby(by=['partition_group']).apply(shuffle_tests).reset_index(drop=True)
+
 # influeces how questions are save
 partitioned_df = partitioned_df.sort_values(by=['partition_group', 'test_type'])
 print(partitioned_df['test_type'].unique())
