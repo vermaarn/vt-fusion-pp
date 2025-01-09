@@ -71,16 +71,28 @@ def fetch_all_tests(tests):
         test_df['text_input_type'] = 'multiple_choice_question'
         test_df['test_type'] = str(i) + "_" + test
 
+        # assugb random categories to charts
+        test_charts = test_df['chart_type'].unique()
+        chart_code_map = dict(
+            zip(test_charts, rng.permutation(range(0, len(test_charts))))
+        )
+        test_df['chart_type'] = test_df['chart_type'].apply(lambda c : str(chart_code_map[c]) + c)
+
+        test_tasks = test_df['task_category'].unique()
+        task_code_map = dict(
+            zip(test_tasks, rng.permutation(range(0, len(test_tasks))))
+        )
+        test_df['task_category'] = test_df['task_category'].apply(lambda t : str(task_code_map[t]) + t)
+
         if test == "calvi":
-            test_df['test_type'] = test_df.apply(lambda r : r['test_type'] + "*" + r['image_file'][0], axis=1)
+            test_df['test_type'] = test_df.apply(lambda r : r['test_type'] + "*" + r['image_file'][0] + "*" + r['chart_type'] + "*" + r['task_category'], axis=1)
             test_df['chart_type'] = test_df.apply(lambda r : r['image_file'][0] + "-" + r['chart_type'], axis=1)
+
         if test == 'brbf':
-            # test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
             test_df['test_type'] =  test_df['test_type'] + '*' + test_df['chart_type'].apply(lambda c : ''.join(c.split(".")[0].split('-')[:-1]))
-            # test_df['is_table'] = 
-            # test_df['test_type'] = test_df['test_type'] + '*' + test_df['task_type']
-        if test == 'wainer':
-            test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type']
+
+        if test in ['wainer', 'ggr-mc', 'vlat']:
+            test_df['test_type'] = test_df['test_type'] + '*' + test_df['chart_type'] + '*' + test_df['task_category']
         
         test_dfs.append(test_df)
         
@@ -106,10 +118,10 @@ def fetch_all_tests(tests):
 
     # For BRBF test
     brbf_mask = test_dfs['test_type'].apply(lambda t : 'brbf' in t)
-    brbf_task_order = rng.permutation(test_dfs[brbf_mask]['task_type'].unique())
+    brbf_task_order = rng.permutation(test_dfs[brbf_mask]['task_category'].unique())
     brbf_df = test_dfs[brbf_mask].copy()
-    brbf_df['task_type'] = pd.Categorical(brbf_df['task_type'], categories=brbf_task_order, ordered=True)
-    brbf_df = brbf_df.sort_values(by=['test_type', 'task_type'])
+    brbf_df['task_category'] = pd.Categorical(brbf_df['task_category'], categories=brbf_task_order, ordered=True)
+    brbf_df = brbf_df.sort_values(by=['test_type', 'task_category'])
     brbf_df.index = test_dfs[brbf_mask].index
     test_dfs.loc[test_dfs[brbf_mask].index] = brbf_df
 
