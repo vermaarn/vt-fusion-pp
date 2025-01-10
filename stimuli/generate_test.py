@@ -129,51 +129,60 @@ def fetch_all_tests(tests):
     return test_dfs
 
 
-combined_df = fetch_all_tests(tests = [
-    "ggr-mc",
-    "vlat", 
-    "calvi",
-    "brbf",
-    'wainer'
-])
 
-new_rows = []
-for i, row in combined_df.iterrows():
-    partition_group = i % SPLITS
-    row['partition_group'] = partition_group
-    new_rows.append(row.to_dict())
+def create_data():
 
-partitioned_df = pd.DataFrame(new_rows)
+    combined_df = fetch_all_tests(tests = [
+        "ggr-mc",
+        "vlat", 
+        "calvi",
+        "brbf",
+        'wainer'
+    ])
 
-def shuffle_tests(g):
-    test_types = g['test_type'].apply(lambda t : t.split("*")[0]).unique()
-    new_test_types = rng.permutation(test_types)
-    new_test_dict = { test : str(i)  for i, test in enumerate(new_test_types)}
-    
-    g['test_type'] = g['test_type'].apply(
-        lambda t : new_test_dict[t.split("*")[0]] + t[1:]
-    )
-    
+    new_rows = []
+    for i, row in combined_df.iterrows():
+        partition_group = i % SPLITS
+        row['partition_group'] = partition_group
+        new_rows.append(row.to_dict())
 
-    #unique test types
-    # test_type_order = {test :  for i, test in enumerate(test_types)}
-    
-    # g['test_type'] = g['test_type'].apply(lambda )
-    
-    # g = g.sort_values(by='test_type')
-    return g
+    partitioned_df = pd.DataFrame(new_rows)
 
-# shuffle tests
-partitioned_df = partitioned_df.groupby(by=['partition_group']).apply(shuffle_tests).reset_index(drop=True)
+    def shuffle_tests(g):
+        test_types = g['test_type'].apply(lambda t : t.split("*")[0]).unique()
+        new_test_types = rng.permutation(test_types)
+        new_test_dict = { test : str(i)  for i, test in enumerate(new_test_types)}
+        
+        g['test_type'] = g['test_type'].apply(
+            lambda t : new_test_dict[t.split("*")[0]] + t[1:]
+        )
+        
 
-# influeces how questions are save
-partitioned_df = partitioned_df.sort_values(by=['partition_group', 'test_type'])
-print(partitioned_df['test_type'].unique())
-partitioned_df['test_type'] = partitioned_df['test_type'].apply(lambda t : t.split("*")[0])
+        #unique test types
+        # test_type_order = {test :  for i, test in enumerate(test_types)}
+        
+        # g['test_type'] = g['test_type'].apply(lambda )
+        
+        # g = g.sort_values(by='test_type')
+        return g
 
-partitioned_df.to_csv("./experiments.csv")
+    # shuffle tests
+    partitioned_df = partitioned_df.groupby(by=['partition_group']).apply(shuffle_tests).reset_index(drop=True)
 
-print(partitioned_df['test_type'].unique())
-# new_rows.groupby("partition").apply(lambda g : print(g.iloc[0]['partition_group'], g[['test_type']].value_counts(), "\n"))
-# partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'].apply(lambda t : t.find('wainer') != -1)][['question']].nunique(), "\n"))
+    # influeces how questions are save
+    partitioned_df = partitioned_df.sort_values(by=['partition_group', 'test_type'])
+    print(partitioned_df['test_type'].unique())
+    partitioned_df['test_type'] = partitioned_df['test_type'].apply(lambda t : t.split("*")[0])
 
+    return partitioned_df
+
+    # new_rows.groupby("partition").apply(lambda g : print(g.iloc[0]['partition_group'], g[['test_type']].value_counts(), "\n"))
+    # partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'].apply(lambda t : t.find('wainer') != -1)][['question']].nunique(), "\n"))
+
+experiment_df = []
+for seed in range(2):
+    partitioned_df = create_data()
+    partitioned_df['seed'] = seed
+    experiment_df.append(partitioned_df)
+
+pd.concat(experiment_df).to_csv("./experiments.csv")
