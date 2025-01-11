@@ -1,6 +1,6 @@
 # NAME OF THIS PROJECT
  
-**Researchers**: XXX, YYY, ZZZ
+**Researchers**: Arnav Verma, Judith Fan
  
 ## Study information
 
@@ -41,45 +41,79 @@ We assess participants on 230 multiple-choice items sampled from six assessments
 
 #### Task procedure
 
-We evalulate all participants on items from all six assessments. Since answering all 230 items in a continous session may lead to mental fatigue leading to accuracy which is not reflective of the participant's skill, we assign every participant a subset consisting of 46 item (20% of the total stimuli set). Each partcipiant is additionally given five practice items at the start of the study, consisting of fourth-grade math problem sample from The Nation's Report Card assessment items. These items must be sucessfuly answered in sucession in order to progress to the main study and must start over upon failing one. 
+We evalulate all participants on items from all six assessments. Since answering all 230 items in a continous session may lead to mental fatigue leading to accuracy which is not reflective of the participant's skill, we assign every participant a subset consisting of 46 item (20% of the total stimuli set) stratifying within tests, graph types, and task types. Each partcipiant is additionally given five practice items at the start of the study, consisting of fourth-grade math problem sample from The Nation's Report Card assessment items. These items must be sucessfuly answered in sucession in order to progress to the main study and must start over upon failing one. 
 
-Items from the same assessment are presented in blocks, with participants being given 60 seconds to answer every item, with an un-timed break after every block. After participant submit a response, a message revals the correctness of their response.
+Items from the same assessment are presented in blocks, with participants being given 60 seconds to answer every item, with an untimed break after every block. Upon submitting a response, a message revals the correctness of their response.
 
 ###   Measured variables
 
-We measure participant response time, click on every multiple-choice response option, and answer. 
-At the end of the study, questions about the highest academic degree attained, mathematical background, comfort on reading graphs, color vision deficiency is asked.
+We record participant response, response times, and selection of any multiple-choice response option selected during each round.
+We futher collect demographic information on: highest academic degree attained, number of math courses previously completed, comfort level on reading graphs, and color vision deficiency.
 
 ## Sampling Plan
 ###   Data collection procedure
 
 We plan to recurit participants through the Prolific crowdsourcing platform.
-
  
 ###   Sampling procedure 
-The target sample size will be XX and here are the reasons why that choice makes sense.
+The target sample size will be 400 participants, allowing us to obtain 80 responses for each item in the stimuli set. Data collection will be stopped after the planned number of participants has been recorded.
+
 <!-- indicate your target sample size and why that is your target (might be based in past research, for example) -->
 <!-- ###   Stopping rule -->
 <!-- specify how you will determine when to stop data collection -->
-<!-- Data collection will be stopped after the planned number of participants has been recorded. -->
+
 ## Analysis Plan
 ###  Data exclusion criteria
 <!-- How will you determine which data points or samples (if any) to exclude from your analyses? How will outliers be handled? Will you use any awareness or attention check? -->
 
-
-
-This is how we will know if something went awry in a particular experimental session such that it would not be sensible to aggregate data from that session with data from the other sessions.
+In order to exclude participants employ autonomous agents to complete the study, we exclude all participants which retry to paractice round 3 times. Participant will also be excluded if they use excessively verbose responses which appear to make use of generative models such as ChatGPT.
 
 ###  Handling missing data
 
-This is what we plan to do if we are missing data.
+Data for participants which did not complete the final study not be included in the planned analysis.
 
 ### Planned analyses
 
 #### SUPER BASIC ANALYSES
 
-Here we describe the simplest sanity-check level analyses we should do to validate our most basic assumptions about what is going on in our study.
-
 #### KEY ANALYSIS 1, 2, 3 
 
-Here we describe each of the key analyses we will use evaluate the core research questions/hypotheses above. 
+For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests to preserve the nested structure of our data.
+
+
+##### Math Experience 
+
+
+
+
+##### Coherence
+Let us define a coherence score for each "top-down" feature value, such that "0" is minimally coherent and "1" is maximally coherent. This score ought to be "1" when all of the items that are "supposed" to belong to that "top-down" feature value (e.g., all the items that make use of bubble charts) have been assigned to the same factor. This score ought to be minimized ("0") when the items are uniformly dispersed across the different factors. 
+
+Thus we are looking for measures of "concentration" or "dispersion" that are well defined for  discrete variables. There are a bunch of these that are possible to use, but we can start with some of the most widely used ones that are appropriate:
+Simpson's diversity index (kinda classical/textbook vibes, so it's not like probably the optimal metric, but it gets the job done)
+Entropy (really theoretically nice; acts kinda weird under bootstrapping so… :\ )
+Gini index
+
+We compute these measures as-is. We also compute a "normalized" version of them such that it is 0 when uniform and 1 when all items are contained by a single factor. 
+
+Then we rank the values of each "top-down" feature according to this "coherence score." (For each top-down feature.) We can then name-check the ones near the top vs. the ones near the bottom. 
+
+[With respect to our power analysis subplot] Let's compare the ranking we get under missing data vs. ranking we get when we have all the data. 
+
+
+
+##### Relationship between different heuristic (aka "top-down") feature values
+
+What we want: A measure of association between heuristic features. 
+
+Let's start with constructing an "adjacency matrix" visualization. It is square. 
+K feature values x K features values.
+
+Two ways to do it:
+Using the raw factor loadings
+Using the factor group assignments (discretized)
+
+Under raw factor loadings: We could take the average factor loading vector (this is probably weird, but we can try it) across items, for a given heuristic feature value. (E.g., so if there are 5 bubble chart items, each with its own 3-element factor loading vector, we're averaging within-factor across the 5 items, to end up with a final 3-element factor loading vector that "summarizes" the factor loadings for that heuristic feature value.) Then, we can compute how similar those average factor loading vectors are between different feature values. What this will give us at the end is a way of computing the similarity between any two feature values… so that we can construct a similarity matrix between feature values. 
+
+Under the factor group assignments: Each heuristic feature value induces a <f1, f2, f3> vector of counts, such that sum over this vector = the number of items belonging to that heuristic feature value. And each element represents how many items have been assigned to a particular factor. You can then normalize these counts so that it is a relative frequency distribution (sums to 1, nice to work with). You can take this normalized vector and then also compute how similar it is to a different normalized vector — this reflects "how similar the factor assignments are for two different categories of item — e.g., bubble chart ← → scatter plot, bubble chart ← → pie chart). This can also yield a similarity matrix that we can look at. 
+
