@@ -8,7 +8,7 @@
 
 Existing measures of data visualization literacy involve the use of assessments consisting of items consisting of questions in which the answer can be obtained by completing a task, e.g., retrieving a value, using a data visualization. However, it is unclear to what degree individuals or groups of these questions reliably measure the same underlying skills. Furthermore, it is unclear if all assessments break visualization literacy into the same, or even a subset of the same, common skills.
  
-In order to address these issues, we measure participant responses on five different assessments (GGR, VLAT, CLAVI, BRBF, ARTIST) and apply exploratory factor analysis (EFA) on the resulting error patterns to decompose all assessments into a common set of latent factors. By analyzing which types of items map on to the same latent factors, we will be able to identify whether one item requires a different set of skills to complete correctly than another item. This may also let us draw inferences about which graphs and tasks need a similar set of skills to answer correctly.
+In order to address these issues, we measure participant responses on five different assessments (Wainer, BRBF, GGR, VLAT, CLAVI) and apply exploratory factor analysis (EFA) on the resulting error patterns to decompose all assessments into a common set of latent factors. By analyzing which types of items map on to the same latent factors, we will be able to identify whether one item requires a different set of skills to complete correctly than another item. This may also let us draw inferences about which graphs and tasks need a similar set of skills to answer correctly.
 
  
 ### Research questions
@@ -74,19 +74,114 @@ Data for participants which did not complete the final study not be included in 
 
 ### Planned analyses
 
-#### SUPER BASIC ANALYSES
-
-#### KEY ANALYSIS 1, 2, 3 
-
-For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests to preserve the nested structure of our data.
+For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests, graph types, and task types to preserve the nested structure of our data.
 
 
-##### Math Experience 
+##### 1. Demographics: What is the relationship between number of prior math courses and overall accuracy?
+
+We will bin prior math courses taken into three bins based on frequence, for example: 0 courses taken, 1-3 courses taken, 4+ courses taken, and fit a logistic regression model at the item level with responses (correct/incorrect) as the dependent variable and the math course count bins at the item level. We will compare this model with a base model, accounting for participants as random effects, using a Liklihood Ratio Test.
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+
+math_course_binned_model <- glmer(
+    accuracy ~ 1 + math_course_count_bin + (1 | participant_id),
+    family = "binomial",
+    data = test_data_derived
+)
+
+anova(base_model, math_course_binned_model)
+```
+
+We will also perform exploratory analysis by evaluating a confidence interval plots for item accuracy, grouped by bins counting math course count for each item, across each test.
+
+##### 2. How do participants perform across different top-down categories?
+
+We will follow an estimation approach to statistical reporting focusing on reporting effect sizes and interval estimates. We will visualize point and interval estimates (Cumming & Finch 2005) based on item accuracy to draw inferences. Effects will be estimated using the percentile bootstrap method across items to obtain 95% confdence intervals.
+
+We will also compare different top down categories using the Liklihood Ratio Test with the base model below.
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+```
+
+##### 2a. How do participants perform across different tests?
+
+In order to evaluated if different tests lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy.
+
+We will compare the base model to a model which includes test type as a fixed effect (below).
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + test_type + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+```
+
+##### 2b. How do participants perform across different modalities?
+
+In order to evaluated if different modalities (tables vs data visualization) lead to differences in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy.
+
+We will compare the base model to a model which includes encoding type as a fixed effect (below).
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + encoding_type + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+```
+
+##### 2c. How do participants perform across different tests?
+
+In order to evaluated if different graphs lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy. Since these may be disagreement between tests about the same graph category, we also examine the interaction of test_type. 
+
+We will compare the base model to a model which includes graph type as a fixed effect (below).
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + graph_type * test_type + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+```
+
+
+##### 2d. How do participants perform across different tests?
+
+In order to evaluated if different graphs lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy. Since these may be disagreement between tests about the same graph category, we also examine the interaction of test type. 
+
+We will compare the base model to a model which includes graph type as a fixed effect (below).
+
+```
+base_model <- glmer(
+    accuracy ~ 1 + task_type * test_type + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+```
 
 
 
 
-##### Coherence
+
+##### 3. Explaining Error Patterns
+
+##### 3a. How well do different factor-based models predict individual participant error patterns?
+
+
+
+##### 3b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
+
 Let us define a coherence score for each "top-down" feature value, such that "0" is minimally coherent and "1" is maximally coherent. This score ought to be "1" when all of the items that are "supposed" to belong to that "top-down" feature value (e.g., all the items that make use of bubble charts) have been assigned to the same factor. This score ought to be minimized ("0") when the items are uniformly dispersed across the different factors. 
 
 Thus we are looking for measures of "concentration" or "dispersion" that are well defined for  discrete variables. There are a bunch of these that are possible to use, but we can start with some of the most widely used ones that are appropriate:
@@ -101,8 +196,7 @@ Then we rank the values of each "top-down" feature according to this "coherence 
 [With respect to our power analysis subplot] Let's compare the ranking we get under missing data vs. ranking we get when we have all the data. 
 
 
-
-##### Relationship between different heuristic (aka "top-down") feature values
+##### 3c. What is the relationship between different heuristic feature values
 
 What we want: A measure of association between heuristic features. 
 
