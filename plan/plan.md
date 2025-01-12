@@ -66,7 +66,7 @@ The target sample size will be 400 participants, allowing us to obtain 80 respon
 ###  Data exclusion criteria
 <!-- How will you determine which data points or samples (if any) to exclude from your analyses? How will outliers be handled? Will you use any awareness or attention check? -->
 
-In order to exclude participants employ autonomous agents to complete the study, we exclude all participants which retry to paractice round 3 times. Participant will also be excluded if they use excessively verbose responses which appear to make use of generative models such as ChatGPT.
+In order to exclude participants who employ autonomous agents to complete the study, we exclude all participants which retry to paractice round 3 times. Participant will also be excluded if they use excessively verbose responses which appear to make use of generative models such as ChatGPT.
 
 ###  Handling missing data
 
@@ -77,107 +77,76 @@ Data for participants which did not complete the final study not be included in 
 For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests, graph types, and task types to preserve the nested structure of our data.
 
 
-##### 1. Demographics: What is the relationship between number of prior math courses and overall accuracy?
 
-We will bin prior math courses taken into three bins based on frequence, for example: 0 courses taken, 1-3 courses taken, 4+ courses taken, and fit a logistic regression model at the item level with responses (correct/incorrect) as the dependent variable and the math course count bins at the item level. We will compare this model with a base model, accounting for participants as random effects, using a Liklihood Ratio Test.
+##### 1. What is the relationship between prior math experience and item accuracy?
+We categorize prior math courses completed into three bins based on participant response frequency. For example: 0 courses taken, 1-3 courses taken, and 4+ courses taken. Using these bins, we fit a logistic regression model at the item level, with item responses (correct or incorrect) as the dependent variable and the math course count bins as the independent variable. We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test.
 
-```
 base_model <- glmer(
-    accuracy ~ 1 + (1 | participant_id),
+    accuracy ~ 1 + (1 | item_id) + (1 | participant_id),
     family = "binomial",
     data = data
 )
 
 math_course_binned_model <- glmer(
-    accuracy ~ 1 + math_course_count_bin + (1 | participant_id),
+    accuracy ~ 1 + math_course_count_bin + (1 | item_id) + (1 | participant_id),
     family = "binomial",
     data = test_data_derived
 )
 
-anova(base_model, math_course_binned_model)
-```
-
-We will also perform exploratory analysis by evaluating a confidence interval plots for item accuracy, grouped by bins counting math course count for each item, across each test.
-
 ##### 2. How do participants perform across different top-down categories?
 
-We will follow an estimation approach to statistical reporting focusing on reporting effect sizes and interval estimates. We will visualize point and interval estimates (Cumming & Finch 2005) based on item accuracy to draw inferences. Effects will be estimated using the percentile bootstrap method across items to obtain 95% confdence intervals.
+To analyze performance, we follow an estimation approach to statistical reporting focusing on reporting effect sizes and interval estimates. We will visualize point and interval estimates based on item accuracy to draw inferences. Effects will be estimated using the percentile bootstrap method across items to obtain 95% confidence intervals.
 
-We will also compare different top down categories using the Liklihood Ratio Test with the base model below.
-
-```
+We will also compare different top down categories using the Likelihood Ratio Test with the base model below.
 base_model <- glmer(
-    accuracy ~ 1 + (1 | participant_id),
+    accuracy ~ 1 + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
 
-##### 2a. How do participants perform across different tests?
-
-In order to evaluated if different tests lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy.
-
-We will compare the base model to a model which includes test type as a fixed effect (below).
-
-```
+##### 2a. What is the relationship between different tests and overall accuracy?
+To evaluate whether different tests lead to differences in performance, we will visualize point and interval estimates across tests, alongside a scatterplot representing individual item accuracy on each test.
+We will also compare the base model to a model that includes test type as a fixed effect (as shown below).
 base_model <- glmer(
-    accuracy ~ 1 + test_type + (1 | participant_id),
+    accuracy ~ 1 + test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
 
-##### 2b. How do participants perform across different modalities?
-
-In order to evaluated if different modalities (tables vs data visualization) lead to differences in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy.
-
-We will compare the base model to a model which includes encoding type as a fixed effect (below).
-
-```
+##### 2b. What is the relationship between different item modalities and overall accuracy?
+To evaluate whether different modalities (tables vs. data visualizations) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each modality.
+We will compare the base model to a model that includes encoding type as a fixed effect (as shown below).
 base_model <- glmer(
-    accuracy ~ 1 + encoding_type + (1 | participant_id),
+    accuracy ~ 1 + encoding_type + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
 
-##### 2c. How do participants perform across different tests?
-
-In order to evaluated if different graphs lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy. Since these may be disagreement between tests about the same graph category, we also examine the interaction of test_type. 
-
-We will compare the base model to a model which includes graph type as a fixed effect (below).
-
-```
+##### 2c. What is the relationship between different item graph types and overall accuracy?
+To evaluate whether different graph types (e.g., bar chart, scatter plot, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each graph type. Since there may be disagreements between tests within the same graph type, we will also examine the interaction between test type and graph category.
+We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
 base_model <- glmer(
-    accuracy ~ 1 + graph_type * test_type + (1 | participant_id),
+    accuracy ~ 1 + graph_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
 
 
-##### 2d. How do participants perform across different tests?
-
-In order to evaluated if different graphs lead to difference in performance, we will visualize point and interval estimates across different tests alongside a scatterplot representing individual item accuracy. Since these may be disagreement between tests about the same graph category, we also examine the interaction of test type. 
-
-We will compare the base model to a model which includes graph type as a fixed effect (below).
-
-```
+##### 2d. What is the relationship between different item task types and overall accuracy?
+To evaluate whether different task types (e.g., retrieve value, find extremum, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each task type. Since there may be disagreements between tests within the same task type, we will also examine the interaction of test type.
+We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
 base_model <- glmer(
-    accuracy ~ 1 + task_type * test_type + (1 | participant_id),
+    accuracy ~ 1 + task_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
-
-
-
 
 
 ##### 3. Explaining Error Patterns
 
 ##### 3a. How well do different factor-based models predict individual participant error patterns?
 
+In order to visualize how ho
 
 
 ##### 3b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
