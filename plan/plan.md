@@ -6,9 +6,9 @@
 
 ### Background 
 
-Existing measures of data visualization literacy involve the use of assessments consisting of items consisting of questions in which the answer can be obtained by completing a task, e.g., retrieving a value, using a data visualization. However, it is unclear to what degree individuals or groups of these questions reliably measure the same underlying skills. Furthermore, it is unclear if all assessments break visualization literacy into the same, or even a subset of the same, common skills.
- 
-In order to address these issues, we measure participant responses on five different assessments (Wainer, BRBF, GGR, VLAT, CLAVI) and apply exploratory factor analysis (EFA) on the resulting error patterns to decompose all assessments into a common set of latent factors. By analyzing which types of items map on to the same latent factors, we will be able to identify whether one item requires a different set of skills to complete correctly than another item. This may also let us draw inferences about which graphs and tasks need a similar set of skills to answer correctly.
+Existing measures of data visualization literacy involve assessments consisting of questions where the answer can be obtained by completing a task, such as retrieving a value, using an image of a data visualization. However, it is unclear to what degree individual questions or groups of questions reliably measure the same underlying skills. Furthermore, it is unclear whether all assessments break visualization literacy into the same, or even a subset of the same, common skills.
+
+To address these issues, we measure participants' responses on five different assessments and investigate the variability in item performance based of different heuristic features. We also apply Probabilistic Matrix Facotrization to the resulting error patterns to decompose all assessments into a common set of latent factors. By analyzing which types of items map onto the same latent factors, we will be able to identify whether one item requires a different set of skills to complete correctly than another item. This may also allow us to draw inferences about which graphs and tasks require a similar set of skills to answer correctly.
 
  
 ### Research questions
@@ -46,17 +46,24 @@ We evalulate all participants on items from all six assessments. Since answering
 Items from the same assessment are presented in blocks, with participants being given 60 seconds to answer every item, with an untimed break after every block. Upon submitting a response, a message revals the correctness of their response.
 
 ###   Measured variables
+For each trial we record: 
+- Selected responses: A list all choices which were selected during the trial, including the timestamp of when they were selected.
+- Response time: the amount of time it takes a participant to respond to each item starting from when they first landed on the new webpage to when they clicked the submit button.
 
-We record participant response, response times, and selection of any multiple-choice response option selected during each round.
-We futher collect demographic information on: highest academic degree attained, number of math courses previously completed, comfort level on reading graphs, and color vision deficiency.
+After all trials are completed, we futher collect information on: 
+- Highest academic degree attained: None, High school diploma, Some college, Bachelor's degree in Arts (Non-STEM), Bachelor's degree in STEM, Master's degree in Arts (Non-STEM), Master's degree in STEM, Professional Degree (D.D.S., M.D., J.D., etc.), Doctorate (Ph.D., Ed.D., etc.)
+- Previously completed courses in Mathematics: Algebra , Geometry , Trigonometry , Precalculus , Calculus , Multivariable Calculus , Differential Equations , Linear Algebra , Probability and Statistics , Computer Programming , Real Analysis , Data Science , None of the above
+- Comfort level on reading graphs: Not comfortable, Somewhat comfortable, Comfortable, Very comfortable
+- Color vision deficiency: Yes or No
+- Written feedback on the experiment
 
 ## Sampling Plan
 ###   Data collection procedure
 
-We plan to recurit participants through the Prolific crowdsourcing platform.
+We plan to recruit participants through the Prolific crowdsourcing platform. Participants will be recruited from the United States, are required to speak English as their primary language, and must have a Prolific approval rate of 95%.
  
 ###   Sampling procedure 
-The target sample size will be 400 participants, allowing us to obtain 80 responses for each item in the stimuli set. Data collection will be stopped after the planned number of participants has been recorded.
+The target sample size will be 400 participants, maximizing the number of participants recruited with the resources available and allowing us to obtain 80 responses for each item in the stimuli set. Data collection will stop once the planned number of participants has been reached.
 
 <!-- indicate your target sample size and why that is your target (might be based in past research, for example) -->
 <!-- ###   Stopping rule -->
@@ -66,117 +73,118 @@ The target sample size will be 400 participants, allowing us to obtain 80 respon
 ###  Data exclusion criteria
 <!-- How will you determine which data points or samples (if any) to exclude from your analyses? How will outliers be handled? Will you use any awareness or attention check? -->
 
-In order to exclude participants who employ autonomous agents to complete the study, we exclude all participants which retry to paractice round 3 times. Participant will also be excluded if they use excessively verbose responses which appear to make use of generative models such as ChatGPT.
+In order to exclude response from autonomous agents which might be used complete the study, we will redirect all participants which retry to practice round more than 3 times to the end of the study. Participants will also be excluded if they respond to our survey with excessively verbose responses which appear to be created through the use generative models such as ChatGPT.
 
 ###  Handling missing data
 
-Data for participants which did not complete the final study not be included in the planned analysis.
+Data for participants who did not complete the final study will not be included in the initial planned analysis. We will conduct a follow-up exploratory analysis with a dataset that includes participants who completed at least half of the items in their session.
 
 ### Planned analyses
 
 For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests, graph types, and task types to preserve the nested structure of our data.
 
 
-
-##### 1. What is the relationship between prior math experience and item accuracy?
+##### 1. What is the relationship between prior math experience and overall accuracy?
 We categorize prior math courses completed into three bins based on participant response frequency. For example: 0 courses taken, 1-3 courses taken, and 4+ courses taken. Using these bins, we fit a logistic regression model at the item level, with item responses (correct or incorrect) as the dependent variable and the math course count bins as the independent variable. We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test.
 
+```
 base_model <- glmer(
-    accuracy ~ 1 + (1 | item_id) + (1 | participant_id),
+    accuracy ~ 1 + (1 | participant_id),
     family = "binomial",
     data = data
 )
 
 math_course_binned_model <- glmer(
-    accuracy ~ 1 + math_course_count_bin + (1 | item_id) + (1 | participant_id),
+    accuracy ~ 1 + math_course_count_bin + (1 | participant_id),
     family = "binomial",
     data = test_data_derived
 )
+```
 
 ##### 2. How do participants perform across different top-down categories?
 
 To analyze performance, we follow an estimation approach to statistical reporting focusing on reporting effect sizes and interval estimates. We will visualize point and interval estimates based on item accuracy to draw inferences. Effects will be estimated using the percentile bootstrap method across items to obtain 95% confidence intervals.
 
 We will also compare different top down categories using the Likelihood Ratio Test with the base model below.
+
+```
 base_model <- glmer(
     accuracy ~ 1 + (1 | item_id),
     family = "binomial",
     data = data
 )
+```
 
-##### 2a. What is the relationship between different tests and overall accuracy?
+##### 2a. What is the relationship between different tests and item accuracy?
 To evaluate whether different tests lead to differences in performance, we will visualize point and interval estimates across tests, alongside a scatterplot representing individual item accuracy on each test.
 We will also compare the base model to a model that includes test type as a fixed effect (as shown below).
-base_model <- glmer(
+```
+test_model <- glmer(
     accuracy ~ 1 + test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+```
 
-##### 2b. What is the relationship between different item modalities and overall accuracy?
+##### 2b. What is the relationship between different item modalities and item accuracy?
 To evaluate whether different modalities (tables vs. data visualizations) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each modality.
 We will compare the base model to a model that includes encoding type as a fixed effect (as shown below).
-base_model <- glmer(
+```
+modality_model <- glmer(
     accuracy ~ 1 + encoding_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+```
 
-##### 2c. What is the relationship between different item graph types and overall accuracy?
+##### 2c. What is the relationship between different item graph types and item accuracy?
 To evaluate whether different graph types (e.g., bar chart, scatter plot, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each graph type. Since there may be disagreements between tests within the same graph type, we will also examine the interaction between test type and graph category.
 We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
-base_model <- glmer(
+
+```
+graph_model <- glmer(
     accuracy ~ 1 + graph_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+```
 
 
-##### 2d. What is the relationship between different item task types and overall accuracy?
+##### 2d. What is the relationship between different item task types and item accuracy?
 To evaluate whether different task types (e.g., retrieve value, find extremum, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each task type. Since there may be disagreements between tests within the same task type, we will also examine the interaction of test type.
 We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
-base_model <- glmer(
+```
+task_model <- glmer(
     accuracy ~ 1 + task_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+```
 
 
 ##### 3. Explaining Error Patterns
 
 ##### 3a. How well do different factor-based models predict individual participant error patterns?
 
-In order to visualize how ho
+To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (# of participant * `k`) and the latent factor matrix (`k` * total number of item). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
 
+We compare this latent factor model to idealized factor models based on item categories, including:
+- Test
+- Modality type (table vs chart)
+- Graph type (e.g., bar chart, scatter plot),
+- Question type (e.g., retrieve value, find extremum)
+
+In each idealized model, the loading matrix `L` encodes known item groupings. For example, the test type model uses a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test. These models assume items within the same category share error patterns and are independent across categories.
+
+Each model predicts responses for all items, and mean squared error (MSE) is calculated per participant. Group-level MSE (average participant MSE) summarizes predictive accuracy.
+
+For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive accuracy to that of the idealized models and assess its ability to capture error patterns effectively.
 
 ##### 3b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
 
-Let us define a coherence score for each "top-down" feature value, such that "0" is minimally coherent and "1" is maximally coherent. This score ought to be "1" when all of the items that are "supposed" to belong to that "top-down" feature value (e.g., all the items that make use of bubble charts) have been assigned to the same factor. This score ought to be minimized ("0") when the items are uniformly dispersed across the different factors. 
+We aim to evaluate the alignment between the latent factors discovered through PMF and the predefined top-down categories of items (e.g. categories in task type or graph type). To do this, we will define a coherence score for each top-down feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
 
-Thus we are looking for measures of "concentration" or "dispersion" that are well defined for  discrete variables. There are a bunch of these that are possible to use, but we can start with some of the most widely used ones that are appropriate:
-Simpson's diversity index (kinda classical/textbook vibes, so it's not like probably the optimal metric, but it gets the job done)
-Entropy (really theoretically nice; acts kinda weird under bootstrapping so… :\ )
-Gini index
+##### 3c. What is the relationship between different top-down feature values
 
-We compute these measures as-is. We also compute a "normalized" version of them such that it is 0 when uniform and 1 when all items are contained by a single factor. 
-
-Then we rank the values of each "top-down" feature according to this "coherence score." (For each top-down feature.) We can then name-check the ones near the top vs. the ones near the bottom. 
-
-[With respect to our power analysis subplot] Let's compare the ranking we get under missing data vs. ranking we get when we have all the data. 
-
-
-##### 3c. What is the relationship between different heuristic feature values
-
-What we want: A measure of association between heuristic features. 
-
-Let's start with constructing an "adjacency matrix" visualization. It is square. 
-K feature values x K features values.
-
-Two ways to do it:
-Using the raw factor loadings
-Using the factor group assignments (discretized)
-
-Under raw factor loadings: We could take the average factor loading vector (this is probably weird, but we can try it) across items, for a given heuristic feature value. (E.g., so if there are 5 bubble chart items, each with its own 3-element factor loading vector, we're averaging within-factor across the 5 items, to end up with a final 3-element factor loading vector that "summarizes" the factor loadings for that heuristic feature value.) Then, we can compute how similar those average factor loading vectors are between different feature values. What this will give us at the end is a way of computing the similarity between any two feature values… so that we can construct a similarity matrix between feature values. 
-
-Under the factor group assignments: Each heuristic feature value induces a <f1, f2, f3> vector of counts, such that sum over this vector = the number of items belonging to that heuristic feature value. And each element represents how many items have been assigned to a particular factor. You can then normalize these counts so that it is a relative frequency distribution (sums to 1, nice to work with). You can take this normalized vector and then also compute how similar it is to a different normalized vector — this reflects "how similar the factor assignments are for two different categories of item — e.g., bubble chart ← → scatter plot, bubble chart ← → pie chart). This can also yield a similarity matrix that we can look at. 
+To identify how different top-down features relate to one another we will construct a similarity matrix. This matrix will visualize pairwise similarities between top-down feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
 
