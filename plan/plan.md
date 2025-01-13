@@ -141,8 +141,9 @@ anova(base_model, modality_model)
 ```
 
 ##### 4. What is the relationship between different graph types and the proportion of correct responses at the item level?
-To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *graph type*. We will also compare a base model with item_id as a random effect to a model which also includes *graph type* as a fixed effect, as shown below.
+To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *graph type*. 
 
+It is possible that one test might consistently contain more difficult items involving a particular kind of *graph* than another test. To evaluate the degree to which there is systematic variation in performance across tests, even among items containing the same type of *graph*, we will compare a base model with item_id as a random effect to a model that also includes *graph type* as a fixed effect and its interaction with *test type*, as shown below.
 ```
 base_model <- glmer(
     item_correct ~ 1 + (1 | item_id),
@@ -161,7 +162,9 @@ anova(base_model, graph_model)
 
 
 ##### 5. What is the relationship between different item task types and the proportion of correct responses at the item level?
-To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*. We will also compare a base model with item_id as a random effect to a model which also includes *task types* as a fixed effect, as shown below.
+To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*.
+
+It is possible that one test might consistently contain more difficult items involving a particular kind of *task* than another test. To evaluate the degree to which there is systematic variation in performance across tests, even among items containing the same type of *task*, we will compare a base model with item_id as a random effect to a model that also includes *task type* as a fixed effect and its interaction with *test type*, as shown below.
 ```
 base_model <- glmer(
     item_correct ~ 1 + (1 | item_id),
