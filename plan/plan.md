@@ -105,7 +105,7 @@ anova(base_model, math_course_model)
 ```
 
 ##### 2. What is the relationship between different tests and the proportion of correct responses at the item level?
-To evaluate whether different *tests* (e.g. Wainer, GGR, BRBF, VLAT, and CALVI) lead to differences in performance, we will visualize point and interval estimates across *tests*, alongside a scatterplot representing the proportion of correct responses at the item level on each *test*. We will also compare a base model with item_id as a random effect to a model which also includes test type as a fixed effect, shown by the model below.
+To evaluate whether different *tests* (e.g. Wainer, GGR, BRBF, VLAT, and CALVI) lead to differences in performance, we will visualize point and interval estimates across *tests*, alongside a scatterplot representing the proportion of correct responses at the item level on each *test*. We will also compare a base model with item_id as a random effect to a model which also includes *test* as a fixed effect, shown by the model below.
 ```
 base_model <- glmer(
     item_correct ~ 1 + (1 | item_id),
@@ -123,7 +123,7 @@ anova(base_model, test_model)
 ```
 
 ##### 3. What is the relationship between different modalities and the proportion of correct responses at the item level?
-To evaluate whether different *modalities* (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different *modalities*, alongside a scatterplot representing the proportion of correct responses at the item level on each *modality*. We will also compare a base model with item_id as a random effect to a model which also includes *modality* type as a fixed effect, as shown below.
+To evaluate whether different *modalities* (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different *modalities*, alongside a scatterplot representing the proportion of correct responses at the item level on each *modality*. We will also compare a base model with item_id as a random effect to a model which also includes *modality* as a fixed effect, as shown below.
 ```
 base_model <- glmer(
     item_correct ~ 1 + (1 | item_id),
@@ -141,7 +141,7 @@ anova(base_model, modality_model)
 ```
 
 ##### 4. What is the relationship between different graph types and the proportion of correct responses at the item level?
-To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *graph type*. We will also compare a base model with item_id as a random effect to a model which also includes *graph type* type as a fixed effect, as shown below.
+To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *graph type*. We will also compare a base model with item_id as a random effect to a model which also includes *graph type* as a fixed effect, as shown below.
 
 ```
 base_model <- glmer(
@@ -161,7 +161,7 @@ anova(base_model, graph_model)
 
 
 ##### 5. What is the relationship between different item task types and the proportion of correct responses at the item level?
-To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*. We will also compare a base model with item_id as a random effect to a model which also includes *task types* type as a fixed effect, as shown below.
+To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*. We will also compare a base model with item_id as a random effect to a model which also includes *task types* as a fixed effect, as shown below.
 ```
 base_model <- glmer(
     item_correct ~ 1 + (1 | item_id),
@@ -183,7 +183,7 @@ anova(base_model, task_model)
 
 ##### 6a. How well do different factor-based models predict individual participant error patterns?
 
-To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (# of participant * `k`) and the latent factor matrix (`k` * total number of item). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
+To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (`N` * `k`) and the latent factor matrix (`k` * `I`), where `N` is total number of participants (expected to be 400) and `I` is the total number of items (230 items). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
 
 We compare this latent factor model to idealized factor models based on item categories, including:
 - Test (e.g., Wainer, GGR, BRBF, VLAT, CALVI)
