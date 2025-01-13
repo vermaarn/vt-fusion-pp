@@ -1,4 +1,4 @@
-# NAME OF THIS PROJECT
+# Evaluating the convergent validity of five assessments of data visualization literacy
  
 **Researchers**: Arnav Verma, Judith Fan
  
