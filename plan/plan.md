@@ -186,10 +186,10 @@ anova(base_model, task_model)
 To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (# of participant * `k`) and the latent factor matrix (`k` * total number of item). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
 
 We compare this latent factor model to idealized factor models based on item categories, including:
-- Test
+- Test (e.g., Wainer, GGR, BRBF, VLAT, CALVI)
 - Modality type (table vs chart)
-- Graph type (e.g., bar chart, scatter plot),
-- Question type (e.g., retrieve value, find extremum)
+- Graph type (e.g., bar chart, scatter plot, etc.),
+- Question type (e.g., retrieve value, find extremum, etc.)
 
 In each idealized model, the loading matrix `L` encodes item groupings with respect to heauristic features (i.e. test type, modality type, graph type, task type). For example, the test type model would use a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test (Wainer, GGR, BRBF, VLAT, CALVI). These models assume items within the same category share error patterns and are independent across categories.
 
