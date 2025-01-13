@@ -200,11 +200,8 @@ Each model predicts responses for all items, and mean squared error (MSE) is cal
 
 For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive proportion of correct responses to that of the idealized models and assess its ability to capture error patterns effectively.
 
-##### 6b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
+##### 6b. How well do factors obtained through factor-based models recover the groupings of items used in pre-defined heuristic features?
 
-We aim to evaluate the alignment between the latent factors discovered through PMF and the predefined top-down categories of items (e.g. categories in task type or graph type). To do this, we will define a coherence score for each top-down feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
+We aim to evaluate the alignment between the latent factors discovered through PMF and the pre-defined heuristic features (e.g. test type, modality type, task type, and graph type). To do this, we will define a coherence score for each heuristic feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
 
-##### 6c. What is the relationship between different top-down feature values
-
-To identify how different top-down features relate to one another we will construct a similarity matrix. This matrix will visualize pairwise similarities between top-down feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
-
+To identify the relationship between different heuristic feature values we will construct a similarity matrix. This matrix will visualize pairwise similarities between heuristic feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
