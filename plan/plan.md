@@ -26,13 +26,13 @@ Correlational
  
 #### Stimuli 
  
-We assess participants on 230 multiple-choice items sampled from six assessments data visualization literacy. Each item consists of (1) an image of a data visualization or a table alongside (2) a question which should be answered by using information in the image. Items are often categorized using two common categories: *task type*, the type reasoning steps performed by a participant to answer a question, and *graph type*, how the image encode data visually. 
+We assess participants on 230 multiple-choice items sampled from five assessments data visualization literacy. Each item consists of (1) an image of a data visualization or a table alongside (2) a question which should be answered by using information in the image. Items are further categorized using three common categories: *task type*, the type reasoning steps performed by a participant to answer a question; *graph type*, how the image encodes data to visual features; and *modality* whether the image presents data in a tabular format or using a data visualization.
 
 **Wainer** The first test, which we call Wainer, was developed to evaluate children at the third- to fifth-grade level in the United State (Wainer, 1980) and includes 32 items. It uses six questions each categorized as a different task type. All six questions are asked across one table and three unique graphs of a line chart, bar chart, and a polar plot, a type of pie chart. 
 
 **GGR** The second test, which we dub GGR, is a widely used 13-item assessment containing three bar plots, three line plots, as well as an icon array and pie chart (Galesic & Garcia-Retamero, 2011). The test was designed to probe a compact hierarchy of abstract abilities, progressing from "reading the data" to "reading between the data" to "reading beyond the data". Originally, nine of the test items required a numerical response and four of them were multiple choice, however, to keep consisted with other assessment items, we selected multiple-choice choice items by selecting the top 4 most frequent responses for the numerical questions from a prior study (Brockbank et al. 2025).
 
-**BRBF** The fourth test, which we call BRBF (Boy et al., 2014), consists of 60 bar chart images, 60 scatter plot images, 120 line graphs images, 48 tables. All items were cover by six task types: maximum extrema, minimum extrema, intersection, variation, average, and comparison; with each combination of task and graph type having least two unique questions, five images of charts, one image of a table. We create a subset of 48 items which represent each unique question, task type, and graph type used in the assessment to reduce to total number of items while maintaing items across different categories mentioned in the test.
+**BRBF** The fourth test, which we call BRBF (Boy et al., 2014), consists of 60 bar chart images, 60 scatter plot images, 120 line graph images, 48 tables. All items were categorized by six task types: maximum extrema, minimum extrema, intersection, variation, average, and comparison. Each combination of task and graph type includes atleast two unique questions, five images of charts, and one image of a table. We create a subset of 48 items representing each unique question, task type, and graph type combination used in the assessment to reduce to total number of items while maintaing items across different categories mentioned in the test.
 
 **VLAT** The Visualization Literacy Assessment Test (VLAT) is an influential 53-item assessment containing 12 chart images (Lee et al., 2016) generated from unique real-world data sources, each of a unique graph type:  line chart, bar chart, stacked bar chart, normalized stacked bar chart, pie chart, histogram, scatter plot, bubble chart, area chart, stacked area chart, choropleth map, and tree map. It also groups question into 6 task types: retrieving values, finding extrema, finding anomalies, making comparisons, determining ranges, finding correlations & trends, and finding clusters. 
 
@@ -83,6 +83,7 @@ Data for participants who did not complete the final study will not be included 
 
 For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests, graph types, and task types to preserve the nested structure of our data.
 
+Our approach to statistical analysis will combine model comparison and parameter estimation. We will report both effect sizes and confidence intervals for key parameters of interest. Confidence intervals will generally be constructed using bootstrap resampling across items and participants, unless otherwise indicated.
 
 ##### 1. What is the relationship between math experience and performance?
 We will fit a logistic regression model to predict the probability of generating a correct response based on the number of formal math courses a participant has taken (a proxy for math experience). We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test. 
@@ -94,77 +95,95 @@ base_model <- glmer(
     data = data
 )
 
-math_course_binned_model <- glmer(
+math_course_model <- glmer(
     accuracy ~ 1 + math_course_count + (1 | participant_id),
     family = "binomial",
     data = test_data_derived
 )
+
+anova(base_model, math_course_model)
 ```
 
-##### 2. How do participants perform across different top-down categories?
-
-Our approach to statistical analysis will combine model comparison and parameter estimation. We will report both effect sizes and confidence intervals for key parameters of interest. Confidence intervals will generally be constructed using bootstrap resampling across items and participants, unless otherwise indicated.
-
-We will also compare different top down categories using the Likelihood Ratio Test with the base model below.
-
+##### 2. What is the relationship between different tests and the proportion of correct responses at the item level?
+To evaluate whether different tests lead to differences in performance, we will visualize point and interval estimates across tests, alongside a scatterplot representing individual item accuracy on each test. We will also compare a base model with item ID as a random effect to a model which also includes test type as a fixed effect, shown by the model below.
 ```
 base_model <- glmer(
     accuracy ~ 1 + (1 | item_id),
     family = "binomial",
     data = data
 )
-```
 
-##### 2a. What is the relationship between different tests and item accuracy?
-To evaluate whether different tests lead to differences in performance, we will visualize point and interval estimates across tests, alongside a scatterplot representing individual item accuracy on each test.
-We will also compare the base model to a model that includes test type as a fixed effect (as shown below).
-```
 test_model <- glmer(
     accuracy ~ 1 + test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+
+anova(base_model, test_model)
 ```
 
-##### 2b. What is the relationship between different item modalities and item accuracy?
-To evaluate whether different modalities (tables vs. data visualizations) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each modality.
-We will compare the base model to a model that includes encoding type as a fixed effect (as shown below).
+##### 3. What is the relationship between different modalities and the proportion of correct responses at the item level?
+To evaluate whether different modalities (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different modalities, alongside a scatterplot representing individual item accuracy on each modality. We will also compare a base model with item_id as a random effect to a model which also includes modality type as a fixed effect, as shown below.
 ```
+base_model <- glmer(
+    accuracy ~ 1 + (1 | item_id),
+    family = "binomial",
+    data = data
+)
+
 modality_model <- glmer(
-    accuracy ~ 1 + encoding_type + (1 | item_id),
+    accuracy ~ 1 + modality_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+
+anova(base_model, modality_model)
 ```
 
-##### 2c. What is the relationship between different item graph types and item accuracy?
-To evaluate whether different graph types (e.g., bar chart, scatter plot, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each graph type. Since there may be disagreements between tests within the same graph type, we will also examine the interaction between test type and graph category.
+##### 4. What is the relationship between different graph types and the proportion of correct responses at the item level?
+To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the individual prop on each *graph type*. Since there may be disagreements between tests within the same graph type, we will also examine the interaction between test type and graph category.
+
 We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
-
 ```
-graph_model <- glmer(
-    accuracy ~ 1 + graph_type * test_type + (1 | item_id),
+base_model <- glmer(
+    item_correct ~ 1 + (1 | item_id),
     family = "binomial",
     data = data
 )
+
+graph_model <- glmer(
+    item_correct ~ 1 + graph_type * test_type + (1 | item_id),
+    family = "binomial",
+    data = data
+)
+
+anova(base_model, graph_model)
 ```
 
 
-##### 2d. What is the relationship between different item task types and item accuracy?
+##### 5. What is the relationship between different item task types and item accuracy?
 To evaluate whether different task types (e.g., retrieve value, find extremum, etc.) lead to differences in performance, we will visualize point and interval estimates across the tests, alongside a scatterplot representing individual item accuracy on each task type. Since there may be disagreements between tests within the same task type, we will also examine the interaction of test type.
 We will compare the base model to a model that includes graph type as a fixed effect (as shown below).
 ```
+base_model <- glmer(
+    item_correct ~ 1 + (1 | item_id),
+    family = "binomial",
+    data = data
+)
+
 task_model <- glmer(
     accuracy ~ 1 + task_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
+
+anova(base_model, task_model)
 ```
 
 
-##### 3. Explaining Error Patterns
+##### 6. Explaining Error Patterns
 
-##### 3a. How well do different factor-based models predict individual participant error patterns?
+##### 6a. How well do different factor-based models predict individual participant error patterns?
 
 To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (# of participant * `k`) and the latent factor matrix (`k` * total number of item). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
 
@@ -180,11 +199,11 @@ Each model predicts responses for all items, and mean squared error (MSE) is cal
 
 For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive accuracy to that of the idealized models and assess its ability to capture error patterns effectively.
 
-##### 3b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
+##### 6b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
 
 We aim to evaluate the alignment between the latent factors discovered through PMF and the predefined top-down categories of items (e.g. categories in task type or graph type). To do this, we will define a coherence score for each top-down feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
 
-##### 3c. What is the relationship between different top-down feature values
+##### 6c. What is the relationship between different top-down feature values
 
 To identify how different top-down features relate to one another we will construct a similarity matrix. This matrix will visualize pairwise similarities between top-down feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
 
