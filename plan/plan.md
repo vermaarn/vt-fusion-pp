@@ -84,8 +84,8 @@ Data for participants who did not complete the final study will not be included 
 For all analyses, we use mixed-effects regression implemented in R using the `lme4` package. To evaluate competing models, we will use 5-fold cross-validation, stratifying folds across tests, graph types, and task types to preserve the nested structure of our data.
 
 
-##### 1. What is the relationship between prior math experience and overall accuracy?
-We categorize prior math courses completed into three bins based on participant response frequency. For example: 0 courses taken, 1-3 courses taken, and 4+ courses taken. Using these bins, we fit a logistic regression model at the item level, with item responses (correct or incorrect) as the dependent variable and the math course count bins as the independent variable. We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test.
+##### 1. What is the relationship between math experience and performance?
+We will fit a logistic regression model to predict the probability of generating a correct response based on the number of formal math courses a participant has taken (a proxy for math experience). We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test. 
 
 ```
 base_model <- glmer(
@@ -95,7 +95,7 @@ base_model <- glmer(
 )
 
 math_course_binned_model <- glmer(
-    accuracy ~ 1 + math_course_count_bin + (1 | participant_id),
+    accuracy ~ 1 + math_course_count + (1 | participant_id),
     family = "binomial",
     data = test_data_derived
 )
@@ -103,7 +103,7 @@ math_course_binned_model <- glmer(
 
 ##### 2. How do participants perform across different top-down categories?
 
-To analyze performance, we follow an estimation approach to statistical reporting focusing on reporting effect sizes and interval estimates. We will visualize point and interval estimates based on item accuracy to draw inferences. Effects will be estimated using the percentile bootstrap method across items to obtain 95% confidence intervals.
+Our approach to statistical analysis will combine model comparison and parameter estimation. We will report both effect sizes and confidence intervals for key parameters of interest. Confidence intervals will generally be constructed using bootstrap resampling across items and participants, unless otherwise indicated.
 
 We will also compare different top down categories using the Likelihood Ratio Test with the base model below.
 
