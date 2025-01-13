@@ -41,7 +41,7 @@ We assess participants on 230 multiple-choice items sampled from five assessment
 
 #### Task procedure
 
-We evalulate all participants on items from all six assessments. Since answering all 230 items in a continous session may lead to mental fatigue leading to accuracy which is not reflective of the participant's skill, we assign every participant a subset consisting of 46 item (20% of the total stimuli set) stratifying within tests, graph types, and task types. Each partcipiant is additionally given five practice items at the start of the study, consisting of fourth-grade math problem sample from The Nation's Report Card assessment items. These items must be sucessfuly answered in sucession in order to progress to the main study and must start over upon failing one. 
+We evalulate all participants on items from all six assessments. Since answering all 230 items in a continous session may lead to mental fatigue, we assign every participant a subset consisting of 46 item (20% of the total stimuli set) stratifying within tests, graph types, and task types. Each partcipiant is additionally given five practice items at the start of the study, consisting of fourth-grade math problem sample from The Nation's Report Card assessment items. These items must be sucessfuly answered in sucession in order to progress to the main study and must start over upon failing one. 
 
 Items from the same assessment are presented in blocks, with participants being given 60 seconds to answer every item, with an untimed break after every block. Upon submitting a response, a message revals the correctness of their response.
 
@@ -90,13 +90,13 @@ We will fit a logistic regression model to predict the probability of generating
 
 ```
 base_model <- glmer(
-    accuracy ~ 1 + (1 | participant_id),
+    item_correct ~ 1 + (1 | participant_id),
     family = "binomial",
     data = data
 )
 
 math_course_model <- glmer(
-    accuracy ~ 1 + math_course_count + (1 | participant_id),
+    item_correct ~ 1 + math_course_count + (1 | participant_id),
     family = "binomial",
     data = test_data_derived
 )
@@ -126,13 +126,13 @@ anova(base_model, test_model)
 To evaluate whether different *modalities* (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different *modalities*, alongside a scatterplot representing the proportion of correct responses at the item level on each *modality*. We will also compare a base model with item_id as a random effect to a model which also includes *modality* type as a fixed effect, as shown below.
 ```
 base_model <- glmer(
-    accuracy ~ 1 + (1 | item_id),
+    item_correct ~ 1 + (1 | item_id),
     family = "binomial",
     data = data
 )
 
 modality_model <- glmer(
-    accuracy ~ 1 + modality_type + (1 | item_id),
+    item_correct ~ 1 + modality_type + (1 | item_id),
     family = "binomial",
     data = data
 )
@@ -160,7 +160,7 @@ anova(base_model, graph_model)
 ```
 
 
-##### 5. What is the relationship between different item task types and item accuracy?
+##### 5. What is the relationship between different item task types and the proportion of correct responses at the item level?
 To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*. We will also compare a base model with item_id as a random effect to a model which also includes *task types* type as a fixed effect, as shown below.
 ```
 base_model <- glmer(
@@ -170,7 +170,7 @@ base_model <- glmer(
 )
 
 task_model <- glmer(
-    accuracy ~ 1 + task_type * test_type + (1 | item_id),
+    item_correct ~ 1 + task_type * test_type + (1 | item_id),
     family = "binomial",
     data = data
 )
@@ -191,11 +191,11 @@ We compare this latent factor model to idealized factor models based on item cat
 - Graph type (e.g., bar chart, scatter plot),
 - Question type (e.g., retrieve value, find extremum)
 
-In each idealized model, the loading matrix `L` encodes known item groupings. For example, the test type model uses a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test. These models assume items within the same category share error patterns and are independent across categories.
+In each idealized model, the loading matrix `L` encodes item groupings with respect to heauristic features (i.e. test type, modality type, graph type, task type). For example, the test type model would use a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test (Wainer, GGR, BRBF, VLAT, CALVI). These models assume items within the same category share error patterns and are independent across categories.
 
-Each model predicts responses for all items, and mean squared error (MSE) is calculated per participant. Group-level MSE (average participant MSE) summarizes predictive accuracy.
+Each model predicts responses for all items, and mean squared error (MSE) is calculated per participant. Group-level MSE (average participant MSE) summarizes the predictive proportion of correct responses.
 
-For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive accuracy to that of the idealized models and assess its ability to capture error patterns effectively.
+For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive proportion of correct responses to that of the idealized models and assess its ability to capture error patterns effectively.
 
 ##### 6b. How well do factors obtained through factor-based models recover the groupings of items used in existing top-down categories?
 
