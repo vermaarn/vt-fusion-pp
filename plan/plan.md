@@ -183,7 +183,7 @@ anova(base_model, task_model)
 
 ##### 6a. How well do different factor-based models predict individual participant error patterns?
 
-To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (`N` * `k`) and the latent factor matrix (`k` * `I`), where `N` is total number of participants (expected to be 400) and `I` is the total number of items (230 items). Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values. The optimal number of factors to use for the PMF model `k` is selected by minimizing the Bayesian Information Criterion (BIC).
+To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (`N` * `k`) and the latent factor matrix (`k` * `I`), where `N` is total number of participants (expected to be 400); `I` is the total number of items (230 items); and `k` is the optimal number of factors which minimize the Bayesian Information Criterion (BIC) and lead to the best model fit. Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values.
 
 We compare this latent factor model to idealized factor models based on item categories, including:
 - Test (e.g., Wainer, GGR, BRBF, VLAT, CALVI)
