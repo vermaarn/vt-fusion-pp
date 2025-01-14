@@ -85,25 +85,6 @@ For all analyses, we use mixed-effects regression implemented in R using the `lm
 
 Our approach to statistical analysis will combine model comparison and parameter estimation. We will report both effect sizes and confidence intervals for key parameters of interest. Confidence intervals will generally be constructed using bootstrap resampling across items and participants, unless otherwise indicated.
 
-##### 1. What is the relationship between math experience and performance?
-We will fit a logistic regression model to predict the probability of generating a correct response based on the number of formal math courses a participant has taken (a proxy for math experience). We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test. 
-
-```
-base_model <- glmer(
-    item_correct ~ 1 + (1 | participant_id),
-    family = "binomial",
-    data = data
-)
-
-math_course_model <- glmer(
-    item_correct ~ 1 + math_course_count + (1 | participant_id),
-    family = "binomial",
-    data = test_data_derived
-)
-
-anova(base_model, math_course_model)
-```
-
 ##### 2. How does test performance vary across tests?
 To evaluate whether different *tests* (e.g. Wainer, GGR, BRBF, VLAT, and CALVI) lead to differences in performance, we will visualize point and interval estimates across *tests*, alongside a scatterplot representing the proportion of correct responses at the item level on each *test*. We will also compare a base model with item_id as a random effect to a model which also includes *test* as a fixed effect, shown by the model below.
 ```
@@ -205,3 +186,22 @@ For the latent factor model, we use five-fold cross-validation: the loading matr
 We aim to evaluate the alignment between the latent factors discovered through PMF and the pre-defined heuristic features (e.g. test type, modality type, task type, and graph type). To do this, we will define a coherence score for each heuristic feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
 
 To identify the relationship between different heuristic feature values we will construct a similarity matrix. This matrix will visualize pairwise similarities between heuristic feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
+
+##### 1. What is the relationship between math experience and performance?
+We will fit a logistic regression model to predict the probability of generating a correct response based on the number of formal math courses a participant has taken (a proxy for math experience). We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test. 
+
+```
+base_model <- glmer(
+    item_correct ~ 1 + (1 | participant_id),
+    family = "binomial",
+    data = data
+)
+
+math_course_model <- glmer(
+    item_correct ~ 1 + math_course_count + (1 | participant_id),
+    family = "binomial",
+    data = test_data_derived
+)
+
+anova(base_model, math_course_model)
+```
