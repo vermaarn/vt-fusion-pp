@@ -85,7 +85,7 @@ For all analyses, we use mixed-effects regression implemented in R using the `lm
 
 Our approach to statistical analysis will combine model comparison and parameter estimation. We will report both effect sizes and confidence intervals for key parameters of interest. Confidence intervals will generally be constructed using bootstrap resampling across items and participants, unless otherwise indicated.
 
-##### 2. How does test performance vary across tests?
+##### 1. How does performance vary across tests?
 To evaluate whether different *tests* (e.g. Wainer, GGR, BRBF, VLAT, and CALVI) lead to differences in performance, we will visualize point and interval estimates across *tests*, alongside a scatterplot representing the proportion of correct responses at the item level on each *test*. We will also compare a base model with item_id as a random effect to a model which also includes *test* as a fixed effect, shown by the model below.
 ```
 base_model <- glmer(
@@ -103,25 +103,8 @@ test_model <- glmer(
 anova(base_model, test_model)
 ```
 
-##### 3. How does test performance vary across presentation modality (tables vs. plots)?
-To evaluate whether different *modalities* (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different *modalities*, alongside a scatterplot representing the proportion of correct responses at the item level on each *modality*. We will also compare a base model with item_id as a random effect to a model which also includes *modality* as a fixed effect, as shown below.
-```
-base_model <- glmer(
-    item_correct ~ 1 + (1 | item_id),
-    family = "binomial",
-    data = data
-)
 
-modality_model <- glmer(
-    item_correct ~ 1 + modality_type + (1 | item_id),
-    family = "binomial",
-    data = data
-)
-
-anova(base_model, modality_model)
-```
-
-##### 4. How does test performance vary across different types of graphs?
+##### 2. How does performance vary across different types of graphs?
 To evaluate whether different *graph types* (e.g., bar chart, scatter plot, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *graph types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *graph type*. 
 
 It is possible that one test might consistently contain more difficult items involving a particular kind of *graph* than another test. To evaluate the degree to which there is systematic variation in performance across tests, even among items containing the same type of *graph*, we will compare a base model with item_id as a random effect to a model that also includes *graph type* as a fixed effect and its interaction with *test type*, as shown below.
@@ -142,7 +125,7 @@ anova(base_model, graph_model)
 ```
 
 
-##### 5. How does test performance vary across different kinds of tasks (as defined by the original test designer)?
+##### 3. How does performance vary across different kinds of tasks?
 To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*.
 
 It is possible that one test might consistently contain more difficult items involving a particular kind of *task* than another test. To evaluate the degree to which there is systematic variation in performance across tests, even among items containing the same type of *task*, we will compare a base model with item_id as a random effect to a model that also includes *task type* as a fixed effect and its interaction with *test type*, as shown below.
@@ -163,31 +146,25 @@ anova(base_model, task_model)
 ```
 
 
-##### 6. Explaining Error Patterns
+##### 4. How does performance vary across presentation modality (tables vs. plots)?
+To evaluate whether different *modalities* (tables vs. data visualizations) lead to differences in performance at the item level, we will visualize point and interval estimates across different *modalities*, alongside a scatterplot representing the proportion of correct responses at the item level on each *modality*. We will also compare a base model with item_id as a random effect to a model which also includes *modality* as a fixed effect, as shown below.
+```
+base_model <- glmer(
+    item_correct ~ 1 + (1 | item_id),
+    family = "binomial",
+    data = data
+)
 
-##### 6a. How well do different factor-based models predict individual participant error patterns?
+modality_model <- glmer(
+    item_correct ~ 1 + modality_type + (1 | item_id),
+    family = "binomial",
+    data = data
+)
 
-To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (`N` * `k`) and the latent factor matrix (`k` * `I`), where `N` is total number of participants (expected to be 400); `I` is the total number of items (230 items); and `k` is the optimal number of factors which minimize the Bayesian Information Criterion (BIC) and lead to the best model fit. Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values.
+anova(base_model, modality_model)
+```
 
-We compare this latent factor model to idealized factor models based on item categories, including:
-- Test (e.g., Wainer, GGR, BRBF, VLAT, CALVI)
-- Modality type (table vs chart)
-- Graph type (e.g., bar chart, scatter plot, etc.),
-- Question type (e.g., retrieve value, find extremum, etc.)
-
-In each idealized model, the loading matrix `L` encodes item groupings with respect to heauristic features (i.e. test type, modality type, graph type, task type). For example, the test type model would use a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test (Wainer, GGR, BRBF, VLAT, CALVI). These models assume items within the same category share error patterns and are independent across categories.
-
-Each model predicts responses for all items, and mean squared error (MSE) is calculated per participant. Group-level MSE (average participant MSE) summarizes the predictive proportion of correct responses.
-
-For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive proportion of correct responses to that of the idealized models and assess its ability to capture error patterns effectively.
-
-##### 6b. How well do factors obtained through factor-based models recover the groupings of items used in pre-defined heuristic features?
-
-We aim to evaluate the alignment between the latent factors discovered through PMF and the pre-defined heuristic features (e.g. test type, modality type, task type, and graph type). To do this, we will define a coherence score for each heuristic feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
-
-To identify the relationship between different heuristic feature values we will construct a similarity matrix. This matrix will visualize pairwise similarities between heuristic feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
-
-##### 1. What is the relationship between math experience and performance?
+##### 5. What is the relationship between math experience and performance?
 We will fit a logistic regression model to predict the probability of generating a correct response based on the number of formal math courses a participant has taken (a proxy for math experience). We will compare this model to a base model which accounts for participants and items as random effects using a Likelihood Ratio Test. 
 
 ```
@@ -205,3 +182,24 @@ math_course_model <- glmer(
 
 anova(base_model, math_course_model)
 ```
+
+##### 6. What are the latent factors that best account for error patterns and how well aligned are they with existing ways of categorizing items?
+
+To uncover latent structures that predict variation in item performance we use Probabilistic Matrix Factorization (PMF) with a Bernoulli distribution, modeling two matricies which recover participant error patterns (correct/incorrect) --- the loading matrix `L` (`N` * `k`) and the latent factor matrix (`k` * `I`), where `N` is total number of participants (expected to be 400); `I` is the total number of items (230 items); and `k` is the optimal number of factors which minimize the Bayesian Information Criterion (BIC) and lead to the best model fit. Since each participant completed ~20% of each assessment, PMF allows us to account for data sparcity with uncertaninty in predicted values.
+
+We compare this latent factor model to idealized factor models based on item categories, including:
+- Test (e.g., Wainer, GGR, BRBF, VLAT, CALVI)
+- Modality type (table vs chart)
+- Graph type (e.g., bar chart, scatter plot, etc.),
+- Question type (e.g., retrieve value, find extremum, etc.)
+
+In each idealized model, the loading matrix `L` encodes item groupings with respect to heauristic features (i.e. test type, modality type, graph type, task type). For example, the test type model would use a binary (230 x 5) matrix where each row represents an item, and columns indicate whether an item belongs to a given test (Wainer, GGR, BRBF, VLAT, CALVI). These models assume items within the same category share error patterns and are independent across categories.
+
+Each model predicts responses for all items, and mean squared error (MSE) is calculated per participant. Group-level MSE (average participant MSE) summarizes the predictive proportion of correct responses.
+
+For the latent factor model, we use five-fold cross-validation: the loading matrix L is fit on training folds, then used to predict responses for held-out folds, ensuring evaluation is based on independent data. This allows us to compare the latent model’s predictive proportion of correct responses to that of the idealized models and assess its ability to capture error patterns effectively.
+
+We aim to evaluate the alignment between the latent factors discovered through PMF and the pre-defined heuristic features (e.g. test type, modality type, task type, and graph type). To do this, we will define a coherence score for each heuristic feature value. To compute the coherence score, we will compute the simpson's diversity index. We will normalize this index so that the coherence score ranges from 0 (items maximally dispersed across factors) to 1 (all items assigned to a single factor). 
+
+To identify the relationship between different heuristic feature values we will construct a similarity matrix. This matrix will visualize pairwise similarities between heuristic feature values. Each value will be represented by a `k` vector of counts, reflecting how many items from a given feature belong to each factor. We will normalize this vector into a relative frequency distribution (i.e. such that all values sum to 1) and compute similarity scores between distributions using cosine similarity. 
+
