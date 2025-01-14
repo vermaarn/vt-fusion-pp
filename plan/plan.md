@@ -1,4 +1,4 @@
-# Evaluating the convergent validity of five assessments of data visualization literacy
+# Consistency and variation across measures of data visualization literacy
  
 **Researchers**: Arnav Verma, Judith Fan
  
