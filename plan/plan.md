@@ -40,8 +40,8 @@ We assess participants on 230 multiple-choice items sampled from five assessment
 
 Since each assessment uses different labels for similar tasks, we re-group all items into three common *task types*:
 - *value identification*: items where participants identify a specific value which is visually encoded in the data visualization
-- *arithmetic computation*: items where participant are required to combine quantitative information encoded in the chart to perform arithmetic operations
-- *statistical inference*: items where participants are required to make inferences about the data (such as inferring trends)
+- *arithmetic computation*: items where participants combine quantitative information encoded in the chart to perform arithmetic operations
+- *statistical inference*: items where participants make inferences about the data (such as inferring trends)
 
 
 #### Task procedure
