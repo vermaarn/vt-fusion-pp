@@ -146,6 +146,7 @@ const PracticeTask: React.FC<{
   const [optionHistory, setOptionHistory] = useState<
     { option: string; timestamp: number }[]
   >([]);
+  const [trialRepeatCount, setTrialRepeatCount] = useState(1);
 
   useEffect(() => {
     if (tasks[currentTaskIndex]?.correct_answer) {
@@ -289,6 +290,11 @@ const PracticeTask: React.FC<{
           navigate(nextUrl);
         } else {
           if (!showLoopMessage) {
+            if (trialRepeatCount === 3) {
+              navigate("/redirect");
+            } else {
+              setTrialRepeatCount(t => t+1)
+            }
             setShowLoopMessage(true);
           }
         }

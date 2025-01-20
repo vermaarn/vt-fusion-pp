@@ -8,6 +8,7 @@ import useURLParameters from "./hooks/useURLParameters";
 import useFetchTasks from "./hooks/useFetchTasks";
 import { useResponse } from "./hooks/useResponse";
 import PracticeTask from "./pages/PracticeTask";
+import EarlyEndPage from "./pages/EarlyEndPage";
 // import ColorBlindCheck from "./pages/ColorBlindCheck";
 // import { useResponse } from "./hooks/useResponse";
 
@@ -121,6 +122,10 @@ function App() {
         <Route
           path="/end"
           element={<EndPage code="CSUVIWY7" />}
+        />
+        <Route
+          path="/redirect"
+          element={<EarlyEndPage />}
         />
       </Routes>
     </Router>
