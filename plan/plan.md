@@ -38,6 +38,11 @@ We assess participants on 230 multiple-choice items sampled from five assessment
 
 **CALVI** The Critical Thinking Assessment for Literacy in Visualizations (CALVI), is a 60-item test assessment that contains 45 trick items and 15 standard items (Ge et al., 2023). It follows the design of VLAT, consisting of a subset of tasks types: retrieve value, find trends & correlations, find extremum, make comparisons, make predictions, aggregate values; and a subset of graph types: line chart, bar chart, stacked bar chart, normalized stacked bar chart, pie chart, scatter plot, area chart, stacked area chart, and choropleth map. It also groups question into 6 task types: retrieving values, finding extrema, finding anomalies, making comparisons, determining ranges, finding correlations and trends, and finding clusters. 
 
+Since each assessment uses different labels for similar tasks, we re-group all items into three common *task types*:
+- *value identification*: items where participants identify a specific value which is visually encoded in the data visualization
+- *arithmetic computation*: items where participant are required to combine quantitative information encoded in the chart to perform arithmetic operations
+- *statistical inference*: items where participants are required to make inferences about the data (such as inferring trends)
+
 
 #### Task procedure
 
