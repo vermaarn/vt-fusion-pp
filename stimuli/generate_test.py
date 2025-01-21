@@ -180,9 +180,14 @@ def create_data():
     # partitioned_df.groupby("partition_group").apply(lambda g : print(g[g['test_type'].apply(lambda t : t.find('wainer') != -1)][['question']].nunique(), "\n"))
 
 experiment_df = []
-for seed in range(2):
+for seed in range(15):
     partitioned_df = create_data()
     partitioned_df['seed'] = seed
+    # each seed has 5 splits
+    partitioned_df['participant_cond_id'] = partitioned_df['seed'] * SPLITS
+    partitioned_df['participant_cond_id'] = partitioned_df['participant_cond_id'] + partitioned_df['partition_group'] 
+    
+
     experiment_df.append(partitioned_df)
 
 pd.concat(experiment_df).to_csv("./experiments.csv")
