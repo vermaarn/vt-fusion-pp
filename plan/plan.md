@@ -39,10 +39,9 @@ We assess participants on 230 multiple-choice items sampled from five assessment
 **CALVI** The Critical Thinking Assessment for Literacy in Visualizations (CALVI), is a 60-item test assessment that contains 45 trick items and 15 standard items (Ge et al., 2023). It follows the design of VLAT, consisting of a subset of tasks types: retrieve value, find trends & correlations, find extremum, make comparisons, make predictions, aggregate values; and a subset of graph types: line chart, bar chart, stacked bar chart, normalized stacked bar chart, pie chart, scatter plot, area chart, stacked area chart, and choropleth map. It also groups question into 6 task types: retrieving values, finding extrema, finding anomalies, making comparisons, determining ranges, finding correlations and trends, and finding clusters. 
 
 Since each assessment uses different labels for similar tasks, we re-group all items into three common *task types*:
-- *value identification*: items where participants identify a specific value which is visually encoded in the data visualization
-- *arithmetic computation*: items where participants combine quantitative information encoded in the data visualization to perform arithmetic operations
-- *statistical inference*: items where participants make inferences about the data (such as inferring trends)
-
+- *value identification*: items where participants need to retrieve an individual value appearing in a plot
+- *arithmetic computation*: items where participants are expected to perform arithmetic operations over multiple values displayed in the plot
+- *statistical inference*: items where participants are required to estimate latent parameters based on the values shown (e.g., judge the strength of trends or presence of clusters)
 
 #### Task procedure
 
@@ -129,9 +128,8 @@ graph_model <- glmer(
 anova(base_model, graph_model)
 ```
 
-
 ##### 3. How does performance vary across different kinds of tasks?
-To evaluate whether different *task types* (e.g., retrieve value, find extremum, etc.) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*.
+To evaluate whether different *task types* (e.g., value identification, arithmetic computation, statistical inference) lead to differences in performance at the item level, we will visualize point and interval estimates across different *task types*, alongside a scatterplot representing the proportion of correct responses at the item level on each *task type*.
 
 It is possible that one test might consistently contain more difficult items involving a particular kind of *task* than another test. To evaluate the degree to which there is systematic variation in performance across tests, even among items containing the same type of *task*, we will compare a base model with item_id as a random effect to a model that also includes *task type* as a fixed effect and its interaction with *test type*, as shown below.
 ```
