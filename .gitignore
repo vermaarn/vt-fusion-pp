@@ -169,3 +169,4 @@ analysis/nmf_matrix/fvu_df.csv
 stimuli/examine.ipynb
 *.csv
 !experiments.csv
+analysis/embedding_extraction/embeddings_pt/clip_ViT-L_14_embeddings.pt
