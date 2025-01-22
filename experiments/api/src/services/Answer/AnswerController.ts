@@ -19,8 +19,7 @@ const AWS_BUCKET = "data-visualization-benchmark";
 let condition_iteration = 0;
 let conditions_completed = [];
 let pending_conditions = [
-  1, 6, 7, 8, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 27, 31, 33, 36, 37, 41,
-  53, 56, 62, 63, 64, 68, 69, 70, 71, 72, 73, 74,
+  8, 13, 15, 17, 36, 73, 74
 ];
 let pending_counter = 0
 
