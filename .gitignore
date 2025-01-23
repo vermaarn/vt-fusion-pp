@@ -171,3 +171,5 @@ stimuli/examine.ipynb
 !experiments.csv
 analysis/embedding_extraction/embeddings_pt/clip_ViT-L_14_embeddings.pt
 analysis/embedding_extraction/embeddings_pt/question_embeddings.pt
+analysis/embedding_extraction/embeddings_pt/image_embeddings.pt
+analysis/embedding_extraction/embeddings_pt/combined_embeddings.pt

@@ -22,7 +22,6 @@ def create_item_df():
     return item_df
 
 def load_and_preprocess_image(image_path):
-    print(image_path)
     local_image_path = image_path.replace(".svg", '.png')
     local_image_path = "/Users/arnav/Desktop/vt-fusion/analysis/data_processing/images/" + local_image_path
     # response = requests.get(image_path)
@@ -31,26 +30,25 @@ def load_and_preprocess_image(image_path):
     return image
 
 df = create_item_df()
-model = SentenceTransformer("all-mpnet-base-v2")
-
-questions = df['question'].to_list()
-question_embeddings = model.encode(questions)
-torch.save(question_embeddings, "./embeddings_pt/question_embeddings.pt")
-
-    # image = load_and_preprocess_image(row['image_file'])
-    # text =
-
-# 
-
-# # The sentences to encode
-# sentences = [
-#     "The weather is lovely today.",
-#     "It's so sunny outside!",
-#     "He drove to the stadium.",
-# ]
-
-# # 2. Calculate embeddings by calling model.encode()
-# embeddings = model.encode(sentences)
 
 
+# questions = df['question'].to_list()
+# model = SentenceTransformer("all-mpnet-base-v2")
+# question_embeddings = model.encode(questions)
+# print(question_embeddings.shape)
+# torch.save(question_embeddings, "./embeddings_pt/question_embeddings.pt")
+
+# image_paths = df['image_file'].to_list()
+# images = [load_and_preprocess_image(image_path) for image_path in image_paths]
 # model = SentenceTransformer("clip-ViT-L-14")
+# image_embeddings = model.encode(images)
+# print(image_embeddings.shape)
+# torch.save(image_embeddings, "./embeddings_pt/image_embeddings.pt")
+
+
+question_embeddings = torch.load("./embeddings_pt/question_embeddings.pt", weights_only=False) 
+image_embeddings = torch.load("./embeddings_pt/image_embeddings.pt", weights_only=False) 
+
+combined_embeddings = np.concatenate([question_embeddings, image_embeddings], axis=1)
+print(f"Combined Embeddings Shape (Concatenation): {combined_embeddings.shape}")
+torch.save(combined_embeddings, "./embeddings_pt/combined_embeddings.pt")
