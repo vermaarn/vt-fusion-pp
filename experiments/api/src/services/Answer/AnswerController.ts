@@ -58,7 +58,7 @@ export class AnswerController {
           // console.log(this.conditions);
           // Handle the parsed data here
           sendHttpOk(res, { tasks: conditions });
-          console.log("Iteration: ", condition_iteration);
+          console.log("Iteration: ", condition_iteration, "Id count: ", condition_iteration+75);
           condition_iteration += 1;
           pending_counter += 1
           // if (condition_iteration === 5) {
