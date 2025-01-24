@@ -77,7 +77,7 @@ The target sample size will be 400 participants, maximizing the number of partic
 ###  Data exclusion criteria
 <!-- How will you determine which data points or samples (if any) to exclude from your analyses? How will outliers be handled? Will you use any awareness or attention check? -->
 
-In order to exclude response from autonomous agents which might be used complete the study, we will redirect all participants which retry to practice round more than 3 times to the end of the study. Participants will also be excluded if they respond to our survey with excessively verbose responses which appear to be created through the use generative models such as ChatGPT.
+Data from participants who do not complete at least 80% of the items in each session will be excluded. In addition, data from participants will be excluded if they provide responses in the post-study questionnaire that clearly appear to have been created with the use of large language model-based chatbots (e.g., ChatGPT).
 
 ###  Handling missing data
 
