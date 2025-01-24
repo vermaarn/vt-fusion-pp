@@ -46,9 +46,9 @@ df = create_item_df()
 # torch.save(image_embeddings, "./embeddings_pt/image_embeddings.pt")
 
 
-question_embeddings = torch.load("./embeddings_pt/question_embeddings.pt", weights_only=False) 
-image_embeddings = torch.load("./embeddings_pt/image_embeddings.pt", weights_only=False) 
+# question_embeddings = torch.load("./embeddings_pt/question_embeddings.pt", weights_only=False) 
+# image_embeddings = torch.load("./embeddings_pt/image_embeddings.pt", weights_only=False) 
 
-combined_embeddings = np.concatenate([question_embeddings, image_embeddings], axis=1)
-print(f"Combined Embeddings Shape (Concatenation): {combined_embeddings.shape}")
-torch.save(combined_embeddings, "./embeddings_pt/combined_embeddings.pt")
+# combined_embeddings = np.concatenate([question_embeddings, image_embeddings], axis=1)
+# print(f"Combined Embeddings Shape (Concatenation): {combined_embeddings.shape}")
+# torch.save(combined_embeddings, "./embeddings_pt/combined_embeddings.pt")
