@@ -18,10 +18,16 @@ const BASE_IMAGE_LINK =
 const AWS_BUCKET = "data-visualization-benchmark";
 let condition_iteration = 0;
 let conditions_completed = [];
-let pending_conditions = [2]
+let pending_conditions = [
+  75, 82, 90, 98, 103, 106, 107, 108, 109, 112, 114, 118, 121, 133, 146, 158,
+  160, 162, 167, 173, 175, 176, 177, 178, 179, 183, 187, 189, 193, 195, 196,
+  197, 203, 205, 206, 207, 211, 216, 219, 223, 227, 234, 240, 241, 243, 244,
+  246, 249, 252, 256, 257, 259, 260, 262, 264, 269, 274, 281, 282, 283, 289,
+  294, 300, 301, 302, 305,
+];
 //   20, 21, 22, 36, 46, 53, 60, 65, 66, 72, 73, 74
 // ];
-let pending_counter = 0
+let pending_counter = 0;
 
 export class AnswerController {
   private num_items = 46; //230/5
@@ -40,7 +46,7 @@ export class AnswerController {
   readConditions() {
     return async (req: Request, res: Response) => {
       const conditions: any[] = [];
-      condition_iteration = pending_conditions[pending_counter]
+      condition_iteration = pending_conditions[pending_counter];
 
       // grab all rows inbetween start and end (e.g first 25 rows)
       let count = 0;
@@ -58,9 +64,14 @@ export class AnswerController {
           // console.log(this.conditions);
           // Handle the parsed data here
           sendHttpOk(res, { tasks: conditions });
-          console.log("Iteration: ", condition_iteration, "Id count: ", condition_iteration+75);
+          console.log(
+            "Iteration: ",
+            condition_iteration,
+            "Id count: ",
+            condition_iteration + 75
+          );
           condition_iteration += 1;
-          pending_counter += 1
+          pending_counter += 1;
           // if (condition_iteration === 5) {
           //   condition_iteration = 0
           // }
