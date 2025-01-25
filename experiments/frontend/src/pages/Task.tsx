@@ -163,6 +163,13 @@ const Task: React.FC<{
       setTimeout(() => {
         setShowNoAnswerMessage(false);
       }, NO_CHOICE_DELAY);
+      setOptionHistory((o) => [
+        ...o,
+        {
+          option: "<submit_with_no_selection_selected>",
+          timestamp: new Date().getTime(),
+        },
+      ]);
       return;
     }
 
@@ -200,7 +207,7 @@ const Task: React.FC<{
     setTimeout(async () => {
       await uploadTask();
       setShowItem(false);
-      setOptionHistory([])
+      setOptionHistory([]);
       window.scrollTo(0, 0);
     }, TRANSITION_DELAY + ADDITIONAL_DELAY);
   };

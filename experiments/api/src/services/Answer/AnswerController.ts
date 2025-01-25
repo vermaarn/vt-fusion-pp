@@ -18,7 +18,7 @@ const BASE_IMAGE_LINK =
 const AWS_BUCKET = "data-visualization-benchmark";
 let condition_iteration = 0;
 let conditions_completed = [];
-// let pending_conditions = [
+let pending_conditions = [2]
 //   20, 21, 22, 36, 46, 53, 60, 65, 66, 72, 73, 74
 // ];
 let pending_counter = 0
@@ -40,7 +40,7 @@ export class AnswerController {
   readConditions() {
     return async (req: Request, res: Response) => {
       const conditions: any[] = [];
-      // condition_iteration = pending_conditions[pending_counter]
+      condition_iteration = pending_conditions[pending_counter]
 
       // grab all rows inbetween start and end (e.g first 25 rows)
       let count = 0;
