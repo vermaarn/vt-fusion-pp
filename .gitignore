@@ -1,3 +1,6 @@
+*.pt
+
+
 ## ignoring by default
 .DS_Store
 .ipynb_checkpoints/
