@@ -1,0 +1,52 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 710.64,
+  "height": 566.4,
+  "padding": 10,
+  "data": {
+    "values": [
+      {"month": "Jan", "price": 48.36},
+      {"month": "Feb", "price": 50.24},
+      {"month": "Mar", "price": 47.82},
+      {"month": "Apr", "price": 59.62},
+      {"month": "May", "price": 60.95},
+      {"month": "Jun", "price": 58.94},
+      {"month": "Jul", "price": 46.69},
+      {"month": "Aug", "price": 45.24},
+      {"month": "Sep", "price": 44.78},
+      {"month": "Oct", "price": 43.13},
+      {"month": "Nov", "price": 41.55},
+      {"month": "Dec", "price": 37.04}
+    ]
+  },
+  "encoding": {
+    "x": {
+      "field": "month",
+      "type": "nominal",
+      "title": "Month",
+      "axis": {
+        "labelFontSize": 18,
+        "titleFontSize": 18,
+        "titlePadding": 10,
+        "labelPadding": 0,
+        "labelAngle": 0
+      }
+    },
+    "y": {
+      "field": "price",
+      "type": "quantitative",
+      "title": "Price",
+      "axis": {
+        "labelFontSize": 18,
+        "titleFontSize": 18,
+        "titlePadding": 10,
+        "tickCount": 10
+      }
+    }
+  },
+  "mark": {
+    "type": "line",
+    "stroke": "steelblue",
+    "strokeWidth": 2
+  }
+} 
