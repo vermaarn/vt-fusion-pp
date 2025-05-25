@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Monthly Rainfall in San Francisco, California (mm)</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body { font-family: sans-serif; }
+
+    .axis path,
+    .axis line {
+      stroke: #000;
+      stroke-width: 1px;
+      shape-rendering: crispEdges;
+    }
+
+    .line {
+      fill: none;
+      stroke: #000;
+      stroke-width: 2px;
+    }
+
+    .point {
+      fill: #000;
+      stroke: none;
+    }
+
+    .dotted {
+      stroke: #000;
+      stroke-dasharray: 4,4;
+      stroke-width: 1.5px;
+    }
+  </style>
+</head>
+<body>
+  <svg id="chart" width="800" height="600"></svg>
+  <script>
+    const svg = d3.select("#chart"),
+          margin = { top: 60, right: 30, bottom: 120, left: 80 },
+          width  = +svg.attr("width")  - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top  - margin.bottom;
+
+    const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+    // Monthly rainfall values (mm)
+    const data = [
+      { month: "Dec", value: 99 },
+      { month: "Jan", value: 110 },
+      { month: "Feb", value: 75 },
+      { month: "Mar", value: 60 },
+      { month: "Apr", value: 38 },
+      { month: "May", value:  2 },
+      { month: "Jun", value:  1 },
+      { month: "Jul", value:  1 },
+      { month: "Aug", value:  1 },
+      { month: "Sep", value: 10 },
+      { month: "Oct", value: 22 },
+      { month: "Nov", value: 55 }
+    ];
+
+    // Scales
+    const x = d3.scalePoint()
+                .domain(data.map(d => d.month))
+                .range([0, width])
+                .padding(0.5);
+
+    const y = d3.scaleLinear()
+                .domain([0, 120])
+                .range([height, 0]);
+
+    // Axes
+    g.append("g")
+     .attr("class", "axis")
+     .attr("transform", `translate(0,${height})`)
+     .call(d3.axisBottom(x))
+     .selectAll("text")
+       .style("text-anchor", "middle");
+
+    g.append("g")
+     .attr("class", "axis")
+     .call(d3.axisLeft(y).ticks(12));
+
+    // Y‑axis label
+    svg.append("text")
+       .attr("transform", `translate(${margin.left / 3},${margin.top + height / 2}) rotate(-90)`)
+       .style("text-anchor", "middle")
+       .style("font-weight", "bold")
+       .text("Rainfall (mm)");
+
+    // Title
+    svg.append("text")
+       .attr("x", svg.attr("width") / 2)
+       .attr("y", 30)
+       .attr("text-anchor", "middle")
+       .style("font-weight", "bold")
+       .style("font-size", "20px")
+       .text("Monthly Rainfall in San Francisco, California (mm)");
+
+    // Line path
+    const line = d3.line()
+                   .x(d => x(d.month))
+                   .y(d => y(d.value));
+
+    g.append("path")
+     .datum(data)
+     .attr("class", "line")
+     .attr("d", line);
+
+    // Points
+    g.selectAll(".point")
+     .data(data)
+     .enter()
+     .append("circle")
+     .attr("class", "point")
+     .attr("r", 4)
+     .attr("cx", d => x(d.month))
+     .attr("cy", d => y(d.value));
+
+    // Dotted average line at 40 mm
+    const avg = 40;
+    g.append("line")
+     .attr("class", "dotted")
+     .attr("x1", 0)
+     .attr("x2", width)
+     .attr("y1", y(avg))
+     .attr("y2", y(avg));
+
+    g.append("text")
+     .attr("x", width / 2)
+     .attr("y", y(avg) - 6)
+     .attr("text-anchor", "middle")
+     .text("Average Monthly Rainfall");
+
+    // Seasons labels
+    const seasons = [
+      { label: "Winter", months: ["Dec", "Jan", "Feb"] },
+      { label: "Spring", months: ["Mar", "Apr", "May"] },
+      { label: "Summer", months: ["Jun", "Jul", "Aug"] },
+      { label: "Fall",   months: ["Sep", "Oct", "Nov"] }
+    ];
+
+    seasons.forEach(s => {
+      const pos = d3.mean(s.months, m => x(m));
+      svg.append("text")
+         .attr("x", margin.left + pos)
+         .attr("y", svg.attr("height") - 20)
+         .attr("text-anchor", "middle")
+         .style("font-size", "20px")
+         .text(s.label);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unemployment Rate on 4 Planets</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+    .line {
+      fill: none;
+      stroke-width: 2px;
+    }
+    .legend {
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="960" height="500"></svg>
+
+  <script>
+    const svg = d3.select("svg"),
+          margin = { top: 50, right: 150, bottom: 50, left: 60 },
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const data = [
+      { year: 2800, Helicon: 18.5, Dyofor: 7.2, Cerdin: 3.8, Thordia: 2.9 },
+      { year: 2801, Helicon: 18.8, Dyofor: 7.1, Cerdin: 4.0, Thordia: 3.1 },
+      { year: 2804, Helicon: 18.2, Dyofor: 8.3, Cerdin: 5.2, Thordia: 3.9 },
+      { year: 2805, Helicon: 17.8, Dyofor: 8.1, Cerdin: 5.4, Thordia: 4.1 },
+      { year: 2813, Helicon: 14.0, Dyofor: 8.2, Cerdin: 8.5, Thordia: 5.4 },
+    ];
+
+    const planets = ["Cerdin", "Thordia", "Dyofor", "Helicon"];
+    const colors = {
+      "Cerdin": "#b22222",
+      "Thordia": "#228b22",
+      "Dyofor": "#f4a742",
+      "Helicon": "#4682b4"
+    };
+
+    const x = d3.scaleLinear()
+      .domain(d3.extent(data, d => d.year))
+      .range([0, width]);
+
+    const y = d3.scaleLinear()
+      .domain([0, d3.max(data, d => d3.max(planets, key => d[key]))])
+      .range([height, 0]);
+
+    g.append("g")
+      .attr("transform", `translate(0,${height})`)
+      .call(d3.axisBottom(x).tickFormat(d3.format("d")));
+
+    g.append("g")
+      .call(d3.axisLeft(y));
+
+    g.append("text")
+      .attr("x", width / 2)
+      .attr("y", -20)
+      .attr("text-anchor", "middle")
+      .style("font-size", "20px")
+      .text("Evolution of Unemployment Rate on 4 Planets");
+
+    g.append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("y", -50)
+      .attr("x", -height / 2)
+      .attr("dy", "1em")
+      .style("text-anchor", "middle")
+      .text("Unemployment (rate)");
+
+    const line = d3.line()
+      .x(d => x(d.year))
+      .y((d, i, nodes) => y(d[nodes.series]));
+
+    planets.forEach(planet => {
+      const lineData = data.map(d => ({ year: d.year, value: d[planet] }));
+      lineData.series = planet;
+
+      g.append("path")
+        .datum(lineData)
+        .attr("class", "line")
+        .attr("stroke", colors[planet])
+        .attr("d", d3.line()
+          .x(d => x(d.year))
+          .y(d => y(d.value))
+        );
+
+      g.append("circle")
+        .attr("cx", width + 10)
+        .attr("cy", 20 + planets.indexOf(planet) * 20)
+        .attr("r", 6)
+        .style("fill", colors[planet]);
+
+      g.append("text")
+        .attr("x", width + 20)
+        .attr("y", 25 + planets.indexOf(planet) * 20)
+        .text(planet)
+        .attr("class", "legend");
+    });
+
+    // Compute average Helicon unemployment from 2804 to 2805
+    const avgHelicon = data
+      .filter(d => d.year >= 2804 && d.year <= 2805)
+      .reduce((acc, d, _, arr) => acc + d.Helicon / arr.length, 0);
+
+    console.log("Average Helicon Unemployment Rate (2804-2805):", avgHelicon.toFixed(2));
+  </script>
+</body>
+</html>

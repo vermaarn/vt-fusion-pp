@@ -1,0 +1,188 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "autosize": "none",
+    "padding": {
+        "left": 0
+    },
+    "signals": [
+        {
+            "name": "startAngle",
+            "value": 0
+        },
+        {
+            "name": "endAngle",
+            "value": 6.29
+        },
+        {
+            "name": "padAngle",
+            "value": 0
+        },
+        {
+            "name": "innerRadius",
+            "value": 0
+        },
+        {
+            "name": "cornerRadius",
+            "value": 0
+        },
+        {
+            "name": "sort",
+            "value": false
+        }
+    ],
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "company": "Apple",
+                    "market": "15",
+                    "startAngle": 0,
+                    "endAngle": 0.9435
+                },
+                {
+                    "company": "Samsung",
+                    "market": "25",
+                    "startAngle": 0.9435,
+                    "endAngle": 2.516
+                },
+                {
+                    "company": "Huawei",
+                    "market": "10",
+                    "startAngle": 2.516,
+                    "endAngle": 3.145
+                },
+                {
+                    "company": "Lenovo",
+                    "market": "5",
+                    "startAngle": 3.145,
+                    "endAngle": 3.4595000000000002
+                },
+                {
+                    "company": "Xiaomi",
+                    "market": "10",
+                    "startAngle": 3.4595000000000002,
+                    "endAngle": 4.0885
+                },
+                {
+                    "company": "Others",
+                    "market": "35",
+                    "startAngle": 4.0885,
+                    "endAngle": 6.289999999999999
+                }
+            ],
+            "transform": [
+                {
+                    "type": "pie",
+                    "field": "market",
+                    "startAngle": {
+                        "signal": "startAngle"
+                    },
+                    "endAngle": {
+                        "signal": "endAngle"
+                    },
+                    "sort": {
+                        "signal": "sort"
+                    }
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "color",
+            "type": "ordinal",
+            "range": {
+                "scheme": "category20"
+            }
+        }
+    ],
+    "marks": [
+        {
+            "type": "arc",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "fill": {
+                        "scale": "color",
+                        "field": "company"
+                    },
+                    "x": {
+                        "signal": "width / 2"
+                    },
+                    "y": {
+                        "signal": "height / 2"
+                    }
+                },
+                "update": {
+                    "startAngle": {
+                        "field": "startAngle"
+                    },
+                    "endAngle": {
+                        "field": "endAngle"
+                    },
+                    "padAngle": {
+                        "signal": "padAngle"
+                    },
+                    "innerRadius": {
+                        "value": 0
+                    },
+                    "outerRadius": {
+                        "signal": "height / 2"
+                    },
+                    "cornerRadius": {
+                        "signal": "cornerRadius"
+                    }
+                }
+            }
+        },
+        {
+            "type": "text",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "x": {
+                        "field": {
+                            "group": "width"
+                        },
+                        "mult": 0.5
+                    },
+                    "y": {
+                        "field": {
+                            "group": "height"
+                        },
+                        "mult": 0.5
+                    },
+                    "radius": {
+                        "signal": "height / 3",
+                        "offset": 8
+                    },
+                    "theta": {
+                        "signal": "(datum.startAngle + datum.endAngle)/2"
+                    },
+                    "fill": {
+                        "value": "#000"
+                    },
+                    "align": {
+                        "value": "center"
+                    },
+                    "baseline": {
+                        "value": "middle"
+                    },
+                    "text": {
+                        "field": "company"
+                    },
+                    "fontSize": {
+                        "value": 16
+                    }
+                }
+            }
+        }
+    ]
+}

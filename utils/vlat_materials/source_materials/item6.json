@@ -1,0 +1,167 @@
+{
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "country": "Australia",
+                    "speed": "7.8"
+                },
+                {
+                    "country": "China",
+                    "speed": "3.7"
+                },
+                {
+                    "country": "Hong Kong",
+                    "speed": "15.8"
+                },
+                {
+                    "country": "India",
+                    "speed": "2"
+                },
+                {
+                    "country": "Indonesia",
+                    "speed": "3"
+                },
+                {
+                    "country": "Japan",
+                    "speed": "15"
+                },
+                {
+                    "country": "Malaysia",
+                    "speed": "4.9"
+                },
+                {
+                    "country": "New Zealand",
+                    "speed": "8.7"
+                },
+                {
+                    "country": "Singapore",
+                    "speed": "12.5"
+                },
+                {
+                    "country": "South Korea",
+                    "speed": "20.5"
+                },
+                {
+                    "country": "Sri Lanka",
+                    "speed": "5.1"
+                },
+                {
+                    "country": "Taiwan",
+                    "speed": "10.1"
+                },
+                {
+                    "country": "Thailand",
+                    "speed": "8.2"
+                },
+                {
+                    "country": "Vietnam",
+                    "speed": "3.4"
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "xscale",
+            "type": "band",
+            "domain": {
+                "data": "table",
+                "field": "country"
+            },
+            "range": "width",
+            "padding": 0.05,
+            "round": true
+        },
+        {
+            "name": "yscale",
+            "domain": {
+                "data": "table",
+                "field": "speed"
+            },
+            "nice": true,
+            "range": "height"
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 14,
+            "titleFontSize": 14,
+            "titlePadding": 10,
+            "tickCount": 10
+        },
+        "axisBottom": {
+            "labelFontSize": 10,
+            "labelPadding": 5,
+            "labelAngle": -20
+        }
+    },
+    "axes": [
+        {
+            "orient": "bottom",
+            "scale": "xscale",
+            "title": "Country"
+        },
+        {
+            "orient": "left",
+            "scale": "yscale",
+            "title": "Speed"
+        }
+    ],
+    "marks": [
+        {
+            "type": "rect",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "x": {
+                        "scale": "xscale",
+                        "field": "country",
+                        "axis": {
+                            "labelAngle": -40
+                        }
+                    },
+                    "width": {
+                        "scale": "xscale",
+                        "band": 1
+                    },
+                    "y": {
+                        "scale": "yscale",
+                        "field": "speed"
+                    },
+                    "y2": {
+                        "scale": "yscale",
+                        "value": 0
+                    }
+                },
+                "update": {
+                    "fill": {
+                        "value": "steelblue"
+                    }
+                }
+            }
+        },
+        {
+            "type": "text",
+            "encode": {
+                "enter": {
+                    "align": {
+                        "value": "center"
+                    },
+                    "baseline": {
+                        "value": "bottom"
+                    },
+                    "fill": {
+                        "value": "#333"
+                    }
+                }
+            }
+        }
+    ]
+}

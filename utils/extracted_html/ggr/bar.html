@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recovered Cancer Patients by Treatment</title>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+    .axis text {
+      font-size: 14px;
+    }
+    .grid line {
+      stroke: #cccccc;
+      stroke-opacity: 0.7;
+      shape-rendering: crispEdges;
+    }
+    .grid path {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <svg id="chart" width="500" height="400"></svg>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    // Data
+    const data = [
+      { treatment: 'Radiation', recovered: 30 },
+      { treatment: 'Chemotherapy', recovered: 35 },
+      { treatment: 'Surgery', recovered: 45 }
+    ];
+
+    // Dimensions & margins
+    const margin = { top: 20, right: 20, bottom: 70, left: 70 };
+    const width = 500 - margin.left - margin.right;
+    const height = 400 - margin.top - margin.bottom;
+
+    // SVG container
+    const svg = d3
+      .select('#chart')
+      .append('g')
+      .attr('transform', `translate(${margin.left},${margin.top})`);
+
+    // Scales
+    const x = d3
+      .scaleBand()
+      .domain(data.map(d => d.treatment))
+      .range([0, width])
+      .padding(0.2);
+
+    const y = d3
+      .scaleLinear()
+      .domain([0, 50])
+      .range([height, 0]);
+
+    // Gridlines
+    const grid = d3
+      .axisLeft(y)
+      .tickSize(-width)
+      .tickFormat('')
+      .ticks(10);
+
+    svg.append('g')
+      .attr('class', 'grid')
+      .call(grid);
+
+    // Y‑axis
+    svg.append('g')
+      .attr('class', 'axis')
+      .call(d3.axisLeft(y).ticks(10));
+
+    // X‑axis
+    svg.append('g')
+      .attr('class', 'axis')
+      .attr('transform', `translate(0,${height})`)
+      .call(d3.axisBottom(x))
+      .selectAll('text')
+      .style('font-size', '14px');
+
+    // Bars
+    svg.selectAll('.bar')
+      .data(data)
+      .enter()
+      .append('rect')
+      .attr('class', 'bar')
+      .attr('x', d => x(d.treatment))
+      .attr('y', d => y(d.recovered))
+      .attr('width', x.bandwidth())
+      .attr('height', d => height - y(d.recovered))
+      .attr('fill', 'white')
+      .attr('stroke', 'black');
+
+    // X‑axis label
+    svg.append('text')
+      .attr('x', width / 2)
+      .attr('y', height + margin.bottom - 20)
+      .attr('text-anchor', 'middle')
+      .style('font-size', '16px')
+      .text('Treatment');
+
+    // Y‑axis label
+    svg.append('text')
+      .attr('transform', 'rotate(-90)')
+      .attr('x', -height / 2)
+      .attr('y', -margin.left + 20)
+      .attr('text-anchor', 'middle')
+      .style('font-size', '16px')
+      .text('% recovered cancer patients');
+  </script>
+</body>
+</html>

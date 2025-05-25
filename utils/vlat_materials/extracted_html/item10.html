@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hotel Costs of Room Service</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .axis-label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .grid line {
+      stroke: #ccc;
+      stroke-dasharray: 2;
+    }
+
+    .legend {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="1000" height="500"></svg>
+
+  <script>
+    const margin = { top: 60, right: 160, bottom: 80, left: 60 },
+          width = 1000 - margin.left - margin.right,
+          height = 500 - margin.top - margin.bottom;
+
+    const svg = d3.select("svg")
+      .attr("width", width + margin.left + margin.right)
+      .attr("height", height + margin.top + margin.bottom);
+
+    const chart = svg.append("g")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const data = [
+      { city: "New York City", Sandwich: 25, Water: 3, Peanuts: 9, Soda: 5, Vodka: 14 },
+      { city: "Las Vegas", Sandwich: 17, Water: 7, Peanuts: 11, Soda: 6, Vodka: 12 },
+      { city: "Honolulu", Sandwich: 18, Water: 6, Peanuts: 12, Soda: 4, Vodka: 10 },
+      { city: "Atlanta", Sandwich: 20, Water: 5, Peanuts: 11, Soda: 3, Vodka: 11 },
+      { city: "Boston", Sandwich: 21, Water: 4, Peanuts: 13, Soda: 5, Vodka: 9 },
+      { city: "Washington D.C.", Sandwich: 19, Water: 6, Peanuts: 7, Soda: 7, Vodka: 10 },
+      { city: "Chicago", Sandwich: 18, Water: 5, Peanuts: 10, Soda: 4, Vodka: 9 },
+      { city: "Orlando", Sandwich: 20, Water: 6, Peanuts: 8, Soda: 3, Vodka: 8 },
+      { city: "San Francisco", Sandwich: 17, Water: 6, Peanuts: 9, Soda: 5, Vodka: 8 },
+      { city: "Seattle", Sandwich: 14, Water: 5, Peanuts: 7, Soda: 4, Vodka: 7 }
+    ];
+
+    const keys = ["Sandwich", "Water", "Peanuts", "Soda", "Vodka"];
+
+    const colors = {
+      Sandwich: "#6699cc",
+      Water: "#7fc97f",
+      Peanuts: "#d95f02",
+      Soda: "#6a3d9a",
+      Vodka: "#d9841f"
+    };
+
+    const x = d3.scaleBand()
+      .domain(data.map(d => d.city))
+      .range([0, width])
+      .padding(0.2);
+
+    const y = d3.scaleLinear()
+      .domain([0, 60])
+      .nice()
+      .range([height, 0]);
+
+    const stackedData = d3.stack()
+      .keys(keys)(data);
+
+    // Add X axis
+    chart.append("g")
+      .attr("transform", `translate(0, ${height})`)
+      .call(d3.axisBottom(x))
+      .selectAll("text")
+      .style("text-anchor", "middle");
+
+    // Add Y axis
+    chart.append("g")
+      .call(d3.axisLeft(y));
+
+    // Add grid lines
+    chart.append("g")
+      .attr("class", "grid")
+      .call(d3.axisLeft(y)
+        .tickSize(-width)
+        .tickFormat("")
+      );
+
+    // Draw bars
+    chart.selectAll("g.layer")
+      .data(stackedData)
+      .enter()
+      .append("g")
+        .attr("class", "layer")
+        .attr("fill", d => colors[d.key])
+      .selectAll("rect")
+      .data(d => d)
+      .enter()
+      .append("rect")
+        .attr("x", d => x(d.data.city))
+        .attr("y", d => y(d[1]))
+        .attr("height", d => y(d[0]) - y(d[1]))
+        .attr("width", x.bandwidth());
+
+    // Chart title
+    svg.append("text")
+      .attr("class", "chart-title")
+      .attr("x", margin.left)
+      .attr("y", 40)
+      .text("Hotel Costs of Room Service");
+
+    // Y Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left - 40)
+      .attr("y", margin.top - 10)
+      .text("Cost ($)");
+
+    // X Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left + width - 10)
+      .attr("y", height + margin.top + 50)
+      .text("City");
+
+    // Legend
+    const legend = svg.append("g")
+      .attr("class", "legend")
+      .attr("transform", `translate(${width + margin.left + 20}, ${margin.top})`);
+
+    keys.slice().reverse().forEach((key, i) => {
+      const g = legend.append("g").attr("transform", `translate(0, ${i * 20})`);
+      g.append("rect")
+        .attr("width", 15)
+        .attr("height", 15)
+        .attr("fill", colors[key]);
+      g.append("text")
+        .attr("x", 20)
+        .attr("y", 12)
+        .text(key);
+    });
+  </script>
+</body>
+</html>

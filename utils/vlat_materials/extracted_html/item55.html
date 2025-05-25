@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unemployment Rates for States in 2015</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://d3js.org/topojson.v3.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+    svg {
+      width: 960px;
+      height: 600px;
+    }
+    .state {
+      stroke: white;
+      stroke-width: 1;
+    }
+    .legend {
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Unemployment Rates for States in 2015</h1>
+  <svg></svg>
+  <script>
+    const unemployment = {
+      "AL": 6.1, "AK": 6.5, "AZ": 6.1, "AR": 5.2, "CA": 6.2,
+      "CO": 4.2, "CT": 5.6, "DE": 4.8, "FL": 5.4, "GA": 5.9,
+      "HI": 3.5, "ID": 3.8, "IL": 6.1, "IN": 4.4, "IA": 3.7,
+      "KS": 4.2, "KY": 5.4, "LA": 6.2, "ME": 4.4, "MD": 5.1,
+      "MA": 4.8, "MI": 5.4, "MN": 3.6, "MS": 6.5, "MO": 5.1,
+      "MT": 4.1, "NE": 3.0, "NV": 6.8, "NH": 3.5, "NJ": 5.6,
+      "NM": 6.9, "NY": 5.3, "NC": 5.7, "ND": 2.7, "OH": 4.9,
+      "OK": 4.2, "OR": 5.8, "PA": 5.3, "RI": 5.9, "SC": 6.0,
+      "SD": 3.1, "TN": 5.6, "TX": 5.4, "UT": 3.5, "VT": 3.6,
+      "VA": 4.4, "WA": 5.6, "WV": 6.8, "WI": 4.6, "WY": 4.3
+    };
+
+    const svg = d3.select("svg");
+    const path = d3.geoPath();
+    const color = d3.scaleThreshold()
+        .domain([1.1, 2.3, 3.4, 4.6, 5.7, 6.9])
+        .range(d3.schemeBlues[7]);
+
+    d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
+      const states = topojson.feature(us, us.objects.states).features;
+
+      svg.selectAll("path")
+        .data(states)
+        .join("path")
+          .attr("class", "state")
+          .attr("fill", d => {
+            const code = d.properties.code;
+            return color(unemployment[code] || 0);
+          })
+          .attr("d", path)
+        .append("title")
+          .text(d => `${d.properties.name} (${d.properties.code}): ${unemployment[d.properties.code] || 'N/A'}%`);
+    });
+  </script>
+</body>
+</html>

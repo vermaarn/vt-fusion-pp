@@ -1,0 +1,253 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "Education": "High School Graduate or Less",
+                    "value": 61,
+                    "type": "Democrats",
+                    "y0": 0,
+                    "y1": 0.61
+                },
+                {
+                    "Education": "High School Graduate or Less",
+                    "value": 3,
+                    "type": "Other",
+                    "y0": 0.61,
+                    "y1": 0.64
+                },
+                {
+                    "Education": "High School Graduate or Less",
+                    "value": 36,
+                    "type": "Republicans",
+                    "y0": 0.64,
+                    "y1": 1
+                },
+                {
+                    "Education": "Some College Degree",
+                    "value": 51,
+                    "type": "Democrats",
+                    "y0": 0,
+                    "y1": 0.51
+                },
+                {
+                    "Education": "Some College Degree",
+                    "value": 4,
+                    "type": "Other",
+                    "y0": 0.51,
+                    "y1": 0.55
+                },
+                {
+                    "Education": "Some College Degree",
+                    "value": 45,
+                    "type": "Republicans",
+                    "y0": 0.55,
+                    "y1": 1
+                },
+                {
+                    "Education": "College Graduate",
+                    "value": 47,
+                    "type": "Democrats",
+                    "y0": 0,
+                    "y1": 0.47000000000000003
+                },
+                {
+                    "Education": "College Graduate",
+                    "value": 6,
+                    "type": "Other",
+                    "y0": 0.47000000000000003,
+                    "y1": 0.53
+                },
+                {
+                    "Education": "College Graduate",
+                    "value": 47,
+                    "type": "Republicans",
+                    "y0": 0.53,
+                    "y1": 1
+                },
+                {
+                    "Education": "Postgraduate Study",
+                    "value": 53,
+                    "type": "Democrats",
+                    "y0": 0,
+                    "y1": 0.53
+                },
+                {
+                    "Education": "Postgraduate Study",
+                    "value": 9,
+                    "type": "Other",
+                    "y0": 0.53,
+                    "y1": 0.62
+                },
+                {
+                    "Education": "Postgraduate Study",
+                    "value": 38,
+                    "type": "Republicans",
+                    "y0": 0.62,
+                    "y1": 1
+                }
+            ],
+            "transform": [
+                {
+                    "type": "stack",
+                    "groupby": [
+                        "Education"
+                    ],
+                    "sort": {
+                        "field": "type"
+                    },
+                    "field": "value",
+                    "offset": "normalize"
+                }
+            ]
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 14,
+            "titleFontSize": 14,
+            "titlePadding": 10,
+            "tickCount": 10
+        },
+        "axisBottom": {
+            "labelFontSize": 12,
+            "labelPadding": 0,
+            "labelAngle": 0
+        },
+        "legend": {
+            "padding": 10,
+            "labelFontSize": 14
+        }
+    },
+    "scales": [
+        {
+            "name": "x",
+            "type": "band",
+            "range": "width",
+            "domain": {
+                "data": "table",
+                "field": "Education"
+            }
+        },
+        {
+            "name": "y",
+            "type": "linear",
+            "range": "height",
+            "nice": true,
+            "zero": true,
+            "domain": {
+                "data": "table",
+                "field": "y1"
+            }
+        },
+        {
+            "name": "color",
+            "type": "ordinal",
+            "range": [
+                "#3333FF",
+                "gray",
+                "#E91D0E"
+            ],
+            "domain": {
+                "data": "table",
+                "field": "type"
+            }
+        }
+    ],
+    "legends": [
+        {
+            "fill": "color",
+            "encode": {
+                "title": {
+                    "update": {
+                        "fontSize": {
+                            "value": 14
+                        }
+                    }
+                },
+                "labels": {
+                    "interactive": true,
+                    "update": {
+                        "fill": {
+                            "value": "black"
+                        }
+                    },
+                    "hover": {
+                        "fill": {
+                            "value": "firebrick"
+                        }
+                    }
+                },
+                "symbols": {
+                    "update": {
+                        "stroke": {
+                            "value": "transparent"
+                        }
+                    }
+                },
+                "legend": {
+                    "update": {
+                        "stroke": {
+                            "value": "#ccc"
+                        },
+                        "strokeWidth": {
+                            "value": 1.5
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "axes": [
+        {
+            "orient": "bottom",
+            "scale": "x",
+            "zindex": 1,
+            "title": "Education"
+        },
+        {
+            "orient": "left",
+            "scale": "y",
+            "zindex": 1,
+            "title": "Value"
+        }
+    ],
+    "marks": [
+        {
+            "type": "rect",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "x": {
+                        "scale": "x",
+                        "field": "Education"
+                    },
+                    "width": {
+                        "scale": "x",
+                        "band": 1,
+                        "offset": -1
+                    },
+                    "y": {
+                        "scale": "y",
+                        "field": "y0"
+                    },
+                    "y2": {
+                        "scale": "y",
+                        "field": "y1"
+                    },
+                    "fill": {
+                        "scale": "color",
+                        "field": "type"
+                    }
+                }
+            }
+        }
+    ]
+}

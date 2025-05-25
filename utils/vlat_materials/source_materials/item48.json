@@ -1,0 +1,241 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "totalLength": "240",
+                    "stations": "144",
+                    "ridership": "2.4",
+                    "city": "Guangzhow"
+                },
+                {
+                    "totalLength": "190",
+                    "stations": "185",
+                    "ridership": "2.2",
+                    "city": "Tokyo"
+                },
+                {
+                    "totalLength": "220",
+                    "stations": "207",
+                    "ridership": "1.8",
+                    "city": "Mexico City"
+                },
+                {
+                    "totalLength": "330",
+                    "stations": "235",
+                    "ridership": "2.1",
+                    "city": "Moscow"
+                },
+                {
+                    "totalLength": "335",
+                    "stations": "290",
+                    "ridership": "2.9",
+                    "city": "Seoul"
+                },
+                {
+                    "totalLength": "530",
+                    "stations": "325",
+                    "ridership": "3.5",
+                    "city": "Beijing"
+                },
+                {
+                    "totalLength": "355",
+                    "stations": "425",
+                    "ridership": "2.7",
+                    "city": "New York City"
+                },
+                {
+                    "totalLength": "560",
+                    "stations": "370",
+                    "ridership": "3.0",
+                    "city": "Shanghai"
+                },
+                {
+                    "totalLength": "400",
+                    "stations": "270",
+                    "ridership": "1.4",
+                    "city": "London"
+                },
+                {
+                    "totalLength": "264",
+                    "stations": "298",
+                    "ridership": "1.7",
+                    "city": "Paris"
+                },
+                {
+                    "totalLength": "180",
+                    "stations": "150",
+                    "ridership": "1.0",
+                    "city": "Delhi"
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "x",
+            "type": "linear",
+            "round": true,
+            "nice": true,
+            "zero": false,
+            "domain": {
+                "data": "table",
+                "field": "stations"
+            },
+            "range": "width"
+        },
+        {
+            "name": "y",
+            "type": "linear",
+            "round": true,
+            "nice": true,
+            "zero": false,
+            "domain": {
+                "data": "table",
+                "field": "totalLength"
+            },
+            "range": "height"
+        },
+        {
+            "name": "size",
+            "type": "linear",
+            "round": true,
+            "nice": false,
+            "zero": true,
+            "domain": {
+                "data": "table",
+                "field": "ridership"
+            },
+            "range": [
+                4,
+                2000
+            ]
+        }
+    ],
+    "axes": [
+        {
+            "scale": "x",
+            "grid": true,
+            "domain": false,
+            "orient": "bottom",
+            "tickCount": 5,
+            "title": "Stations"
+        },
+        {
+            "scale": "y",
+            "grid": true,
+            "domain": false,
+            "orient": "left",
+            "titlePadding": 5,
+            "title": "Totallength"
+        }
+    ],
+    "legends": [
+        {
+            "size": "size",
+            "title": "Ridership",
+            "format": "s",
+            "encode": {
+                "symbols": {
+                    "update": {
+                        "strokeWidth": {
+                            "value": 2
+                        },
+                        "opacity": {
+                            "value": 0.5
+                        },
+                        "stroke": {
+                            "value": "#4682b4"
+                        },
+                        "shape": {
+                            "value": "circle"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 18,
+            "titleFontSize": 18,
+            "titlePadding": 10,
+            "tickCount": 10
+        },
+        "legend": {
+            "labelAlign": "middle",
+            "labelFontSize": 14
+        }
+    },
+    "marks": [
+        {
+            "name": "marks",
+            "type": "symbol",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "update": {
+                    "x": {
+                        "scale": "x",
+                        "field": "stations"
+                    },
+                    "y": {
+                        "scale": "y",
+                        "field": "totalLength"
+                    },
+                    "size": {
+                        "scale": "size",
+                        "field": "ridership"
+                    },
+                    "shape": {
+                        "value": "circle"
+                    },
+                    "strokeWidth": {
+                        "value": 2
+                    },
+                    "opacity": {
+                        "value": 0.5
+                    },
+                    "stroke": {
+                        "value": "#4682b4"
+                    },
+                    "fill": {
+                        "value": "#4682b4"
+                    }
+                }
+            }
+        },
+        {
+            "type": "text",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "update": {
+                    "x": {
+                        "scale": "x",
+                        "field": "stations",
+                        "offset": 0
+                    },
+                    "y": {
+                        "scale": "y",
+                        "field": "totalLength",
+                        "offset": 30
+                    },
+                    "text": {
+                        "field": "city"
+                    },
+                    "align": {
+                        "value": "center"
+                    }
+                }
+            }
+        }
+    ]
+}

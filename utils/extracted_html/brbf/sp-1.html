@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adult Literacy vs Expenditure per Student (Primary)</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+    body{
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 2rem;
+    }
+    svg text{
+        font-size: 14px;
+        fill:#000;
+    }
+    .title{
+        font-size: 28px;
+        font-weight:700;
+        text-anchor: middle;
+    }
+    .axis path,
+    .axis line{
+        stroke:#000;
+    }
+    .grid .tick line{
+        stroke:#e6e6e6;
+        stroke-width:1;
+    }
+    .grid path{
+        stroke-width:0;
+    }
+</style>
+</head>
+<body>
+
+<svg id="chart" width="1024" height="500"></svg>
+
+<script>
+// dataset
+const data = [
+    {planet:"Baaldur", expenditure:9, literacy:69},
+    {planet:"Nordholm", expenditure:13.5, literacy:87},
+    {planet:"Eos", expenditure:15, literacy:95},
+    {planet:"Lar", expenditure:15, literacy:50},
+    {planet:"Florina", expenditure:16.5, literacy:56},
+    {planet:"Trigus", expenditure:23, literacy:75},
+    {planet:"Contraxia", expenditure:27.5, literacy:75},
+    {planet:"Archos", expenditure:27, literacy:92},
+    {planet:"Khundia", expenditure:25, literacy:97},
+    {planet:"Solaria", expenditure:31, literacy:97}
+];
+
+const svg = d3.select('#chart'),
+      width = +svg.attr('width'),
+      height = +svg.attr('height'),
+      margin = {top:60,right:40,bottom:60,left:80},
+      innerW = width - margin.left - margin.right,
+      innerH = height - margin.top - margin.bottom;
+
+// scales
+const x = d3.scaleLinear()
+            .domain([0,32]) // extend a bit past max for padding
+            .range([0, innerW]);
+
+const y = d3.scaleLinear()
+            .domain([0,100])
+            .range([innerH,0]);
+
+// gridlines
+const xGrid = d3.axisBottom(x)
+                .ticks(7)
+                .tickSize(-innerH)
+                .tickFormat("");
+
+const yGrid = d3.axisLeft(y)
+                .ticks(5)
+                .tickSize(-innerW)
+                .tickFormat("");
+
+const g = svg.append('g').attr('transform',`translate(${margin.left},${margin.top})`);
+
+// draw grid
+g.append('g')
+ .attr('class','grid')
+ .attr('transform',`translate(0,${innerH})`)
+ .call(xGrid);
+
+g.append('g')
+ .attr('class','grid')
+ .call(yGrid);
+
+// axes
+const xAxis = d3.axisBottom(x)
+                .ticks(7)
+                .tickFormat(d => d);
+
+const yAxis = d3.axisLeft(y)
+                .ticks(5);
+
+g.append('g')
+ .attr('class','axis')
+ .attr('transform',`translate(0,${innerH})`)
+ .call(xAxis);
+
+g.append('g')
+ .attr('class','axis')
+ .call(yAxis);
+
+// axis labels
+svg.append('text')
+   .attr('class','axis-label')
+   .attr('x', margin.left + innerW/2)
+   .attr('y', height - 15)
+   .attr('text-anchor','middle')
+   .text('Expenditure per Student, Primary (% of GDP per Capita)');
+
+svg.append('text')
+   .attr('class','axis-label')
+   .attr('transform','rotate(-90)')
+   .attr('x', -(margin.top + innerH/2))
+   .attr('y', 20)
+   .attr('text-anchor','middle')
+   .text('Adult Literacy (% of total population, 15 and above)');
+
+// title
+svg.append('text')
+   .attr('class','title')
+   .attr('x', width/2)
+   .attr('y', margin.top/2)
+   .text('Percentage of Adult Literacy by Expenditure per Student in Primary School on 10 Planets');
+
+// scatter points
+const pointGroup = g.append('g');
+
+pointGroup.selectAll('circle')
+          .data(data)
+          .enter()
+          .append('circle')
+          .attr('cx', d => x(d.expenditure))
+          .attr('cy', d => y(d.literacy))
+          .attr('r', 6)
+          .attr('fill', '#0d6efd'); // bootstrap primary blue
+
+// labels
+pointGroup.selectAll('text')
+          .data(data)
+          .enter()
+          .append('text')
+          .attr('x', d => x(d.expenditure) + 8)
+          .attr('y', d => y(d.literacy) + 4)
+          .text(d => d.planet);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Rainfall in San Francisco (mm)</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #fff;
+    }
+    #chart text {
+      font-size: 14px;
+    }
+    .axis text {
+      font-size: 12px;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 24px;
+    }
+    .season-label {
+      font-weight: 500;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <svg id="chart" width="820" height="620"></svg>
+
+  <script>
+    const svg = d3.select('#chart');
+    const margin = { top: 60, right: 40, bottom: 100, left: 60 };
+    const width = +svg.attr('width') - margin.left - margin.right;
+    const height = +svg.attr('height') - margin.top - margin.bottom;
+
+    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+    // Data (mm)
+    const data = [
+      { month: 'Dec', value: 100, season: 'Winter' },
+      { month: 'Jan', value: 110, season: 'Winter' },
+      { month: 'Feb', value: 75,  season: 'Winter' },
+      { month: 'Mar', value: 60,  season: 'Spring' },
+      { month: 'Apr', value: 40,  season: 'Spring' },
+      { month: 'May', value: 2,   season: 'Spring' },
+      { month: 'Jun', value: 1,   season: 'Summer' },
+      { month: 'Jul', value: 1,   season: 'Summer' },
+      { month: 'Aug', value: 1,   season: 'Summer' },
+      { month: 'Sep', value: 10,  season: 'Fall'   },
+      { month: 'Oct', value: 25,  season: 'Fall'   },
+      { month: 'Nov', value: 55,  season: 'Fall'   }
+    ];
+
+    // Scales
+    const x = d3.scaleBand()
+      .domain(data.map(d => d.month))
+      .range([0, width])
+      .padding(0.2);
+
+    const y = d3.scaleLinear()
+      .domain([0, 120])
+      .nice()
+      .range([height, 0]);
+
+    // Stripe pattern definition for bars
+    svg.append('defs')
+      .append('pattern')
+        .attr('id', 'stripe')
+        .attr('patternUnits', 'userSpaceOnUse')
+        .attr('width', 4)
+        .attr('height', 4)
+      .append('path')
+        .attr('d', 'M0,0 L0,4')
+        .attr('stroke', 'black')
+        .attr('stroke-width', 2);
+
+    // Axes
+    g.append('g')
+      .attr('class', 'axis')
+      .attr('transform', `translate(0,${height})`)
+      .call(d3.axisBottom(x));
+
+    g.append('g')
+      .attr('class', 'axis')
+      .call(d3.axisLeft(y).ticks(12))
+      .append('text')
+        .attr('transform', 'rotate(-90)')
+        .attr('x', -height / 2)
+        .attr('y', -margin.left + 15)
+        .attr('fill', 'black')
+        .attr('text-anchor', 'middle')
+        .text('Rainfall (mm)');
+
+    // Bars
+    g.selectAll('.bar')
+      .data(data)
+      .enter().append('rect')
+        .attr('class', 'bar')
+        .attr('x', d => x(d.month))
+        .attr('y', d => y(d.value))
+        .attr('width', x.bandwidth())
+        .attr('height', d => height - y(d.value))
+        .attr('fill', 'url(#stripe)');
+
+    // Value labels on top of bars
+    g.selectAll('.label')
+      .data(data)
+      .enter().append('text')
+        .attr('class', 'label')
+        .attr('x', d => x(d.month) + x.bandwidth() / 2)
+        .attr('y', d => y(d.value) - 4)
+        .attr('text-anchor', 'middle')
+        .text(d => d.value);
+
+    // Average line (dotted)
+    const avg = d3.mean(data, d => d.value);
+    g.append('line')
+      .attr('x1', 0)
+      .attr('x2', width)
+      .attr('y1', y(avg))
+      .attr('y2', y(avg))
+      .attr('stroke', 'black')
+      .attr('stroke-dasharray', '4,4');
+
+    g.append('text')
+      .attr('x', width - 10)
+      .attr('y', y(avg) - 6)
+      .attr('text-anchor', 'end')
+      .style('font-size', '14px')
+      .text('Average Monthly Rainfall');
+
+    // Title
+    svg.append('text')
+      .attr('class', 'title')
+      .attr('x', (width + margin.left + margin.right) / 2)
+      .attr('y', margin.top / 2)
+      .attr('text-anchor', 'middle')
+      .text('Monthly Rainfall in San Francisco, California (mm)');
+
+    // Season labels
+    const seasons = [
+      { name: 'Winter', months: ['Dec', 'Jan', 'Feb'] },
+      { name: 'Spring', months: ['Mar', 'Apr', 'May'] },
+      { name: 'Summer', months: ['Jun', 'Jul', 'Aug'] },
+      { name: 'Fall',   months: ['Sep', 'Oct', 'Nov'] }
+    ];
+
+    seasons.forEach(s => {
+      const firstMonth = s.months[0];
+      const lastMonth = s.months[s.months.length - 1];
+      const xStart = x(firstMonth);
+      const xEnd = x(lastMonth) + x.bandwidth();
+      const seasonX = (xStart + xEnd) / 2;
+
+      svg.append('text')
+        .attr('class', 'season-label')
+        .attr('x', margin.left + seasonX)
+        .attr('y', height + margin.top + 40)
+        .attr('text-anchor', 'middle')
+        .text(s.name);
+    });
+
+  </script>
+</body>
+</html>

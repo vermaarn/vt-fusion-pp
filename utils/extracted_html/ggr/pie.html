@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cancer Mortality Pie Chart (d3.js replica)</title>
+    <!-- Pull in d3.js from CDN -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+      body {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      h2 {
+        margin-top: 24px;
+        margin-bottom: 0;
+        font-weight: 600;
+        font-size: 1.45rem;
+      }
+
+      #chart-container {
+        margin-top: 8px;
+      }
+
+      svg text {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Percentage of people that die from different forms of cancer</h2>
+
+    <div id="chart-container"></div>
+
+    <script>
+      // --- DIMENSIONS & RADIUS
+      const width = 600;
+      const height = 420;
+      const margin = 20;
+      const radius = Math.min(width, height) / 2 - margin;
+
+      // --- DATA (values are in percentage points)
+      const data = [
+        { label: "Lung cancer", value: 30, color: "#1f77b4" }, // blue
+        { label: "Colon cancer", value: 10, color: "#d62728" }, // red
+        { label: "Breast cancer", value: 6, color: "#ffbf00" }, // yellow‑orange
+        { label: "Prostate cancer", value: 4, color: "#008080" }, // teal‑green
+        {
+          label: "Other forms of cancer",
+          value: 50,
+          color: "#ffffff", // white slice
+        },
+      ];
+
+      // --- SVG CANVAS
+      const svg = d3
+        .select("#chart-container")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .append("g")
+        .attr("transform", `translate(${width / 2},${height / 2})`);
+
+      // --- PIE & ARC GENERATORS
+      const pieGenerator = d3
+        .pie()
+        .sort(null)
+        .value((d) => d.value);
+
+      const arcGenerator = d3
+        .arc()
+        .innerRadius(0)
+        .outerRadius(radius);
+
+      const outerArc = d3
+        .arc()
+        .innerRadius(radius * 1.05)
+        .outerRadius(radius * 1.05);
+
+      // By default d3 starts at 12 o'clock; rotate chart so white slice sits at the bottom.
+      const rotationDeg = -90; // rotate −90° so we begin at 9 o'clock
+
+      const arcs = pieGenerator(data);
+
+      // --- DRAW SLICES
+      svg
+        .selectAll("path.slice")
+        .data(arcs)
+        .enter()
+        .append("path")
+        .attr("class", "slice")
+        .attr("d", (d) => arcGenerator(d))
+        .attr("fill", (d) => d.data.color)
+        .attr("stroke", "#666")
+        .attr("stroke-width", (d) => (d.data.label === "Other forms of cancer" ? 1 : 0))
+        .attr("transform", `rotate(${rotationDeg})`);
+
+      // --- ADD LEADER LINES & OUTSIDE LABELS (except for the white slice)
+      svg
+        .selectAll("polyline")
+        .data(arcs.filter((d) => d.data.label !== "Other forms of cancer"))
+        .enter()
+        .append("polyline")
+        .attr("stroke", "#333")
+        .attr("stroke-width", 1)
+        .attr("fill", "none")
+        .attr("points", function (d) {
+          // position points: source (centroid), break point, label point
+          const posA = arcGenerator.centroid(d); // centroid of slice
+          const posB = outerArc.centroid(d); // just outside the slice circumference
+          const offset = 15;
+          const posC = [posB[0] + (posB[0] > 0 ? offset : -offset), posB[1]]; // horizontal shift
+          return `${posA},${posB},${posC}`;
+        })
+        .attr("transform", `rotate(${rotationDeg})`);
+
+      svg
+        .selectAll("text.label")
+        .data(arcs.filter((d) => d.data.label !== "Other forms of cancer"))
+        .enter()
+        .append("text")
+        .attr("class", "label")
+        .text((d) => d.data.label)
+        .attr("transform", function (d) {
+          const pos = outerArc.centroid(d);
+          const offset = 20;
+          pos[0] = pos[0] + (pos[0] > 0 ? offset : -offset);
+          return `translate(${pos}) rotate(${rotationDeg})`;
+        })
+        .attr("text-anchor", (d) => (d.endAngle + d.startAngle) / 2 > Math.PI ? "end" : "start")
+        .style("font-weight", "500");
+
+      // --- INSIDE LABEL FOR THE WHITE SLICE
+      const whiteArcDatum = arcs.find((d) => d.data.label === "Other forms of cancer");
+      if (whiteArcDatum) {
+        const centerPos = arcGenerator.centroid(whiteArcDatum);
+        // push the label a bit downwards to appear centered in the lower half of the chart
+        svg
+          .append("text")
+          .text("Other forms of\ncancer")
+          .attr(
+            "transform",
+            `translate(${centerPos[0]},${centerPos[1] + 10}) rotate(${rotationDeg})`
+          )
+          .attr("text-anchor", "middle")
+          .style("font-size", "16px")
+          .style("font-weight", "500");
+      }
+    </script>
+  </body>
+</html>

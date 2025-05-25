@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Monthly Rainfall – San Francisco (Radial Plot)</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  svg text {
+    font-size: 12px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .average-circle {
+    fill: none;
+    stroke: #000;
+    stroke-dasharray: 6 6;
+  }
+  .axis-line {
+    stroke: #000;
+    stroke-width: 1.2px;
+  }
+  .month-sector {
+    fill: none;
+    stroke: #000;
+    stroke-width: 1.5px;
+  }
+  .arrow {
+    stroke: #000;
+    stroke-width: 1px;
+    marker-end: url(#arrowHead);
+  }
+</style>
+</head>
+<body>
+<svg id="chart" width="640" height="640"></svg>
+<script>
+// ---------------------------------------------------------------------
+//  DATA TABLE  (Season, Month, Rainfall mm) – ordered clockwise
+// ---------------------------------------------------------------------
+const data = [
+  { season: "Winter", month: "Dec", rainfall: 100 },
+  { season: "Winter", month: "Jan", rainfall: 110 },
+  { season: "Winter", month: "Feb", rainfall: 75  },
+  { season: "Spring", month: "Mar", rainfall: 60  },
+  { season: "Spring", month: "Apr", rainfall: 40  },
+  { season: "Spring", month: "May", rainfall: 2   },
+  { season: "Summer", month: "Jun", rainfall: 1   },
+  { season: "Summer", month: "Jul", rainfall: 1   },
+  { season: "Summer", month: "Aug", rainfall: 1   },
+  { season: "Fall",   month: "Sep", rainfall: 10  },
+  { season: "Fall",   month: "Oct", rainfall: 25  },
+  { season: "Fall",   month: "Nov", rainfall: 55  }
+];
+
+//-----------------------------------------------------------------------
+//  SET‑UP
+//-----------------------------------------------------------------------
+const size   = 640;
+const margin = 60;
+const radius = (size / 2) - margin;
+const avgRain = 43; // mm
+
+const svg = d3.select("#chart")
+  .attr("viewBox", [-size / 2, -size / 2, size, size])
+  .attr("font-family", "Helvetica Neue, Helvetica, Arial, sans-serif");
+
+// Arrowhead marker definition
+svg.append("defs").append("marker")
+  .attr("id", "arrowHead")
+  .attr("viewBox", "0 -4 8 8")
+  .attr("refX", 6)
+  .attr("refY", 0)
+  .attr("markerWidth", 6)
+  .attr("markerHeight", 6)
+  .attr("orient", "auto")
+  .append("path")
+    .attr("d", "M0,-4L8,0L0,4Z")
+    .attr("fill", "#000");
+
+const maxRain = d3.max(data, d => d.rainfall);
+const rScale = d3.scaleLinear()
+  .domain([0, maxRain])
+  .range([0, radius]);
+
+const toRadians = deg => deg * Math.PI / 180;
+
+//-----------------------------------------------------------------------
+//  CROSS‑HAIR AXES
+//-----------------------------------------------------------------------
+[ -90, 0, 90, 180 ].forEach(deg => {
+  svg.append("line")
+    .attr("class", "axis-line")
+    .attr("x1", 0)
+    .attr("y1", 0)
+    .attr("x2", rScale(maxRain) * Math.cos(toRadians(deg)))
+    .attr("y2", rScale(maxRain) * Math.sin(toRadians(deg)));
+});
+
+//-----------------------------------------------------------------------
+//  AVERAGE RAINFALL CIRCLE
+//-----------------------------------------------------------------------
+svg.append("circle")
+  .attr("class", "average-circle")
+  .attr("r", rScale(avgRain));
+
+svg.append("text")
+  .attr("y", -rScale(avgRain) - 14)
+  .text("Average Monthly Rainfall (43)");
+
+//-----------------------------------------------------------------------
+//  SEASON LABELS
+//-----------------------------------------------------------------------
+const seasonLabels = [
+  { name: "Winter", angle: -45 },  // NE
+  { name: "Spring", angle:  45 },  // SE
+  { name: "Summer", angle: 135 },  // SW
+  { name: "Fall",   angle: 225 }   // NW
+];
+
+seasonLabels.forEach(s => {
+  svg.append("text")
+    .attr("x", (radius + 40) * Math.cos(toRadians(s.angle)))
+    .attr("y", (radius + 40) * Math.sin(toRadians(s.angle)))
+    .style("font-weight", "bold")
+    .text(s.name);
+});
+
+//-----------------------------------------------------------------------
+//  MONTH SECTORS (wedge outlines)
+//-----------------------------------------------------------------------
+const arc = d3.arc()
+  .innerRadius(0)
+  .outerRadius(d => rScale(d.rainfall) + 20)
+  .startAngle((d, i) => toRadians(i * 30 ))
+  .endAngle((d, i)   => toRadians((i + 1) * 30));
+
+svg.append("g")
+  .selectAll("path")
+  .data(data)
+  .join("path")
+    .attr("class", "month-sector")
+    .attr("d", arc);
+
+//-----------------------------------------------------------------------
+//  MONTH LABELS & ARROWS
+//-----------------------------------------------------------------------
+const smallMonths = new Set(["May", "Jun", "Jul", "Aug", "Sep"]);
+const labelOffsetLarge = 20;
+const labelOffsetSmall = 50;  // place farther out and add arrow
+
+const drawArrow = (x1,y1,x2,y2) => {
+  svg.append("line")
+    .attr("class", "arrow")
+    .attr("x1", x1)
+    .attr("y1", y1)
+    .attr("x2", x2)
+    .attr("y2", y2);
+};
+
+data.forEach((d,i) => {
+  const startDeg = i * 30 - 90;
+  const endDeg   = (i + 1) * 30 - 90;
+  const midDeg   = (startDeg + endDeg) / 2;
+  const midRad   = toRadians(midDeg);
+
+  const baseR = rScale(d.rainfall);
+  const isSmall = smallMonths.has(d.month);
+  const labelR = baseR + (isSmall ? labelOffsetSmall : labelOffsetLarge);
+
+  const labelX = labelR * Math.cos(midRad);
+  const labelY = labelR * Math.sin(midRad);
+
+  // Draw label
+  svg.append("text")
+    .attr("x", labelX)
+    .attr("y", labelY)
+    .text(`${d.month} (${d.rainfall})`);
+
+  // Draw arrow for small months
+  if (isSmall) {
+    const arrowStartR = baseR + 6;  // just outside outer arc
+    const x1 = arrowStartR * Math.cos(midRad);
+    const y1 = arrowStartR * Math.sin(midRad);
+    drawArrow(x1, y1, labelX - Math.sign(labelX)*4, labelY - Math.sign(labelY)*4);
+  }
+});
+</script>
+</body>
+</html>

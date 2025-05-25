@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Faceted Line Chart – Apsoriatin vs. Nopsorian</title>
+  <!-- Load D3.js v7 -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .panel {
+      width: 420px;          /* SVG width  + margins */
+      margin: 0 auto;
+      border: 1px solid #000; /* visible frame like the original */
+      box-sizing: border-box;
+    }
+
+    /* Top panel has a thick black title bar */
+    .panel.top {
+      border-top: none; /* the title bar covers it */
+    }
+
+    /* Title bar styling */
+    .title-bar {
+      background: #000;
+      color: #fff;
+      font-size: 46px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 1px;
+      padding: 4px 0 8px 0;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+
+    /* Serif title for bottom panel */
+    .title-serif {
+      color: #000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 46px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 3px;
+      padding: 8px 0 4px 0;
+    }
+
+    svg {
+      display: block;
+      background: #ffffff;
+    }
+
+    .axis text {
+      font-size: 16px;
+    }
+
+    .y-label {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- ==================== Panel 1: Apsoriatin ==================== -->
+  <div class="panel top" id="panel-apsoriatin">
+    <div class="title-bar">Apsoriatin</div>
+    <!-- SVG will be injected here by D3 -->
+  </div>
+
+  <!-- ==================== Panel 2: Nopsorian ==================== -->
+  <div class="panel" id="panel-nopsorian">
+    <div class="title-serif">NOPSORIAN</div>
+    <!-- SVG will be injected here by D3 -->
+  </div>
+
+  <script>
+    // ================== Configuration ==================
+    const data = {
+      apsoriatin: [
+        { month: 2, pct: 65 },
+        { month: 6, pct: 40 }
+      ],
+      nopsorian: [
+        { month: 2, pct: 55 },
+        { month: 6, pct: 15 }
+      ]
+    };
+
+    const margin = { top: 20, right: 20, bottom: 60, left: 70 },
+          width  = 400 - margin.left - margin.right,
+          height = 250 - margin.top - margin.bottom;
+
+    // Common scales
+    const x = d3.scalePoint()
+                .domain([2, 6])
+                .range([0, width]);
+
+    const y = d3.scaleLinear()
+                .domain([0, 100])
+                .range([height, 0]);
+
+    const line = d3.line()
+                   .x(d => x(d.month))
+                   .y(d => y(d.pct));
+
+    // Helper to add axes, labels, and gridline container
+    function buildFrame(container) {
+      const svg = d3.select(container)
+                    .append("svg")
+                      .attr("width", width + margin.left + margin.right)
+                      .attr("height", height + margin.top + margin.bottom)
+                    .append("g")
+                      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+      // X Axis
+      svg.append("g")
+          .attr("transform", `translate(0,${height})`)
+          .call(d3.axisBottom(x).tickFormat(d => `After\n${d} months`))
+          .selectAll("text")
+            .style("text-anchor", "middle")
+            .attr("dy", "1.2em")
+            .attr("font-size", 18)
+            .each(function() {
+              // Split the multiline label
+              const self = d3.select(this);
+              const lines = self.text().split("\n");
+              self.text("");
+              lines.forEach((t, i) => {
+                self.append("tspan")
+                    .text(t)
+                    .attr("x", 0)
+                    .attr("dy", i ? "1.2em" : 0);
+              });
+            });
+
+      // Y Axis
+      svg.append("g")
+          .call(d3.axisLeft(y).ticks(5))
+          .selectAll("text")
+            .attr("font-size", 16);
+
+      // Y-axis label rotated
+      svg.append("text")
+         .attr("class", "y-label")
+         .attr("transform", `rotate(-90)`)   // rotate left
+         .attr("x", -height / 2)
+         .attr("y", -margin.left + 20)
+         .attr("text-anchor", "middle")
+         .text("% sick patients");
+
+      return svg;
+    }
+
+    // ------------------ Panel 1: Apsoriatin ------------------
+    const svg1 = buildFrame("#panel-apsoriatin");
+
+    // Line path
+    svg1.append("path")
+        .datum(data.apsoriatin)
+        .attr("fill", "none")
+        .attr("stroke", "#000")
+        .attr("stroke-width", 1.8)
+        .attr("d", line);
+
+    // Square markers (8×8)
+    svg1.selectAll(".marker")
+        .data(data.apsoriatin)
+        .enter()
+        .append("rect")
+          .attr("class", "marker")
+          .attr("x", d => x(d.month) - 4)
+          .attr("y", d => y(d.pct) - 4)
+          .attr("width", 8)
+          .attr("height", 8)
+          .attr("fill", "#000");
+
+    // ------------------ Panel 2: Nopsorian ------------------
+    const svg2 = buildFrame("#panel-nopsorian");
+
+    svg2.append("path")
+        .datum(data.nopsorian)
+        .attr("fill", "none")
+        .attr("stroke", "#000")
+        .attr("stroke-width", 1.8)
+        .attr("d", line);
+
+    // Circle markers (radius 6)
+    svg2.selectAll(".marker")
+        .data(data.nopsorian)
+        .enter()
+        .append("circle")
+          .attr("class", "marker")
+          .attr("cx", d => x(d.month))
+          .attr("cy", d => y(d.pct))
+          .attr("r", 6)
+          .attr("fill", "#000");
+  </script>
+</body>
+</html>

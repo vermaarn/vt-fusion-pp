@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Popular Girls' Names in the UK</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .axis-label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .grid line {
+      stroke: #ccc;
+      stroke-dasharray: 2;
+    }
+    .area-Amelia {
+      fill: #deebf7;
+    }
+    .area-Isla {
+      fill: #9ecae1;
+    }
+    .area-Olivia {
+      fill: #3182bd;
+    }
+    .legend text {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="960" height="500"></svg>
+  <script>
+    const svg = d3.select("svg"),
+          margin = { top: 60, right: 150, bottom: 60, left: 70 },
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const chart = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const data = [
+      { year: 2009, Olivia: 1300, Isla: 1800, Amelia: 3700 },
+      { year: 2010, Olivia: 1500, Isla: 2200, Amelia: 4200 },
+      { year: 2011, Olivia: 2300, Isla: 3100, Amelia: 5000 },
+      { year: 2012, Olivia: 3900, Isla: 4100, Amelia: 7000 },
+      { year: 2013, Olivia: 4200, Isla: 3600, Amelia: 6200 },
+      { year: 2014, Olivia: 4600, Isla: 4100, Amelia: 5800 }
+    ];
+
+    const keys = ["Olivia", "Isla", "Amelia"];
+
+    const stackedData = d3.stack()
+      .keys(keys)
+      (data);
+
+    const x = d3.scaleLinear()
+      .domain(d3.extent(data, d => d.year))
+      .range([0, width]);
+
+    const y = d3.scaleLinear()
+      .domain([0, d3.max(stackedData[stackedData.length - 1], d => d[1])])
+      .nice()
+      .range([height, 0]);
+
+    // Grid lines
+    chart.append("g")
+      .attr("class", "grid")
+      .call(d3.axisLeft(y).tickSize(-width).tickFormat(""));
+
+    // Axes
+    chart.append("g")
+      .attr("transform", `translate(0, ${height})`)
+      .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("d")));
+
+    chart.append("g")
+      .call(d3.axisLeft(y).ticks(6));
+
+    // Area generator
+    const area = d3.area()
+      .x(d => x(d.data.year))
+      .y0(d => y(d[0]))
+      .y1(d => y(d[1]));
+
+    // Draw layers
+    chart.selectAll(".area")
+      .data(stackedData)
+      .enter()
+      .append("path")
+        .attr("class", d => `area area-${d.key}`)
+        .attr("d", area)
+        .attr("stroke", "none")
+        .attr("opacity", 0.9);
+
+    // Title
+    svg.append("text")
+      .attr("class", "chart-title")
+      .attr("x", margin.left)
+      .attr("y", 40)
+      .text("Popular Girls' Names in the UK");
+
+    // Axis labels
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left - 50)
+      .attr("y", margin.top - 10)
+      .text("Number of Girls");
+
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", width + margin.left - 10)
+      .attr("y", height + margin.top + 50)
+      .text("Year");
+
+    // Legend
+    const legend = svg.append("g")
+      .attr("class", "legend")
+      .attr("transform", `translate(${width + margin.left + 20}, ${margin.top})`);
+
+    ["Amelia", "Isla", "Olivia"].forEach((name, i) => {
+      const g = legend.append("g").attr("transform", `translate(0, ${i * 20})`);
+      g.append("rect")
+        .attr("width", 15)
+        .attr("height", 15)
+        .attr("class", `area area-${name}`);
+      g.append("text")
+        .attr("x", 20)
+        .attr("y", 12)
+        .text(name);
+    });
+  </script>
+</body>
+</html>

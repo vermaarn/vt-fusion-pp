@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Metro Systems of the World</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+    .axis-label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .bubble {
+      fill: steelblue;
+      opacity: 0.8;
+    }
+    .title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <svg width="900" height="600"></svg>
+  <script>
+    const data = [
+      { city: "Shanghai", length: 560, stations: 380, ridership: 3.5 },
+      { city: "Beijing", length: 530, stations: 330, ridership: 3.8 },
+      { city: "New York City", length: 370, stations: 430, ridership: 2.3 },
+      { city: "Seoul", length: 320, stations: 290, ridership: 2.9 },
+      { city: "London", length: 400, stations: 270, ridership: 1.3 },
+      { city: "Paris", length: 300, stations: 300, ridership: 1.5 },
+      { city: "Moscow", length: 320, stations: 240, ridership: 1.7 },
+      { city: "Mexico City", length: 220, stations: 200, ridership: 1.6 },
+      { city: "Guangzhou", length: 240, stations: 150, ridership: 2.0 },
+      { city: "Tokyo", length: 190, stations: 180, ridership: 1.8 },
+      { city: "Delhi", length: 180, stations: 145, ridership: 0.9 }
+    ];
+
+    const svg = d3.select("svg"),
+          width = +svg.attr("width"),
+          height = +svg.attr("height"),
+          margin = { top: 80, right: 80, bottom: 80, left: 80 };
+
+    const x = d3.scaleLinear().domain([100, 450]).range([margin.left, width - margin.right]);
+    const y = d3.scaleLinear().domain([150, 600]).range([height - margin.bottom, margin.top]);
+    const r = d3.scaleSqrt().domain([0.9, 3.8]).range([10, 60]);
+
+    svg.append("text")
+       .attr("x", margin.left)
+       .attr("y", 40)
+       .attr("class", "title")
+       .text("Metro Systems of the World");
+
+    svg.append("text")
+       .attr("x", width / 2)
+       .attr("y", height - 10)
+       .attr("text-anchor", "middle")
+       .attr("class", "axis-label")
+       .text("Number of Stations");
+
+    svg.append("text")
+       .attr("transform", "rotate(-90)")
+       .attr("x", -height / 2)
+       .attr("y", 20)
+       .attr("text-anchor", "middle")
+       .attr("class", "axis-label")
+       .text("Total System Length (km)");
+
+    const xAxis = d3.axisBottom(x);
+    const yAxis = d3.axisLeft(y);
+
+    svg.append("g")
+       .attr("transform", `translate(0,${height - margin.bottom})`)
+       .call(xAxis);
+
+    svg.append("g")
+       .attr("transform", `translate(${margin.left},0)`)
+       .call(yAxis);
+
+    svg.selectAll("circle")
+       .data(data)
+       .enter()
+       .append("circle")
+       .attr("class", "bubble")
+       .attr("cx", d => x(d.stations))
+       .attr("cy", d => y(d.length))
+       .attr("r", d => r(d.ridership));
+
+    svg.selectAll("text.city")
+       .data(data)
+       .enter()
+       .append("text")
+       .attr("class", "city")
+       .attr("x", d => x(d.stations) + 5)
+       .attr("y", d => y(d.length))
+       .text(d => d.city)
+       .style("font-size", "12px");
+
+    // Legend
+    const legendSizes = [1.5, 2.5, 3.5];
+    const legendX = width - 120;
+    const legendY = 100;
+
+    legendSizes.forEach((size, i) => {
+      svg.append("circle")
+         .attr("cx", legendX)
+         .attr("cy", legendY + i * 60)
+         .attr("r", r(size))
+         .attr("fill", "none")
+         .attr("stroke", "black");
+
+      svg.append("text")
+         .attr("x", legendX + 60)
+         .attr("y", legendY + i * 60)
+         .attr("alignment-baseline", "middle")
+         .text(size);
+    });
+
+    svg.append("text")
+       .attr("x", legendX)
+       .attr("y", legendY - 30)
+       .attr("class", "axis-label")
+       .text("Ridership")
+       .style("font-size", "14px");
+
+    svg.append("text")
+       .attr("x", legendX)
+       .attr("y", legendY - 10)
+       .text("(bn per year)")
+       .style("font-size", "12px");
+  </script>
+</body>
+</html>

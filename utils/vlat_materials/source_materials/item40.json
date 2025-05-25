@@ -1,0 +1,146 @@
+{
+    "$schema": "https://vega.github.io/schema/vega-lite/v3.3.json",
+    "description": "Area chart showing weight of cars over time.",
+    "width": 710.64,
+    "height": 566.4,
+    "data": {
+        "name": "table",
+        "values": [
+            {
+                "date": "2009-12-31",
+                "value": 1200,
+                "type": "Olivia"
+            },
+            {
+                "date": "2009-12-31",
+                "value": 1800,
+                "type": "Isla"
+            },
+            {
+                "date": "2009-12-31",
+                "value": 3800,
+                "type": "Amelia"
+            },
+            {
+                "date": "2010-12-31",
+                "value": 1500,
+                "type": "Olivia"
+            },
+            {
+                "date": "2010-12-31",
+                "value": 2300,
+                "type": "Isla"
+            },
+            {
+                "date": "2010-12-31",
+                "value": 4200,
+                "type": "Amelia"
+            },
+            {
+                "date": "2011-12-31",
+                "value": 2400,
+                "type": "Olivia"
+            },
+            {
+                "date": "2011-12-31",
+                "value": 3000,
+                "type": "Isla"
+            },
+            {
+                "date": "2011-12-31",
+                "value": 5000,
+                "type": "Amelia"
+            },
+            {
+                "date": "2012-12-31",
+                "value": 4000,
+                "type": "Olivia"
+            },
+            {
+                "date": "2012-12-31",
+                "value": 4000,
+                "type": "Isla"
+            },
+            {
+                "date": "2012-12-31",
+                "value": 7300,
+                "type": "Amelia"
+            },
+            {
+                "date": "2013-12-31",
+                "value": 4200,
+                "type": "Olivia"
+            },
+            {
+                "date": "2013-12-31",
+                "value": 3500,
+                "type": "Isla"
+            },
+            {
+                "date": "2013-12-31",
+                "value": 5900,
+                "type": "Amelia"
+            },
+            {
+                "date": "2014-12-31",
+                "value": 4700,
+                "type": "Olivia"
+            },
+            {
+                "date": "2014-12-31",
+                "value": 4000,
+                "type": "Isla"
+            },
+            {
+                "date": "2014-12-31",
+                "value": 5200,
+                "type": "Amelia"
+            }
+        ],
+        "header": [
+            "date",
+            "value",
+            "type"
+        ]
+    },
+    "mark": "area",
+    "encoding": {
+        "x": {
+            "field": "date",
+            "type": "temporal",
+            "timeUnit": "year",
+            "axis": {
+                "domain": true,
+                "format": "%Y"
+            }
+        },
+        "y": {
+            "aggregate": "sum",
+            "field": "value",
+            "type": "quantitative"
+        },
+        "color": {
+            "field": "type",
+            "type": "nominal",
+            "scale": {
+                "scheme": "category10"
+            }
+        }
+    },
+    "config": {
+        "axisX": {
+            "labelFontSize": 12,
+            "titleFontSize": 18,
+            "titlePadding": 10,
+            "tickCount": 6,
+            "labelOverlap": false,
+            "labelFlush": true,
+            "labelFlushOffset": 0,
+            "labelBound": false
+        },
+        "legend": {
+            "titleFontSize": 18,
+            "labelFontSize": 18
+        }
+    }
+}

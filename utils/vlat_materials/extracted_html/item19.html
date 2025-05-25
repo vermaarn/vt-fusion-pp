@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Global Smartphone Market Share (%)</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .label {
+      font-size: 14px;
+      fill: black;
+      text-anchor: middle;
+    }
+  </style>
+</head>
+<body>
+  <svg width="900" height="500"></svg>
+
+  <script>
+    const data = {
+      "Apple": 15,
+      "Samsung": 28,
+      "Huawei": 10,
+      "Lenovo": 6,
+      "Xiaomi": 12,
+      "Others": 29
+    };
+
+    const colors = {
+      "Apple": "#c44e52",
+      "Samsung": "#6699cc",
+      "Huawei": "#7fc97f",
+      "Lenovo": "#984ea3",
+      "Xiaomi": "#d9841f",
+      "Others": "#bdbdbd"
+    };
+
+    const width = 900, height = 500, radius = Math.min(width, height) / 2 - 50;
+
+    const svg = d3.select("svg")
+      .append("g")
+      .attr("transform", `translate(${width / 2 + 50}, ${height / 2})`);
+
+    const pie = d3.pie()
+      .value(d => d[1]);
+
+    const data_ready = pie(Object.entries(data));
+
+    const arc = d3.arc()
+      .innerRadius(0)
+      .outerRadius(radius);
+
+    svg.selectAll("path")
+      .data(data_ready)
+      .enter()
+      .append("path")
+      .attr("d", arc)
+      .attr("fill", d => colors[d.data[0]])
+      .attr("stroke", "white")
+      .style("stroke-width", "1px");
+
+    svg.selectAll("text")
+      .data(data_ready)
+      .enter()
+      .append("text")
+      .attr("transform", d => `translate(${arc.centroid(d)})`)
+      .attr("class", "label")
+      .text(d => d.data[0]);
+
+    d3.select("svg")
+      .append("text")
+      .attr("x", 40)
+      .attr("y", 50)
+      .attr("class", "chart-title")
+      .text("Global Smartphone Market Share (%)");
+  </script>
+</body>
+</html>

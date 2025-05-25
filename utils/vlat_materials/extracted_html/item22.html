@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Taxi Passenger Ratings</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .axis-label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .bar {
+      fill: steelblue;
+    }
+    .grid line {
+      stroke: #ccc;
+      stroke-dasharray: 2;
+    }
+  </style>
+</head>
+<body>
+  <svg width="900" height="500"></svg>
+
+  <script>
+    const svg = d3.select("svg"),
+          margin = {top: 60, right: 30, bottom: 60, left: 60},
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const chart = svg.append("g")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    // Generate synthetic ratings data skewed towards higher scores
+    const data = d3.range(1000).map(() =>
+      Math.min(5, Math.max(3, +(3 + Math.pow(Math.random(), 2) * 2).toFixed(1)))
+    );
+
+    const x = d3.scaleLinear()
+      .domain([3, 5])
+      .range([0, width]);
+
+    const bins = d3.bin()
+      .domain(x.domain())
+      .thresholds(x.ticks(10))(data);
+
+    const y = d3.scaleLinear()
+      .domain([0, d3.max(bins, d => d.length)])
+      .range([height, 0]);
+
+    // Grid lines
+    chart.append("g")
+      .attr("class", "grid")
+      .call(d3.axisLeft(y)
+        .tickSize(-width)
+        .tickFormat("")
+      );
+
+    // X Axis
+    chart.append("g")
+      .attr("transform", `translate(0,${height})`)
+      .call(d3.axisBottom(x));
+
+    // Y Axis
+    chart.append("g")
+      .call(d3.axisLeft(y));
+
+    // Bars
+    chart.selectAll(".bar")
+      .data(bins)
+      .enter().append("rect")
+        .attr("class", "bar")
+        .attr("x", d => x(d.x0))
+        .attr("y", d => y(d.length))
+        .attr("width", d => x(d.x1) - x(d.x0) - 1)
+        .attr("height", d => height - y(d.length));
+
+    // Title
+    svg.append("text")
+      .attr("class", "chart-title")
+      .attr("x", margin.left)
+      .attr("y", 40)
+      .text("Taxi Passenger Ratings");
+
+    // Axis Labels
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left - 40)
+      .attr("y", margin.top - 10)
+      .text("Frequency");
+
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left + width - 10)
+      .attr("y", height + margin.top + 50)
+      .text("Rating");
+  </script>
+</body>
+</html>

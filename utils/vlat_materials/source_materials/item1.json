@@ -1,0 +1,138 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "month": "Jan",
+                    "price": "48.36"
+                },
+                {
+                    "month": "Feb",
+                    "price": "50.24"
+                },
+                {
+                    "month": "Mar",
+                    "price": "47.82"
+                },
+                {
+                    "month": "Apr",
+                    "price": "59.62"
+                },
+                {
+                    "month": "May",
+                    "price": "60.95"
+                },
+                {
+                    "month": "Jun",
+                    "price": "58.94"
+                },
+                {
+                    "month": "Jul",
+                    "price": "46.69"
+                },
+                {
+                    "month": "Aug",
+                    "price": "45.24"
+                },
+                {
+                    "month": "Sep",
+                    "price": "44.78"
+                },
+                {
+                    "month": "Oct",
+                    "price": "43.13"
+                },
+                {
+                    "month": "Nov",
+                    "price": "41.55"
+                },
+                {
+                    "month": "Dec",
+                    "price": "37.04"
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "x",
+            "type": "point",
+            "range": "width",
+            "domain": {
+                "data": "table",
+                "field": "month"
+            }
+        },
+        {
+            "name": "y",
+            "type": "linear",
+            "range": "height",
+            "nice": true,
+            "zero": true,
+            "domain": {
+                "data": "table",
+                "field": "price"
+            }
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 18,
+            "titleFontSize": 18,
+            "titlePadding": 10,
+            "tickCount": 10
+        },
+        "axisBottom": {
+            "labelPadding": 0,
+            "labelAngle": 0
+        }
+    },
+    "axes": [
+        {
+            "orient": "bottom",
+            "scale": "x",
+            "title": "Month"
+        },
+        {
+            "orient": "left",
+            "scale": "y",
+            "title": "Price"
+        }
+    ],
+    "marks": [
+        {
+            "type": "group",
+            "marks": [
+                {
+                    "type": "line",
+                    "from": {
+                        "data": "table"
+                    },
+                    "encode": {
+                        "enter": {
+                            "x": {
+                                "scale": "x",
+                                "field": "month"
+                            },
+                            "y": {
+                                "scale": "y",
+                                "field": "price"
+                            },
+                            "stroke": {
+                                "value": "steelblue"
+                            },
+                            "strokeWidth": {
+                                "value": 2
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Monthly Oil Price History in 2015</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+    .axis-label {
+      font-weight: bold;
+    }
+    .title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .y-label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <svg width="800" height="500"></svg>
+
+  <script>
+    const data = [
+      { month: "January", price: 48.5 },
+      { month: "February", price: 50.2 },
+      { month: "March", price: 48.0 },
+      { month: "April", price: 59.7 },
+      { month: "May", price: 61.3 },
+      { month: "June", price: 59.0 },
+      { month: "July", price: 46.3 },
+      { month: "August", price: 45.1 },
+      { month: "September", price: 44.5 },
+      { month: "October", price: 42.8 },
+      { month: "November", price: 41.0 },
+      { month: "December", price: 36.5 }
+    ];
+
+    const svg = d3.select("svg"),
+          margin = { top: 60, right: 40, bottom: 60, left: 60 },
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const x = d3.scalePoint()
+        .domain(data.map(d => d.month))
+        .range([0, width])
+        .padding(0.5);
+
+    const y = d3.scaleLinear()
+        .domain([35, 65])
+        .range([height, 0]);
+
+    const line = d3.line()
+        .x(d => x(d.month))
+        .y(d => y(d.price));
+
+    g.append("path")
+        .datum(data)
+        .attr("fill", "none")
+        .attr("stroke", "steelblue")
+        .attr("stroke-width", 2)
+        .attr("d", line);
+
+    g.selectAll("circle")
+        .data(data)
+        .enter()
+        .append("circle")
+        .attr("cx", d => x(d.month))
+        .attr("cy", d => y(d.price))
+        .attr("r", 3)
+        .attr("fill", "steelblue");
+
+    g.append("g")
+        .attr("transform", `translate(0,${height})`)
+        .call(d3.axisBottom(x));
+
+    g.append("g")
+        .call(d3.axisLeft(y));
+
+    svg.append("text")
+        .attr("x", width / 2 + margin.left)
+        .attr("y", 30)
+        .attr("text-anchor", "middle")
+        .attr("class", "title")
+        .text("Monthly Oil Price History in 2015");
+
+    svg.append("text")
+        .attr("transform", `translate(${margin.left - 40},${margin.top - 10})`)
+        .attr("class", "y-label")
+        .text("Oil Price ($ per barrel)");
+
+    svg.append("text")
+        .attr("x", width + margin.left)
+        .attr("y", height + margin.top + 30)
+        .attr("text-anchor", "end")
+        .attr("class", "axis-label")
+        .text("Month");
+  </script>
+</body>
+</html>

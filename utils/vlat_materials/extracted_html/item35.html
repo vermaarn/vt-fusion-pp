@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Average Coffee Bean Price from 2013 to 2014</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+    .axis-label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .area {
+      fill: steelblue;
+      opacity: 0.6;
+    }
+    .grid line {
+      stroke: #ccc;
+      stroke-dasharray: 2;
+    }
+  </style>
+</head>
+<body>
+  <svg width="960" height="500"></svg>
+  <script>
+    const svg = d3.select("svg"),
+          margin = { top: 60, right: 30, bottom: 60, left: 70 },
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const chart = svg.append("g")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const parseDate = d3.timeParse("%Y-%m");
+
+    // Sample monthly average coffee bean prices (2013–2014)
+    const data = [
+      { date: "2013-01", price: 5.9 },
+      { date: "2013-02", price: 5.7 },
+      { date: "2013-03", price: 6.0 },
+      { date: "2013-04", price: 5.65 },
+      { date: "2013-05", price: 5.65 },
+      { date: "2013-06", price: 5.55 },
+      { date: "2013-07", price: 5.3 },
+      { date: "2013-08", price: 5.1 },
+      { date: "2013-09", price: 5.0 },
+      { date: "2013-10", price: 5.1 },
+      { date: "2013-11", price: 5.0 },
+      { date: "2013-12", price: 4.9 },
+      { date: "2014-01", price: 5.0 },
+      { date: "2014-02", price: 5.0 },
+      { date: "2014-03", price: 5.0 },
+      { date: "2014-04", price: 5.2 },
+      { date: "2014-05", price: 5.1 },
+      { date: "2014-06", price: 4.5 },
+      { date: "2014-07", price: 5.1 },
+      { date: "2014-08", price: 5.2 },
+      { date: "2014-09", price: 5.1 },
+      { date: "2014-10", price: 4.8 },
+      { date: "2014-11", price: 4.6 },
+      { date: "2014-12", price: 4.5 }
+    ];
+
+    data.forEach(d => d.date = parseDate(d.date));
+
+    const x = d3.scaleTime()
+      .domain(d3.extent(data, d => d.date))
+      .range([0, width]);
+
+    const y = d3.scaleLinear()
+      .domain([4.4, 6.2])
+      .range([height, 0]);
+
+    // Grid lines
+    chart.append("g")
+      .attr("class", "grid")
+      .call(d3.axisLeft(y)
+        .tickSize(-width)
+        .tickFormat(""));
+
+    // X Axis
+    chart.append("g")
+      .attr("transform", `translate(0,${height})`)
+      .call(d3.axisBottom(x).tickFormat(d3.timeFormat("%b")).ticks(12));
+
+    // Y Axis
+    chart.append("g")
+      .call(d3.axisLeft(y));
+
+    // Area generator
+    const area = d3.area()
+      .x(d => x(d.date))
+      .y0(height)
+      .y1(d => y(d.price));
+
+    chart.append("path")
+      .datum(data)
+      .attr("class", "area")
+      .attr("d", area);
+
+    // Title
+    svg.append("text")
+      .attr("class", "chart-title")
+      .attr("x", margin.left)
+      .attr("y", 40)
+      .text("Average Coffee Bean Price from 2013 to 2014");
+
+    // Y Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left - 50)
+      .attr("y", margin.top - 10)
+      .text("Price ($ per lb)");
+
+    // X Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", width + margin.left - 10)
+      .attr("y", height + margin.top + 50)
+      .text("Month");
+
+  </script>
+</body>
+</html>

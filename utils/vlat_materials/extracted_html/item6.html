@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Average Internet Speeds in Asia</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    .bar {
+      fill: steelblue;
+    }
+
+    .axis-label {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .chart-title {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .grid line {
+      stroke: #ccc;
+      stroke-dasharray: 2;
+    }
+  </style>
+</head>
+<body>
+  <svg width="1000" height="500"></svg>
+
+  <script>
+    const data = [
+      { country: "Australia", speed: 7.8 },
+      { country: "China", speed: 3.6 },
+      { country: "Hong Kong", speed: 15.8 },
+      { country: "India", speed: 2.0 },
+      { country: "Indonesia", speed: 3.1 },
+      { country: "Japan", speed: 15.0 },
+      { country: "Malaysia", speed: 4.4 },
+      { country: "New Zealand", speed: 8.6 },
+      { country: "Singapore", speed: 12.2 },
+      { country: "South Korea", speed: 20.5 },
+      { country: "Sri Lanka", speed: 4.5 },
+      { country: "Taiwan", speed: 10.0 },
+      { country: "Thailand", speed: 8.2 },
+      { country: "Vietnam", speed: 3.2 }
+    ];
+
+    const svg = d3.select("svg"),
+          margin = { top: 60, right: 20, bottom: 100, left: 70 },
+          width = +svg.attr("width") - margin.left - margin.right,
+          height = +svg.attr("height") - margin.top - margin.bottom;
+
+    const chart = svg.append("g")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const x = d3.scaleBand()
+      .domain(data.map(d => d.country))
+      .range([0, width])
+      .padding(0.2);
+
+    const y = d3.scaleLinear()
+      .domain([0, 22])
+      .range([height, 0]);
+
+    // Add X axis
+    chart.append("g")
+      .attr("class", "x-axis")
+      .attr("transform", `translate(0,${height})`)
+      .call(d3.axisBottom(x))
+      .selectAll("text")
+        .style("text-anchor", "middle");
+
+    // Add Y axis
+    chart.append("g")
+      .attr("class", "y-axis")
+      .call(d3.axisLeft(y));
+
+    // Add horizontal grid lines
+    chart.append("g")
+      .attr("class", "grid")
+      .call(d3.axisLeft(y)
+        .tickSize(-width)
+        .tickFormat("")
+      );
+
+    // Add bars
+    chart.selectAll(".bar")
+      .data(data)
+      .enter()
+      .append("rect")
+        .attr("class", "bar")
+        .attr("x", d => x(d.country))
+        .attr("y", d => y(d.speed))
+        .attr("width", x.bandwidth())
+        .attr("height", d => height - y(d.speed));
+
+    // Title
+    svg.append("text")
+      .attr("class", "chart-title")
+      .attr("x", margin.left)
+      .attr("y", 40)
+      .text("Average Internet Speeds in Asia");
+
+    // Y Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", margin.left - 50)
+      .attr("y", margin.top - 10)
+      .text("Speed (Mbps)");
+
+    // X Axis Label
+    svg.append("text")
+      .attr("class", "axis-label")
+      .attr("x", width + margin.left - 10)
+      .attr("y", height + margin.top + 60)
+      .text("Country");
+  </script>
+</body>
+</html>

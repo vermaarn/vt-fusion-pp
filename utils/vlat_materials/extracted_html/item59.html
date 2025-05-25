@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>The Number of Unique Visitors for Websites in 2010</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    .title {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .node {
+      box-sizing: border-box;
+      position: absolute;
+      text-align: center;
+      overflow: hidden;
+      border: 1px solid #333;
+      font-size: 12px;
+    }
+    .node text {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<div class="title">The Number of Unique Visitors for Websites in 2010</div>
+<svg width="960" height="500"></svg>
+
+<script>
+const data = {
+  name: "Websites",
+  children: [
+    {
+      name: "Financial", children: [
+        { name: "Citibank", value: 30 },
+        { name: "Chase", value: 28 },
+        { name: "PayPal", value: 35 },
+        { name: "Experian", value: 20 },
+        { name: "Bank of America", value: 25 }
+      ]
+    },
+    {
+      name: "Computer", children: [
+        { name: "HP", value: 40 },
+        { name: "Dell", value: 30 },
+        { name: "Samsung", value: 50 },
+        { name: "Apple", value: 45 }
+      ]
+    },
+    {
+      name: "News", children: [
+        { name: "Fox News", value: 28 },
+        { name: "NBC Universal", value: 26 },
+        { name: "NY Times", value: 24 },
+        { name: "ESPN", value: 22 },
+        { name: "CBS", value: 30 },
+        { name: "BBC", value: 27 },
+        { name: "CNN", value: 29 },
+        { name: "Fox Media", value: 33 }
+      ]
+    },
+    {
+      name: "Retail", children: [
+        { name: "Sears", value: 30 },
+        { name: "Best Buy", value: 28 },
+        { name: "Target", value: 26 },
+        { name: "Craigslist", value: 24 },
+        { name: "Wal-Mart", value: 40 },
+        { name: "eBay", value: 50 },
+        { name: "Amazon", value: 60 }
+      ]
+    },
+    {
+      name: "Social Media", children: [
+        { name: "Facebook", value: 60 },
+        { name: "Classmates", value: 20 },
+        { name: "LinkedIn", value: 25 },
+        { name: "Twitter", value: 30 }
+      ]
+    },
+    {
+      name: "Search", children: [
+        { name: "Ask", value: 25 },
+        { name: "AOL", value: 30 },
+        { name: "Yahoo!", value: 50 },
+        { name: "Bing", value: 60 },
+        { name: "Google", value: 80 }
+      ]
+    }
+  ]
+};
+
+// Color mapping
+const categoryColors = {
+  "Financial": "#66c2a5",
+  "Computer": "#b2df8a",
+  "News": "#fdbf6f",
+  "Retail": "#fdb462",
+  "Social Media": "#80b1d3",
+  "Search": "#8da0cb"
+};
+
+const width = 960;
+const height = 500;
+
+const svg = d3.select("svg")
+  .attr("viewBox", [0, 0, width, height])
+  .style("font-family", "Arial");
+
+const root = d3.hierarchy(data)
+  .sum(d => d.value)
+  .sort((a, b) => b.value - a.value);
+
+d3.treemap()
+  .size([width, height])
+  .paddingInner(2)(root);
+
+// Group by category
+svg.selectAll("g")
+  .data(root.leaves())
+  .enter().append("g")
+  .attr("transform", d => `translate(${d.x0},${d.y0})`)
+  .append("rect")
+    .attr("width", d => d.x1 - d.x0)
+    .attr("height", d => d.y1 - d.y0)
+    .attr("fill", d => {
+      let group = d.parent.data.name;
+      return categoryColors[group] || "#ccc";
+    })
+    .attr("stroke", "#333");
+
+svg.selectAll("g")
+  .append("text")
+  .attr("x", 4)
+  .attr("y", 14)
+  .text(d => d.data.name)
+  .attr("font-size", "12px")
+  .attr("fill", "black");
+
+</script>
+</body>
+</html>

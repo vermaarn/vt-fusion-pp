@@ -1,0 +1,14 @@
+[
+    { "season": "Winter", "month": "December", "rainfall (mm)": 100 },
+    { "season": "Winter", "month": "January", "rainfall (mm)": 110 },
+    { "season": "Winter", "month": "February", "rainfall (mm)": 75 },
+    { "season": "Spring", "month": "March", "rainfall (mm)": 60 },
+    { "season": "Spring", "month": "April", "rainfall (mm)": 40 },
+    { "season": "Spring", "month": "May", "rainfall (mm)": 2 },
+    { "season": "Summer", "month": "June", "rainfall (mm)": 1 },
+    { "season": "Summer", "month": "July", "rainfall (mm)": 1 },
+    { "season": "Summer", "month": "August", "rainfall (mm)": 1 },
+    { "season": "Fall", "month": "September", "rainfall (mm)": 10 },
+    { "season": "Fall", "month": "October", "rainfall (mm)": 25 },
+    { "season": "Fall", "month": "November", "rainfall (mm)": 55 }
+]

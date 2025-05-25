@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Evolution of Unemployment Rate on 4 Planets</title>
+  <script src="https://d3js.org/d3.v6.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    /* grid lines */
+    .grid line {
+      stroke: #d0d0d0;
+      stroke-dasharray: 2 2;
+      shape-rendering: crispEdges;
+    }
+    .grid path {
+      display: none; /* hide the domain line on the grid axes */
+    }
+
+    /* axes */
+    .axis path,
+    .axis line {
+      stroke: #000;
+    }
+
+    /* line series */
+    .line {
+      fill: none;
+      stroke-width: 2;
+    }
+  </style>
+</head>
+<body>
+  <svg id="chart" width="960" height="500"></svg>
+
+  <script>
+  // --------------------------------------------------
+  //  Sample data (replace these numbers with your real values if you have them)
+  // --------------------------------------------------
+  const rawData = [
+    {year: 2800, Gadrin: 3.5, Thorida: 2.8, Dyotor: 7.5, Helicon: 19.0},
+    {year: 2801, Gadrin: 3.6, Thorida: 2.8, Dyotor: 6.8, Helicon: 19.3},
+    {year: 2802, Gadrin: 4.0, Thorida: 3.9, Dyotor: 6.5, Helicon: 19.1},
+    {year: 2803, Gadrin: 5.0, Thorida: 4.0, Dyotor: 7.2, Helicon: 18.0},
+    {year: 2804, Gadrin: 5.3, Thorida: 3.8, Dyotor: 7.8, Helicon: 17.5},
+    {year: 2805, Gadrin: 4.8, Thorida: 3.5, Dyotor: 8.2, Helicon: 16.0},
+    {year: 2806, Gadrin: 4.2, Thorida: 3.0, Dyotor: 8.5, Helicon: 14.5},
+    {year: 2807, Gadrin: 4.0, Thorida: 3.0, Dyotor: 7.8, Helicon: 12.0},
+    {year: 2808, Gadrin: 4.0, Thorida: 3.0, Dyotor: 7.2, Helicon: 10.5},
+    {year: 2809, Gadrin: 4.3, Thorida: 3.2, Dyotor: 7.0, Helicon:  9.0},
+    {year: 2810, Gadrin: 7.0, Thorida: 6.5, Dyotor: 8.0, Helicon: 14.7},
+    {year: 2811, Gadrin: 9.8, Thorida: 6.0, Dyotor: 7.2, Helicon: 14.0},
+    {year: 2812, Gadrin: 8.5, Thorida: 5.5, Dyotor: 8.3, Helicon: 14.2}
+  ];
+
+  // --------------------------------------------------
+  //  SVG / layout setup
+  // --------------------------------------------------
+  const svg    = d3.select('#chart');
+  const width  = +svg.attr('width');
+  const height = +svg.attr('height');
+  const margin = {top: 60, right: 120, bottom: 40, left: 60};
+  const innerWidth  = width  - margin.left - margin.right;
+  const innerHeight = height - margin.top  - margin.bottom;
+
+  const g = svg.append('g')
+               .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  // --------------------------------------------------
+  //  Prepare & transform data
+  // --------------------------------------------------
+  const parseYear = d3.timeParse('%Y');
+
+  const data = rawData.map(d => ({
+    date: parseYear(d.year),    // convert to Date object for the time scale
+    Gadrin : d.Gadrin,
+    Thorida: d.Thorida,
+    Dyotor : d.Dyotor,
+    Helicon: d.Helicon
+  }));
+
+  const planets = ['Gadrin', 'Thorida', 'Dyotor', 'Helicon'];
+  const colours = {
+    Gadrin : '#d62728',  // red
+    Thorida: '#2ca02c',  // green
+    Dyotor : '#ff7f0e',  // orange
+    Helicon: '#1f77b4'   // blue
+  };
+
+  // --------------------------------------------------
+  //  Scales
+  // --------------------------------------------------
+  const x = d3.scaleTime()
+              .domain(d3.extent(data, d => d.date))
+              .range([0, innerWidth]);
+
+  const y = d3.scaleLinear()
+              .domain([0, d3.max(data, d => d3.max(planets, p => d[p]))]).nice()
+              .range([innerHeight, 0]);
+
+  // --------------------------------------------------
+  //  Grid lines (horizontal & vertical)
+  // --------------------------------------------------
+  // Horizontal
+  g.append('g')
+    .attr('class', 'grid')
+    .call(
+      d3.axisLeft(y)
+        .tickSize(-innerWidth)
+        .tickFormat('')
+    );
+
+  // Vertical
+  g.append('g')
+    .attr('class', 'grid')
+    .attr('transform', `translate(0,${innerHeight})`)
+    .call(
+      d3.axisBottom(x)
+        .ticks(13)
+        .tickSize(-innerHeight)
+        .tickFormat('')
+    );
+
+  // --------------------------------------------------
+  //  Axes
+  // --------------------------------------------------
+  const yAxis = d3.axisLeft(y).ticks(8);
+  const xAxis = d3.axisBottom(x)
+                  .ticks(13)
+                  .tickFormat(d3.timeFormat('%Y'));
+
+  g.append('g')
+    .attr('class', 'axis')
+    .call(yAxis);
+
+  g.append('g')
+    .attr('class', 'axis')
+    .attr('transform', `translate(0,${innerHeight})`)
+    .call(xAxis);
+
+  // Y‑axis label
+  g.append('text')
+    .attr('transform', 'rotate(-90)')
+    .attr('x', -innerHeight / 2)
+    .attr('y', -margin.left + 15)
+    .attr('text-anchor', 'middle')
+    .attr('font-weight', 'bold')
+    .text('Unemployment rate');
+
+  // --------------------------------------------------
+  //  Line generator
+  // --------------------------------------------------
+  const line = d3.line()
+                 .curve(d3.curveMonotoneX)
+                 .x(d => x(d.date));
+
+  planets.forEach(planet => {
+    g.append('path')
+      .datum(data)
+      .attr('class', 'line')
+      .attr('stroke', colours[planet])
+      .attr('d', line.y(d => y(d[planet])));
+  });
+
+  // --------------------------------------------------
+  //  Title
+  // --------------------------------------------------
+  svg.append('text')
+     .attr('x', margin.left)
+     .attr('y', margin.top / 1.5)
+     .attr('font-size', '24px')
+     .attr('font-weight', 'bold')
+     .text('Evolution of Unemployment Rate on 4 Planets');
+
+  // --------------------------------------------------
+  //  Legend
+  // --------------------------------------------------
+  const legend = svg.append('g')
+                    .attr('transform', `translate(${width - margin.right + 20}, ${margin.top})`);
+
+  planets.forEach((planet, i) => {
+    const row = legend.append('g')
+                      .attr('transform', `translate(0, ${i * 24})`);
+
+    row.append('circle')
+       .attr('r', 6)
+       .attr('fill', colours[planet])
+       .attr('cy', 0)
+       .attr('cx', 0);
+
+    row.append('text')
+       .attr('x', 12)
+       .attr('y', 4)
+       .text(planet);
+  });
+  </script>
+</body>
+</html>

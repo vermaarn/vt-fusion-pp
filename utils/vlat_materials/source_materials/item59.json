@@ -1,0 +1,716 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "autosize": "none",
+    "data": [
+        {
+            "name": "tree",
+            "values": [
+                {
+                    "id": 0,
+                    "name": "Websites",
+                    "x0": 0,
+                    "y0": 0,
+                    "x1": 711,
+                    "y1": 566,
+                    "depth": 0,
+                    "children": 6
+                },
+                {
+                    "id": 1,
+                    "name": "Social Media",
+                    "parent": 0,
+                    "x0": 191,
+                    "y0": 0,
+                    "x1": 414,
+                    "y1": 213,
+                    "depth": 1,
+                    "children": 4
+                },
+                {
+                    "id": 7,
+                    "name": "Facebook",
+                    "parent": 1,
+                    "size": 200000914,
+                    "x0": 259,
+                    "y0": 0,
+                    "x1": 414,
+                    "y1": 213,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 7,
+                    "name": "Twitter",
+                    "parent": 1,
+                    "size": 42138681,
+                    "x0": 191,
+                    "y0": 112,
+                    "x1": 259,
+                    "y1": 213,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 7,
+                    "name": "LinkedIn",
+                    "parent": 1,
+                    "size": 24389451,
+                    "x0": 191,
+                    "y0": 53,
+                    "x1": 259,
+                    "y1": 112,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 7,
+                    "name": "Classmates",
+                    "parent": 1,
+                    "size": 22199901,
+                    "x0": 191,
+                    "y0": 0,
+                    "x1": 259,
+                    "y1": 53,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 2,
+                    "name": "Retail",
+                    "parent": 0,
+                    "x0": 414,
+                    "y0": 0,
+                    "x1": 711,
+                    "y1": 213,
+                    "depth": 1,
+                    "children": 7
+                },
+                {
+                    "id": 8,
+                    "name": "eBay",
+                    "parent": 2,
+                    "size": 101740943,
+                    "x0": 488,
+                    "y0": 55,
+                    "x1": 594,
+                    "y1": 213,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Amazon",
+                    "parent": 2,
+                    "size": 151945278,
+                    "x0": 594,
+                    "y0": 0,
+                    "x1": 711,
+                    "y1": 213,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Wal-Mart",
+                    "parent": 2,
+                    "size": 35538645,
+                    "x0": 488,
+                    "y0": 0,
+                    "x1": 594,
+                    "y1": 55,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Craigslist",
+                    "parent": 2,
+                    "size": 35537183,
+                    "x0": 414,
+                    "y0": 135,
+                    "x1": 488,
+                    "y1": 213,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Target",
+                    "parent": 2,
+                    "size": 23366341,
+                    "x0": 414,
+                    "y0": 83,
+                    "x1": 488,
+                    "y1": 135,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Best Buy",
+                    "parent": 2,
+                    "size": 20074265,
+                    "x0": 414,
+                    "y0": 38,
+                    "x1": 488,
+                    "y1": 83,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 8,
+                    "name": "Sears",
+                    "parent": 2,
+                    "size": 17191100,
+                    "x0": 414,
+                    "y0": 0,
+                    "x1": 488,
+                    "y1": 38,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 3,
+                    "name": "Search",
+                    "parent": 0,
+                    "x0": 191,
+                    "y0": 213,
+                    "x1": 711,
+                    "y1": 566,
+                    "depth": 1,
+                    "children": 5
+                },
+                {
+                    "id": 9,
+                    "name": "Google",
+                    "parent": 3,
+                    "size": 380758716,
+                    "x0": 533,
+                    "y0": 213,
+                    "x1": 711,
+                    "y1": 566,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 9,
+                    "name": "Bing",
+                    "parent": 3,
+                    "size": 271929865,
+                    "x0": 407,
+                    "y0": 213,
+                    "x1": 533,
+                    "y1": 566,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 9,
+                    "name": "Yahoo!",
+                    "parent": 3,
+                    "size": 233479611,
+                    "x0": 191,
+                    "y0": 388,
+                    "x1": 407,
+                    "y1": 566,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 9,
+                    "name": "AOL",
+                    "parent": 3,
+                    "size": 128146575,
+                    "x0": 191,
+                    "y0": 290,
+                    "x1": 407,
+                    "y1": 388,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 9,
+                    "name": "Ask",
+                    "parent": 3,
+                    "size": 100846108,
+                    "x0": 191,
+                    "y0": 213,
+                    "x1": 407,
+                    "y1": 290,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 4,
+                    "name": "News",
+                    "parent": 0,
+                    "x0": 0,
+                    "y0": 322,
+                    "x1": 191,
+                    "y1": 566,
+                    "depth": 1,
+                    "children": 8
+                },
+                {
+                    "id": 10,
+                    "name": "Fox Media",
+                    "parent": 4,
+                    "size": 92899123,
+                    "x0": 101,
+                    "y0": 396,
+                    "x1": 191,
+                    "y1": 566,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "CNN",
+                    "parent": 4,
+                    "size": 44437129,
+                    "x0": 0,
+                    "y0": 494,
+                    "x1": 101,
+                    "y1": 566,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "CBS",
+                    "parent": 4,
+                    "size": 25520325,
+                    "x0": 0,
+                    "y0": 396,
+                    "x1": 101,
+                    "y1": 438,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "BBC",
+                    "parent": 4,
+                    "size": 35013985,
+                    "x0": 0,
+                    "y0": 438,
+                    "x1": 101,
+                    "y1": 494,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "NY Times",
+                    "parent": 4,
+                    "size": 23004157,
+                    "x0": 86,
+                    "y0": 322,
+                    "x1": 137,
+                    "y1": 396,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "NBC Universal",
+                    "parent": 4,
+                    "size": 20658373,
+                    "x0": 40,
+                    "y0": 322,
+                    "x1": 86,
+                    "y1": 396,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "Fox News",
+                    "parent": 4,
+                    "size": 18061048,
+                    "x0": 0,
+                    "y0": 322,
+                    "x1": 40,
+                    "y1": 396,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 10,
+                    "name": "ESPN",
+                    "parent": 4,
+                    "size": 24609162,
+                    "x0": 137,
+                    "y0": 322,
+                    "x1": 191,
+                    "y1": 396,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 5,
+                    "name": "Financial",
+                    "parent": 0,
+                    "x0": 0,
+                    "y0": 0,
+                    "x1": 191,
+                    "y1": 119,
+                    "depth": 1,
+                    "children": 5
+                },
+                {
+                    "id": 11,
+                    "name": "PayPal",
+                    "parent": 5,
+                    "size": 48552302,
+                    "x0": 124,
+                    "y0": 0,
+                    "x1": 191,
+                    "y1": 119,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 11,
+                    "name": "Chase",
+                    "parent": 5,
+                    "size": 24042086,
+                    "x0": 0,
+                    "y0": 72,
+                    "x1": 83,
+                    "y1": 119,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 11,
+                    "name": "Bank of America",
+                    "parent": 5,
+                    "size": 30125408,
+                    "x0": 83,
+                    "y0": 0,
+                    "x1": 124,
+                    "y1": 119,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 11,
+                    "name": "Citibank",
+                    "parent": 5,
+                    "size": 17441648,
+                    "x0": 0,
+                    "y0": 0,
+                    "x1": 83,
+                    "y1": 35,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 11,
+                    "name": "Experian",
+                    "parent": 5,
+                    "size": 18645754,
+                    "x0": 0,
+                    "y0": 35,
+                    "x1": 83,
+                    "y1": 72,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 6,
+                    "name": "Computer",
+                    "parent": 0,
+                    "x0": 0,
+                    "y0": 119,
+                    "x1": 191,
+                    "y1": 322,
+                    "depth": 1,
+                    "children": 4
+                },
+                {
+                    "id": 12,
+                    "name": "Apple",
+                    "parent": 6,
+                    "size": 119232527,
+                    "x0": 0,
+                    "y0": 219,
+                    "x1": 191,
+                    "y1": 322,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 12,
+                    "name": "Dell",
+                    "parent": 6,
+                    "size": 23324607,
+                    "x0": 34,
+                    "y0": 119,
+                    "x1": 73,
+                    "y1": 219,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 12,
+                    "name": "HP",
+                    "parent": 6,
+                    "size": 20721035,
+                    "x0": 0,
+                    "y0": 119,
+                    "x1": 34,
+                    "y1": 219,
+                    "depth": 2,
+                    "children": 0
+                },
+                {
+                    "id": 12,
+                    "name": "Samsung",
+                    "parent": 6,
+                    "size": 71948681,
+                    "x0": 73,
+                    "y0": 119,
+                    "x1": 191,
+                    "y1": 219,
+                    "depth": 2,
+                    "children": 0
+                }
+            ],
+            "transform": [
+                {
+                    "type": "stratify",
+                    "key": "id",
+                    "parentKey": "parent"
+                },
+                {
+                    "type": "treemap",
+                    "field": "size",
+                    "sort": {
+                        "field": "value"
+                    },
+                    "round": true,
+                    "ratio": 1.6,
+                    "size": [
+                        {
+                            "signal": "width"
+                        },
+                        {
+                            "signal": "height"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "nodes",
+            "source": "tree",
+            "transform": [
+                {
+                    "type": "filter",
+                    "expr": "datum.children"
+                }
+            ]
+        },
+        {
+            "name": "leaves",
+            "source": "tree",
+            "transform": [
+                {
+                    "type": "filter",
+                    "expr": "!datum.children"
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "color",
+            "type": "ordinal",
+            "range": {
+                "scheme": "tableau10"
+            }
+        },
+        {
+            "name": "size",
+            "type": "ordinal",
+            "domain": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "range": [
+                180,
+                40,
+                9,
+                14
+            ]
+        },
+        {
+            "name": "opacity",
+            "type": "ordinal",
+            "domain": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "range": [
+                0,
+                0.1,
+                0.7,
+                0.8
+            ]
+        }
+    ],
+    "marks": [
+        {
+            "type": "rect",
+            "from": {
+                "data": "nodes"
+            },
+            "interactive": false,
+            "encode": {
+                "enter": {
+                    "fill": {
+                        "scale": "color",
+                        "field": "name"
+                    }
+                },
+                "update": {
+                    "x": {
+                        "field": "x0"
+                    },
+                    "y": {
+                        "field": "y0"
+                    },
+                    "x2": {
+                        "field": "x1"
+                    },
+                    "y2": {
+                        "field": "y1"
+                    }
+                }
+            }
+        },
+        {
+            "type": "rect",
+            "from": {
+                "data": "leaves"
+            },
+            "encode": {
+                "enter": {
+                    "stroke": {
+                        "value": "#fff"
+                    }
+                },
+                "update": {
+                    "x": {
+                        "field": "x0"
+                    },
+                    "y": {
+                        "field": "y0"
+                    },
+                    "x2": {
+                        "field": "x1"
+                    },
+                    "y2": {
+                        "field": "y1"
+                    },
+                    "fill": {
+                        "value": "transparent"
+                    }
+                }
+            }
+        },
+        {
+            "type": "text",
+            "from": {
+                "data": "nodes"
+            },
+            "interactive": false,
+            "encode": {
+                "enter": {
+                    "font": {
+                        "value": "Helvetica Neue, Arial"
+                    },
+                    "align": {
+                        "value": "center"
+                    },
+                    "baseline": {
+                        "value": "middle"
+                    },
+                    "fill": {
+                        "value": "black"
+                    },
+                    "text": {
+                        "field": "name"
+                    },
+                    "fontSize": {
+                        "scale": "size",
+                        "field": "depth"
+                    },
+                    "fillOpacity": {
+                        "scale": "opacity",
+                        "field": "depth"
+                    }
+                },
+                "update": {
+                    "x": {
+                        "signal": "0.5 * (datum.x0 + datum.x1)"
+                    },
+                    "y": {
+                        "signal": "0.5 * (datum.y0 + datum.y1)"
+                    }
+                }
+            }
+        },
+        {
+            "type": "text",
+            "from": {
+                "data": "leaves"
+            },
+            "interactive": false,
+            "encode": {
+                "enter": {
+                    "font": {
+                        "value": "Helvetica Neue, Arial"
+                    },
+                    "align": {
+                        "value": "center"
+                    },
+                    "baseline": {
+                        "value": "middle"
+                    },
+                    "fill": {
+                        "value": "black"
+                    },
+                    "text": {
+                        "field": "name"
+                    },
+                    "fontSize": {
+                        "scale": "size",
+                        "field": "depth"
+                    },
+                    "fillOpacity": {
+                        "scale": "opacity",
+                        "field": "depth"
+                    }
+                },
+                "update": {
+                    "x": {
+                        "signal": "0.5 * (datum.x0 + datum.x1)"
+                    },
+                    "y": {
+                        "signal": "0.5 * (datum.y0 + datum.y1)"
+                    }
+                }
+            }
+        }
+    ]
+}

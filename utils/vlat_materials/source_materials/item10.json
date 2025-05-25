@@ -1,0 +1,516 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "City": "New York City",
+                    "value": 24.2,
+                    "type": "Sandwich",
+                    "y0": 7.1,
+                    "y1": 31.299999999999997
+                },
+                {
+                    "City": "New York City",
+                    "value": 3.9,
+                    "type": "Water",
+                    "y0": 52,
+                    "y1": 55.9
+                },
+                {
+                    "City": "New York City",
+                    "value": 7.1,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 7.1
+                },
+                {
+                    "City": "New York City",
+                    "value": 3.9,
+                    "type": "Soda",
+                    "y0": 31.299999999999997,
+                    "y1": 35.199999999999996
+                },
+                {
+                    "City": "New York City",
+                    "value": 16.8,
+                    "type": "Vodka",
+                    "y0": 35.199999999999996,
+                    "y1": 52
+                },
+                {
+                    "City": "Las Vegas",
+                    "value": 16.7,
+                    "type": "Sandwich",
+                    "y0": 12,
+                    "y1": 28.7
+                },
+                {
+                    "City": "Las Vegas",
+                    "value": 6.7,
+                    "type": "Water",
+                    "y0": 46.7,
+                    "y1": 53.400000000000006
+                },
+                {
+                    "City": "Las Vegas",
+                    "value": 12,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 12
+                },
+                {
+                    "City": "Las Vegas",
+                    "value": 5.3,
+                    "type": "Soda",
+                    "y0": 28.7,
+                    "y1": 34
+                },
+                {
+                    "City": "Las Vegas",
+                    "value": 12.7,
+                    "type": "Vodka",
+                    "y0": 34,
+                    "y1": 46.7
+                },
+                {
+                    "City": "Honolulu",
+                    "value": 18.3,
+                    "type": "Sandwich",
+                    "y0": 11.5,
+                    "y1": 29.8
+                },
+                {
+                    "City": "Honolulu",
+                    "value": 6,
+                    "type": "Water",
+                    "y0": 44.5,
+                    "y1": 50.5
+                },
+                {
+                    "City": "Honolulu",
+                    "value": 11.5,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 11.5
+                },
+                {
+                    "City": "Honolulu",
+                    "value": 4,
+                    "type": "Soda",
+                    "y0": 29.8,
+                    "y1": 33.8
+                },
+                {
+                    "City": "Honolulu",
+                    "value": 10.7,
+                    "type": "Vodka",
+                    "y0": 33.8,
+                    "y1": 44.5
+                },
+                {
+                    "City": "Atlanta",
+                    "value": 14,
+                    "type": "Sandwich",
+                    "y0": 10.1,
+                    "y1": 24.1
+                },
+                {
+                    "City": "Atlanta",
+                    "value": 4.7,
+                    "type": "Water",
+                    "y0": 44.2,
+                    "y1": 48.900000000000006
+                },
+                {
+                    "City": "Atlanta",
+                    "value": 10.1,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 10.1
+                },
+                {
+                    "City": "Atlanta",
+                    "value": 4.9,
+                    "type": "Soda",
+                    "y0": 24.1,
+                    "y1": 29
+                },
+                {
+                    "City": "Atlanta",
+                    "value": 15.2,
+                    "type": "Vodka",
+                    "y0": 29,
+                    "y1": 44.2
+                },
+                {
+                    "City": "Boston",
+                    "value": 14.7,
+                    "type": "Sandwich",
+                    "y0": 12.8,
+                    "y1": 27.5
+                },
+                {
+                    "City": "Boston",
+                    "value": 5.3,
+                    "type": "Water",
+                    "y0": 43,
+                    "y1": 48.3
+                },
+                {
+                    "City": "Boston",
+                    "value": 12.8,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 12.8
+                },
+                {
+                    "City": "Boston",
+                    "value": 4.4,
+                    "type": "Soda",
+                    "y0": 27.5,
+                    "y1": 31.9
+                },
+                {
+                    "City": "Boston",
+                    "value": 11.1,
+                    "type": "Vodka",
+                    "y0": 31.9,
+                    "y1": 43
+                },
+                {
+                    "City": "Washington D.C.",
+                    "value": 19,
+                    "type": "Sandwich",
+                    "y0": 7.3,
+                    "y1": 26.3
+                },
+                {
+                    "City": "Washington D.C.",
+                    "value": 5,
+                    "type": "Water",
+                    "y0": 42.900000000000006,
+                    "y1": 47.900000000000006
+                },
+                {
+                    "City": "Washington D.C.",
+                    "value": 7.3,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 7.3
+                },
+                {
+                    "City": "Washington D.C.",
+                    "value": 7.3,
+                    "type": "Soda",
+                    "y0": 26.3,
+                    "y1": 33.6
+                },
+                {
+                    "City": "Washington D.C.",
+                    "value": 9.3,
+                    "type": "Vodka",
+                    "y0": 33.6,
+                    "y1": 42.900000000000006
+                },
+                {
+                    "City": "Chicago",
+                    "value": 14.3,
+                    "type": "Sandwich",
+                    "y0": 9.8,
+                    "y1": 24.1
+                },
+                {
+                    "City": "Chicago",
+                    "value": 4.8,
+                    "type": "Water",
+                    "y0": 37.6,
+                    "y1": 42.4
+                },
+                {
+                    "City": "Chicago",
+                    "value": 9.8,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 9.8
+                },
+                {
+                    "City": "Chicago",
+                    "value": 3.8,
+                    "type": "Soda",
+                    "y0": 24.1,
+                    "y1": 27.900000000000002
+                },
+                {
+                    "City": "Chicago",
+                    "value": 9.7,
+                    "type": "Vodka",
+                    "y0": 27.900000000000002,
+                    "y1": 37.6
+                },
+                {
+                    "City": "Orlando",
+                    "value": 14,
+                    "type": "Sandwich",
+                    "y0": 9.5,
+                    "y1": 23.5
+                },
+                {
+                    "City": "Orlando",
+                    "value": 4.3,
+                    "type": "Water",
+                    "y0": 37.099999999999994,
+                    "y1": 41.39999999999999
+                },
+                {
+                    "City": "Orlando",
+                    "value": 9.5,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 9.5
+                },
+                {
+                    "City": "Orlando",
+                    "value": 3.9,
+                    "type": "Soda",
+                    "y0": 23.5,
+                    "y1": 27.4
+                },
+                {
+                    "City": "Orlando",
+                    "value": 9.7,
+                    "type": "Vodka",
+                    "y0": 27.4,
+                    "y1": 37.099999999999994
+                },
+                {
+                    "City": "San Francisco",
+                    "value": 17,
+                    "type": "Sandwich",
+                    "y0": 6,
+                    "y1": 23
+                },
+                {
+                    "City": "San Francisco",
+                    "value": 4.8,
+                    "type": "Water",
+                    "y0": 36.3,
+                    "y1": 41.099999999999994
+                },
+                {
+                    "City": "San Francisco",
+                    "value": 6,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 6
+                },
+                {
+                    "City": "San Francisco",
+                    "value": 4.5,
+                    "type": "Soda",
+                    "y0": 23,
+                    "y1": 27.5
+                },
+                {
+                    "City": "San Francisco",
+                    "value": 8.8,
+                    "type": "Vodka",
+                    "y0": 27.5,
+                    "y1": 36.3
+                },
+                {
+                    "City": "Seattle",
+                    "value": 13,
+                    "type": "Sandwich",
+                    "y0": 5.9,
+                    "y1": 18.9
+                },
+                {
+                    "City": "Seattle",
+                    "value": 4,
+                    "type": "Water",
+                    "y0": 30.2,
+                    "y1": 34.2
+                },
+                {
+                    "City": "Seattle",
+                    "value": 5.9,
+                    "type": "Peanuts",
+                    "y0": 0,
+                    "y1": 5.9
+                },
+                {
+                    "City": "Seattle",
+                    "value": 3,
+                    "type": "Soda",
+                    "y0": 18.9,
+                    "y1": 21.9
+                },
+                {
+                    "City": "Seattle",
+                    "value": 8.3,
+                    "type": "Vodka",
+                    "y0": 21.9,
+                    "y1": 30.2
+                }
+            ],
+            "transform": [
+                {
+                    "type": "stack",
+                    "groupby": [
+                        "City"
+                    ],
+                    "sort": {
+                        "field": "type"
+                    },
+                    "field": "value"
+                }
+            ]
+        }
+    ],
+    "scales": [
+        {
+            "name": "x",
+            "type": "band",
+            "range": "width",
+            "domain": {
+                "data": "table",
+                "field": "City"
+            }
+        },
+        {
+            "name": "y",
+            "type": "linear",
+            "range": "height",
+            "nice": true,
+            "zero": true,
+            "domain": {
+                "data": "table",
+                "field": "y1"
+            }
+        },
+        {
+            "name": "color",
+            "type": "ordinal",
+            "range": {
+                "scheme": "category10"
+            },
+            "domain": {
+                "data": "table",
+                "field": "type"
+            }
+        }
+    ],
+    "legends": [
+        {
+            "fill": "color",
+            "encode": {
+                "title": {
+                    "update": {
+                        "fontSize": {
+                            "value": 14
+                        }
+                    }
+                },
+                "labels": {
+                    "interactive": true,
+                    "update": {
+                        "fill": {
+                            "value": "black"
+                        }
+                    },
+                    "hover": {
+                        "fill": {
+                            "value": "firebrick"
+                        }
+                    }
+                },
+                "symbols": {
+                    "update": {
+                        "stroke": {
+                            "value": "transparent"
+                        }
+                    }
+                },
+                "legend": {
+                    "update": {
+                        "stroke": {
+                            "value": "#ccc"
+                        },
+                        "strokeWidth": {
+                            "value": 1.5
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 14,
+            "titleFontSize": 14,
+            "titlePadding": 10,
+            "tickCount": 10
+        },
+        "axisBottom": {
+            "labelFontSize": 10,
+            "labelPadding": 5,
+            "labelAngle": 0
+        },
+        "legend": {
+            "padding": 10,
+            "labelFontSize": 14
+        }
+    },
+    "axes": [
+        {
+            "orient": "bottom",
+            "scale": "x",
+            "zindex": 1,
+            "title": "City"
+        },
+        {
+            "orient": "left",
+            "scale": "y",
+            "zindex": 1,
+            "title": "Value"
+        }
+    ],
+    "marks": [
+        {
+            "type": "rect",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "x": {
+                        "scale": "x",
+                        "field": "City"
+                    },
+                    "width": {
+                        "scale": "x",
+                        "band": 1,
+                        "offset": -1
+                    },
+                    "y": {
+                        "scale": "y",
+                        "field": "y0"
+                    },
+                    "y2": {
+                        "scale": "y",
+                        "field": "y1"
+                    },
+                    "fill": {
+                        "scale": "color",
+                        "field": "type"
+                    }
+                }
+            }
+        }
+    ]
+}

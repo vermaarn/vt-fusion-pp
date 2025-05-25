@@ -1,0 +1,200 @@
+{
+    "$schema": "https://vega.github.io/schema/vega/v3.json",
+    "width": 710.64,
+    "height": 566.4,
+    "padding": 10,
+    "data": [
+        {
+            "name": "table",
+            "values": [
+                {
+                    "date": "2013-01-01T08:00:00.000Z",
+                    "price": 5.902
+                },
+                {
+                    "date": "2013-02-01T08:00:00.000Z",
+                    "price": 5.742
+                },
+                {
+                    "date": "2013-03-01T08:00:00.000Z",
+                    "price": 6.014
+                },
+                {
+                    "date": "2013-04-01T07:00:00.000Z",
+                    "price": 5.674
+                },
+                {
+                    "date": "2013-05-01T07:00:00.000Z",
+                    "price": 5.678
+                },
+                {
+                    "date": "2013-06-01T07:00:00.000Z",
+                    "price": 5.588
+                },
+                {
+                    "date": "2013-07-01T07:00:00.000Z",
+                    "price": 5.394
+                },
+                {
+                    "date": "2013-08-01T07:00:00.000Z",
+                    "price": 5.214
+                },
+                {
+                    "date": "2013-09-01T07:00:00.000Z",
+                    "price": 5.091
+                },
+                {
+                    "date": "2013-10-01T07:00:00.000Z",
+                    "price": 5.149
+                },
+                {
+                    "date": "2013-11-01T07:00:00.000Z",
+                    "price": 5.04
+                },
+                {
+                    "date": "2013-12-01T08:00:00.000Z",
+                    "price": 4.948
+                },
+                {
+                    "date": "2014-01-01T08:00:00.000Z",
+                    "price": 5.025
+                },
+                {
+                    "date": "2014-02-01T08:00:00.000Z",
+                    "price": 5.002
+                },
+                {
+                    "date": "2014-03-01T08:00:00.000Z",
+                    "price": 5.005
+                },
+                {
+                    "date": "2014-04-01T07:00:00.000Z",
+                    "price": 5.204
+                },
+                {
+                    "date": "2014-05-01T07:00:00.000Z",
+                    "price": 5.153
+                },
+                {
+                    "date": "2014-06-01T07:00:00.000Z",
+                    "price": 4.67
+                },
+                {
+                    "date": "2014-07-01T07:00:00.000Z",
+                    "price": 5.099
+                },
+                {
+                    "date": "2014-08-01T07:00:00.000Z",
+                    "price": 5.167
+                },
+                {
+                    "date": "2014-09-01T07:00:00.000Z",
+                    "price": 5.215
+                },
+                {
+                    "date": "2014-10-01T07:00:00.000Z",
+                    "price": 5.032
+                },
+                {
+                    "date": "2014-11-01T07:00:00.000Z",
+                    "price": 4.713
+                },
+                {
+                    "date": "2014-12-01T08:00:00.000Z",
+                    "price": 4.59
+                }
+            ],
+            "format": {
+                "type": "json",
+                "parse": {
+                    "price": "number",
+                    "date": "date:\"%d-%b-%y\""
+                }
+            }
+        }
+    ],
+    "scales": [
+        {
+            "name": "xscale",
+            "type": "time",
+            "range": "width",
+            "zero": false,
+            "domain": {
+                "data": "table",
+                "field": "date"
+            }
+        },
+        {
+            "name": "yscale",
+            "type": "linear",
+            "range": "height",
+            "nice": false,
+            "zero": false,
+            "domain": {
+                "data": "table",
+                "field": "price"
+            }
+        }
+    ],
+    "axes": [
+        {
+            "orient": "bottom",
+            "scale": "xscale",
+            "tickCount": 20,
+            "title": "Date"
+        },
+        {
+            "orient": "left",
+            "scale": "yscale",
+            "title": "Price"
+        }
+    ],
+    "config": {
+        "axis": {
+            "labelFontSize": 18,
+            "titleFontSize": 18,
+            "titlePadding": 10,
+            "tickCount": 2,
+            "grid": true
+        },
+        "axisBottom": {
+            "labelOverlap": "partially",
+            "labelFontSize": 10,
+            "labelPadding": 0,
+            "labelAngle": 0,
+            "labelAlign": "right"
+        }
+    },
+    "marks": [
+        {
+            "type": "area",
+            "from": {
+                "data": "table"
+            },
+            "encode": {
+                "enter": {
+                    "x": {
+                        "scale": "xscale",
+                        "field": "date"
+                    },
+                    "y": {
+                        "scale": "yscale",
+                        "field": "price"
+                    },
+                    "y2": {
+                        "scale": "yscale",
+                        "value": "4.590"
+                    },
+                    "fill": {
+                        "value": "steelblue"
+                    }
+                },
+                "update": {
+                    "fillOpacity": {
+                        "value": 0.67
+                    }
+                }
+            }
+        }
+    ]
+}
