@@ -15,6 +15,6 @@ def read_json_file(file_path):
         return f"An unexpected error occurred: {e}"
     
 base_path = "/Users/arnav/Desktop/vt-fusion/utils/vlat_materials/source_materials/"
-item = "item10"
-data = read_json_file(base_path + f"{item}.json")
+item = "item1"
+data = read_json_file(base_path + f"{item}_vega.json")
 alt.Chart.from_dict(data).save(base_path + f"{item}.png")

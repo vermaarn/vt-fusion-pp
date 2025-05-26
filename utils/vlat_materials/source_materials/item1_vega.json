@@ -1,52 +1,60 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "width": 710.64,
-  "height": 566.4,
+  "width": 710,
+  "height": 566,
   "padding": 10,
+  "title": {
+    "text": "Monthly Oil Price History in 2015",
+    "fontSize": 28,
+    "fontWeight": "bold"
+  },
   "data": {
     "values": [
-      {"month": "Jan", "price": 48.36},
-      {"month": "Feb", "price": 50.24},
-      {"month": "Mar", "price": 47.82},
-      {"month": "Apr", "price": 59.62},
-      {"month": "May", "price": 60.95},
-      {"month": "Jun", "price": 58.94},
-      {"month": "Jul", "price": 46.69},
-      {"month": "Aug", "price": 45.24},
-      {"month": "Sep", "price": 44.78},
-      {"month": "Oct", "price": 43.13},
-      {"month": "Nov", "price": 41.55},
-      {"month": "Dec", "price": 37.04}
+      { "month": "January", "price": 48.36 },
+      { "month": "February", "price": 50.24 },
+      { "month": "March", "price": 47.82 },
+      { "month": "April", "price": 59.62 },
+      { "month": "May", "price": 60.95 },
+      { "month": "June", "price": 58.94 },
+      { "month": "July", "price": 46.69 },
+      { "month": "August", "price": 45.24 },
+      { "month": "September", "price": 44.78 },
+      { "month": "October", "price": 43.13 },
+      { "month": "November", "price": 41.55 },
+      { "month": "December", "price": 37.04 }
     ]
+  },
+  "mark": {
+    "type": "line",
+    "point": true,
+    "interpolate": "linear",
+    "strokeWidth": 2,
+    "opacity": 0.8
   },
   "encoding": {
     "x": {
       "field": "month",
-      "type": "nominal",
-      "title": "Month",
+      "type": "ordinal",
       "axis": {
-        "labelFontSize": 18,
-        "titleFontSize": 18,
-        "titlePadding": 10,
-        "labelPadding": 0,
-        "labelAngle": 0
+        "title": "Month",
+        "titleFontWeight": "bold",
+        "titleFontSize": 16,
+        "labelFontSize": 13
       }
     },
     "y": {
       "field": "price",
       "type": "quantitative",
-      "title": "Price",
       "axis": {
-        "labelFontSize": 18,
-        "titleFontSize": 18,
-        "titlePadding": 10,
-        "tickCount": 10
+        "title": "Oil Price ($ per barrel)",
+        "titleFontWeight": "bold",
+        "titleFontSize": 16,
+        "labelFontSize": 13,
+        "tickMinStep": 5
+      },
+      "scale": {
+        "domain": [35, 65]
       }
     }
-  },
-  "mark": {
-    "type": "line",
-    "stroke": "steelblue",
-    "strokeWidth": 2
   }
-} 
+}
