@@ -41,4 +41,6 @@ chart = alt.Chart(data).mark_line(point=True).encode(
     size=50
 )
 
+data.to_csv("item1_table.csv")
 chart.save("item1.png")
+chart.save("item1.json")

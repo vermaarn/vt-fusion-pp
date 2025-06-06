@@ -23,5 +23,5 @@ chart = alt.Chart(data).mark_bar().encode(
     height=400
 )
 
-chart
+data.to_csv("item6_table.csv")
 chart.save("item6.png")

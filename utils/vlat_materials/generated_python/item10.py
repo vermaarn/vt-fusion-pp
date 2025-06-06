@@ -14,6 +14,7 @@ data = pd.DataFrame({
 
 # Long format
 data_long = data.melt(id_vars='City', var_name='Item', value_name='Cost')
+data_long.to_csv("item10_table.csv")
 
 # Define stacking order
 item_order = ['Sandwich', 'Water', 'Peanuts', 'Soda', 'Vodka']
@@ -28,8 +29,22 @@ color_scale = alt.Scale(domain=item_order,
 
 # Create the chart
 chart = alt.Chart(data).mark_bar().encode(
-    x=alt.X('City:N', title='City', axis=alt.Axis(labelAngle=0, labelFontSize=12, titleFontSize=14)),
-    y=alt.Y('sum(Cost):Q', title='Cost ($)', axis=alt.Axis(grid=True, labelFontSize=12, titleFontSize=14)),
+    x=alt.X('City:N', title='City', sort="-y", 
+            axis=alt.Axis(labelAngle=0, 
+                          labelFontSize=12, 
+                          titleFontSize=14,
+                          titleAnchor="end",
+                          titleAlign="center",)),
+    y=alt.Y('sum(Cost):Q', title='Cost ($)', 
+            axis=alt.Axis(
+                grid=True, 
+                labelFontSize=12, 
+                titleFontSize=14,
+                titleAnchor="end",
+                titleAlign="right",
+                titlePadding=-70,
+                titleAngle=0,
+                )),
     color=alt.Color('Item:N', scale=color_scale, legend=alt.Legend(title=None, labelFontSize=12)),
     order=alt.Order('ItemOrder:O')
 ).properties(
@@ -45,3 +60,4 @@ chart = alt.Chart(data).mark_bar().encode(
 
 chart
 chart.save("item10.png")
+chart.save("item10.json")

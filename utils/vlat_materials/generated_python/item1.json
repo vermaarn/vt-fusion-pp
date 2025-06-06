@@ -1,0 +1,134 @@
+{
+    "config": {
+        "view": {
+            "continuousWidth": 300,
+            "continuousHeight": 300
+        },
+        "axis": {
+            "grid": true
+        },
+        "point": {
+            "size": 50
+        }
+    },
+    "data": {
+        "name": "data-d70f86a7de56cc257b6cfdd7c8f063ff"
+    },
+    "mark": {
+        "type": "line",
+        "point": true
+    },
+    "encoding": {
+        "x": {
+            "axis": {
+                "labelAngle": 0,
+                "labelFontSize": 14,
+                "title": "Month",
+                "titleFontSize": 14,
+                "titlePadding": 10
+            },
+            "field": "Month",
+            "sort": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December"
+            ],
+            "type": "nominal"
+        },
+        "y": {
+            "axis": {
+                "labelFontSize": 14,
+                "title": "Oil Price ($ per barrel)",
+                "titleFontSize": 14,
+                "titlePadding": 10,
+                "values": [
+                    35,
+                    40,
+                    45,
+                    50,
+                    55,
+                    60,
+                    65
+                ]
+            },
+            "field": "Oil Price",
+            "scale": {
+                "domain": [
+                    35,
+                    65
+                ]
+            },
+            "type": "quantitative"
+        }
+    },
+    "height": 500,
+    "title": {
+        "text": "Monthly Oil Price History in 2015",
+        "anchor": "start",
+        "fontSize": 28,
+        "fontWeight": "bold"
+    },
+    "width": 1000,
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.20.1.json",
+    "datasets": {
+        "data-d70f86a7de56cc257b6cfdd7c8f063ff": [
+            {
+                "Month": "January",
+                "Oil Price": 48.0
+            },
+            {
+                "Month": "February",
+                "Oil Price": 50.2
+            },
+            {
+                "Month": "March",
+                "Oil Price": 47.8
+            },
+            {
+                "Month": "April",
+                "Oil Price": 59.6
+            },
+            {
+                "Month": "May",
+                "Oil Price": 61.3
+            },
+            {
+                "Month": "June",
+                "Oil Price": 59.0
+            },
+            {
+                "Month": "July",
+                "Oil Price": 46.4
+            },
+            {
+                "Month": "August",
+                "Oil Price": 45.1
+            },
+            {
+                "Month": "September",
+                "Oil Price": 44.5
+            },
+            {
+                "Month": "October",
+                "Oil Price": 42.6
+            },
+            {
+                "Month": "November",
+                "Oil Price": 40.7
+            },
+            {
+                "Month": "December",
+                "Oil Price": 36.6
+            }
+        ]
+    }
+}

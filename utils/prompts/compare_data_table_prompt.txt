@@ -1,0 +1,41 @@
+
+🧠 Step-by-Step Prompt for Table Comparison
+
+🔹 Step 1: Identify Common Statistical / Structural Properties
+
+I have 4 data tables. Each table contains a mix of categorical and numerical data. First, analyze the tables and identify a list of common statistical or structural properties that are useful for comparing the tables. These properties should help in identifying trends, similarities, or differences across datasets and might include things like:
+
+- Number of numeric columns
+- Presence of time dimension
+- Whether it has right-skewed distributions
+- Whether it has hierarchical/grouped data
+- Presence of a dominant quantitative metric
+- Size of dataset (small/medium/large)
+- Categorical-Quantitative relationships
+
+Please output this step as a list of property names, which will become the column headers of a comparative summary table in the next step.
+
+🔹 Step 2: Create Comparison Table Using Extracted Properties
+
+Now that the list of statistical/structural properties is defined, analyze the 4 data tables and populate a comparative table (CSV-style) with one row per table. The columns should be the properties you identified in Step 1.
+
+The final output should be in CSV format like this:
+
+table_name,<Property 1>,<Property 2>,...,<Property N>
+Data Table 1,value1,value2,...,valueN
+Data Table 2,value1,value2,...,valueN
+Data Table 3,value1,value2,...,valueN
+Data Table 4,value1,value2,...,valueN
+
+Be concise and consistent in the values (e.g., use "Yes"/"No", "Single"/"Multiple", "Right-skewed"/"Normal", etc.). After generating the table, save it as a downloadable CSV file.
+
+🧩 Example Input
+You can paste in 4 example tables like the ones you gave earlier (internet speeds, oil prices, item costs, market shares).
+
+✅ Bonus: Example Output (after both steps)
+
+table_name,Quantitative Metric per Table,Time Dimension,Categorical-Quantitative Pair,Right-Skewed Distribution,Small Sample Size,Hierarchical or Grouped Data
+Data Table 1,Single,No,Yes,Yes,Yes,No
+Data Table 2,Single,Yes,Yes,Yes,Yes,No
+Data Table 3,Single,No,Yes,Yes,Yes,Yes
+Data Table 4,Single,No,Yes,No,Yes,No
