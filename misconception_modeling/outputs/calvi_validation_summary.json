@@ -1,0 +1,7 @@
+{
+  "n": 43,
+  "accuracy_exact": 0.813953488372093,
+  "accuracy_coarse": 0.813953488372093,
+  "majority_class_baseline": 0.23255813953488372,
+  "chance_11way": 0.09090909090909091
+}

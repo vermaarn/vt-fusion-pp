@@ -1,0 +1,5 @@
+anthropic>=0.66
+pandas
+numpy
+pydantic>=2
+statsmodels
