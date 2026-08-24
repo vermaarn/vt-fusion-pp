@@ -26,99 +26,110 @@ MAX_ATTEMPTS = 3
 VALIDATION_N = 60
 
 DSL_API = '''
-ctx.policy                      # active policy name ("veridical" or one of yours)
-ctx.options                     # the item's option strings
-ctx.series(name=None)           # fuzzy lookup; None -> the only series
-ctx.series_names(); ctx.categories()
-ctx.x_of(label); ctx.x_label(xnum)   # category/date label <-> numeric x
-ctx.value_at(s, x)              # noisy interpolated read of series value
-ctx.x_where_crosses(s, thr, direction="above", which="first")
-ctx.argmax(s); ctx.argmin(s); ctx.max_value(s); ctx.min_value(s)
-ctx.window(s, x0, x1)           # sub-series restricted to [x0, x1]
-ctx.change(s, x0, x1)           # value_at(x1) - value_at(x0)
-ctx.trend(s)                    # 'increasing'/'decreasing'/'constant' from values
-ctx.visual_trend(s)             # trend from rendered slope at the drawn axis
-                                #   scale (inappropriate-scale misreading)
-ctx.aggregate(s, fn)            # fn in mean/sum/max/min
-ctx.count_where(s, lambda x, y: ...)   # y passed with perceptual noise
-ctx.stacked_top(s, below=[...]) # cumulative boundary read as segment value
-ctx.axis_fraction(s, x)         # truncated axis taken at face value
-ctx.onset_of_rise(s, threshold=None)   # start of steep climb, not the crossing
-ctx.bias_x(x, ticks=0.5)        # shift by fraction of gridline gap (+later/-earlier)
-ctx.adjacent_x(x, step=1)       # slip to neighboring category/tick
-ctx.other_series(s)             # legend-mapping slip to a wrong series
-ctx.table_value(row, col)       # fuzzy table/map cell lookup (noisy)
-ctx.noisy_y(v); ctx.noisy_x(v)  # add reader-level perceptual noise yourself
-ctx.rng                         # random.Random for this reader
-# Answer selection (return the result of exactly one of these):
-ctx.choose_value(v)             # snap number to nearest numeric option
-ctx.choose_x(xnum)              # snap x position to nearest date/label option
-ctx.choose_category(name); ctx.choose_bool(b); ctx.choose_option(label)
-ctx.unanswerable()              # the Skip / Don't know style option
-ctx.guess()                     # uniform random option
+# INTERPRETATION (probabilistic language of thought) — for CONCEPTUAL
+# ambiguity only: what the encoding means, what the question asks.
+ctx.sample_interpretation({name: salience_or_prior, ...})  # -> chosen name
+ctx.prior(taxonomy_code, base=None)  # marks a misconception hypothesis;
+    # base None = the remaining probability mass split among marked ones.
+    # Low-effort readers accept these shallow parses; high-effort readers
+    # verify and recover the deliberate one. The harness handles all of it.
+
+# SCENE ACCESS (exact, free)
+ctx.series(name)          # exact/legend name lookup (single series: no arg)
+ctx.series_names(); ctx.categories(); ctx.x_of(label); ctx.x_label(xnum)
+
+# PERCEPTUAL READS — all return an Estimate (value + its own precision);
+# noise is channel- and magnitude-scaled and shrinks toward gridlines; a
+# strategy with more/costlier reads gets LESS precision per read.
+ctx.perceive_value(s, x)          # value at x (position channel, cost 1)
+ctx.perceive_length(s, x)         # bar length, no common baseline (noisier)
+ctx.perceive_slope(s, x0, x1)     # rendered slope at the DRAWN scale
+ctx.perceive_area(s)              # area judgment (Stevens-compressed)
+ctx.perceive_crossing(s, thr, direction="above", which="first")  # cost 2
+ctx.find_extremum(s, mode="max")  # pop-out search: cheap, reliable
+ctx.onset_of_rise(s, threshold=None)  # cheap shallow feature: the climb start
+ctx.gist_trend(s); ctx.gist_mean(s); ctx.gist_span(s)  # ensemble reads, cost 0.5
+ctx.count_where(s, lambda x, y: ...)  # exact <=4, noisy beyond
+ctx.perceive_cell(row, col)       # table/map lookup
+ctx.axis_fraction(s, x)           # truncated axis taken at face value
+ctx.stacked_top(s, below=[...])   # cumulative boundary as a Series
+
+# BINDING & WORKING MEMORY (errors emerge here — do NOT declare them)
+ctx.bind_legend(name)   # fuzzy binding; swap errors grow with series
+                        # count/similarity automatically
+ctx.hold(est)           # keep an Estimate across later reads; it decays
+
+# TRANSFORMS (noisy mental computation on Estimates)
+ctx.compare(a, b)       # -> bool Estimate {"greater","less"} by separation
+ctx.add(a, b); ctx.subtract(a, b); ctx.ratio(a, b)
+est.sample(ctx.rng)     # concrete draw, for control flow on a noisy value
+
+# RESPONSE (return the result of exactly one of these)
+ctx.respond_x(est); ctx.respond_value(est)
+ctx.respond_category(est_or_label)
+ctx.respond_bool(est_or_bool, true_if=None)
+    # yes/no via a comparison: ctx.respond_bool(ctx.compare(a, b),
+    # true_if="greater") means "yes iff a > b"
+# The response is a softmax over options scaled by the estimate's own
+# precision, opts out onto Skip-style options when too uncertain, and
+# includes lapse — never model those yourself.
 '''.strip()
 
 EXAMPLE = '''
 Example (line chart; "When did unemployment first go above 6.9 on planet
-Mandel?", options are dates; sparse gridlines every 2 years; the line is flat
-then climbs steeply through the threshold):
-
-POLICIES = {
-    "veridical": {"weight": 0.35},
-    "rise_onset_as_crossing": {"category": "threshold_judgment", "weight": 0.3,
-        "note": "reports the start of the steep climb as the crossing"},
-    "late_interpolation": {"category": "perceptual_precision", "weight": 0.2,
-        "note": "sparse gridlines drag the judged crossing toward where the "
-                "line is clearly above the threshold"},
-    "gridline_anchor": {"category": "wrong_target", "weight": 0.15,
-        "note": "anchors the answer on the last labeled gridline before the rise"},
-}
+Mandel?", options are dates; two similar-colored lines; the Mandel line is
+flat then climbs steeply through the threshold):
 
 def program(ctx):
-    s = ctx.series("Mandel")
-    if ctx.policy == "rise_onset_as_crossing":
-        x = ctx.onset_of_rise(s, threshold=6.9)
-    elif ctx.policy == "gridline_anchor":
-        x = ctx.bias_x(ctx.x_where_crosses(s, 6.9), ticks=-1.0)
+    # Conceptual ambiguity: what does "first go above 6.9" pick out?
+    # The deliberate parse is the threshold crossing; the shallow parse
+    # pattern-matches to the visually salient steep climb.
+    q = ctx.sample_interpretation({
+        "crossing": 0.75,
+        "onset_of_rise": ctx.prior("threshold_judgment"),
+    })
+    s = ctx.bind_legend("Mandel")     # legend swaps emerge automatically
+    if q == "crossing":
+        x = ctx.perceive_crossing(s, 6.9)   # expensive deliberate read
     else:
-        x = ctx.x_where_crosses(s, 6.9)
-        if ctx.policy == "late_interpolation":
-            x = ctx.bias_x(x, ticks=0.5)
-    return ctx.choose_x(x)
+        x = ctx.onset_of_rise(s)            # cheap shallow feature
+    return ctx.respond_x(x)
 '''.strip()
 
 SYSTEM = (
     "You are a cognitive modeler. For each visualization question you write "
-    "a small Python program in a chart-reading DSL that simulates the "
-    "POPULATION of people answering it: the veridical reading strategy plus "
-    "the misconception strategies this specific chart+question invites. "
-    "Executed over many simulated readers (one sampled policy each, plus "
-    "perceptual noise), the pooled answers should reproduce the real human "
-    "answer distribution over the options — the correct answer at roughly "
-    "the rate skilled-but-fallible readers achieve it, and each plausible "
-    "wrong option at a rate reflecting how strongly the chart invites that "
-    "error.\n\n"
+    "a small GENERATIVE program in a chart-reading language of thought: one "
+    "program that EVERY simulated reader runs. Readers differ only in their "
+    "effort budget and their draws — interpretation draws, perceptual "
+    "noise, binding errors. Pooled over readers, the program's answers "
+    "should reproduce the real human answer distribution.\n\n"
+    "Where the wrong-answer mass comes from (use the right mechanism):\n"
+    "- CONCEPTUAL misreadings (what the encoding means, what the question "
+    "asks) -> sample_interpretation hypotheses. The deliberate parse gets "
+    "an explicit salience; each shallow/misconception parse gets "
+    "ctx.prior(taxonomy_code). Only include hypotheses THIS chart+question "
+    "genuinely invites (misleaders and the option set are evidence).\n"
+    "- PERCEPTUAL imprecision, near-miss answers, gridline snapping, "
+    "legend swaps, opt-outs, guessing -> already produced by the operators "
+    "and the response layer. Declaring hypotheses for these is REJECTED.\n"
+    "- COST: prefer the operators a real reader would use. Cheap shallow "
+    "features (onset_of_rise, gist_*, find_extremum) vs. expensive "
+    "deliberate reads (perceive_crossing, multi-read arithmetic with "
+    "hold) — the harness makes low-effort readers favor shallow parses "
+    "and makes expensive strategies noisier per read.\n\n"
     "Rules:\n"
-    "- POLICIES maps policy names to {weight, category, note}; weights are "
-    "your estimate of the fraction of readers using that strategy and must "
-    "roughly sum to 1. 'veridical' has no category; every other policy's "
-    "category must be one of the taxonomy codes given.\n"
-    "- Only propose policies this chart+question genuinely invites (use the "
-    "listed misleaders and the option set: a wrong option that a policy "
-    "would produce is evidence for that policy). 2-5 policies total is "
-    "typical, including veridical.\n"
-    "- EVERY line of program() must contribute to the returned answer under "
-    "at least one policy. No unused variables, no branches on undeclared "
-    "policies, no computations whose result is never consumed. Programs "
-    "violating this are rejected.\n"
-    "- Each misconception policy must actually change the produced answer "
-    "distribution relative to veridical, otherwise it is rejected.\n"
-    "- program(ctx) must return one of the option strings, normally via a "
-    "ctx.choose_* call. Raise nothing; if a strategy can fail, the harness "
-    "already converts errors into guesses.\n"
-    "- Perception is already noisy (value/position reads include "
-    "reader-level noise); do not add noise for ordinary imprecision, only "
-    "model SYSTEMATIC misreadings as policies."
+    "- Define exactly one top-level function program(ctx). No POLICIES "
+    "dict, no ctx.policy — those are rejected.\n"
+    "- Every non-deliberate hypothesis must use ctx.prior with one of the "
+    "given taxonomy codes.\n"
+    "- Every hypothesis must change the answer distribution (dead "
+    "hypotheses are rejected); every line must execute under some "
+    "interpretation combo (dead code is rejected); no unused variables.\n"
+    "- Branch only on sample_interpretation results or est.sample(ctx.rng) "
+    "draws. End with exactly one ctx.respond_* call and return its result.\n"
+    "- Do not add noise, lapse, or option-matching yourself — perception, "
+    "response, and metacognition are the harness's job. Model only the "
+    "STRATEGY and its conceptual ambiguity."
 )
 
 
@@ -165,6 +176,21 @@ def item_prompt(item, spec, siblings, feedback=None):
     return "\n\n".join(parts)
 
 
+def save_library(program_source):
+    """Resolve the program's operator library, upsert it into the dedup
+    store, and return its content hash."""
+    from dsl import resolve_library_source, library_hash
+    resolved = resolve_library_source(program_source)
+    h = library_hash(resolved)
+    store = {}
+    if config.LIBRARY_JSON.exists():
+        store = json.loads(config.LIBRARY_JSON.read_text())
+    if h not in store:
+        store[h] = resolved
+        config.LIBRARY_JSON.write_text(json.dumps(store, indent=1))
+    return h
+
+
 def synthesize_item(item, spec, siblings, taxonomy_codes, feedback=None):
     """Returns (record, ok). Retries with validation feedback."""
     attempts = []
@@ -180,7 +206,8 @@ def synthesize_item(item, spec, siblings, taxonomy_codes, feedback=None):
         attempts.append({"problems": problems})
         if ok:
             return {"source": source, "analysis": out.analysis,
-                    "attempts": attempt + 1}, True
+                    "attempts": attempt + 1,
+                    "library_hash": save_library(source)}, True
         feedback = "\n".join(f"- {p}" for p in problems)
     return {"source": source, "analysis": out.analysis,
             "attempts": MAX_ATTEMPTS, "unresolved_problems": problems}, False
@@ -245,9 +272,11 @@ def residual_feedback_targets(round_no):
             "Your previous program's pooled distribution diverged from the "
             f"real human answer distribution (JSD={jsd:.2f}):\n"
             + "\n".join(lines)
-            + "\nPropose a STRUCTURALLY DIFFERENT account: add/replace "
-            "policies that produce the over/under-predicted options, or fix "
-            "the veridical strategy. Do not just tweak weights.")}
+            + "\nPropose a STRUCTURALLY DIFFERENT account: change the "
+            "interpretation hypotheses/priors that produce the over- or "
+            "under-predicted options, switch to cheaper/costlier operators "
+            "where the effort story is wrong, or fix the deliberate "
+            "strategy. Do not just tweak salience numbers.")}
     return targets
 
 

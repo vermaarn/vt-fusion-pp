@@ -27,6 +27,10 @@ class SeriesSpec(BaseModel):
         "series' axis title)."))
     mark: str = Field(description=(
         "One of: line, bar, point, area, arc, segment."))
+    color: str = Field(default="", description=(
+        "Rendered color of this series' marks, as a simple color word "
+        "('blue', 'light green'). Used to model legend-confusion errors "
+        "between similar-looking series."))
     stack: Optional[str] = Field(default=None, description=(
         "Stack group id if this series is a segment of a stacked bar/area; "
         "list series bottom-to-top order as 'group:index' e.g. 'stack:0'."))
