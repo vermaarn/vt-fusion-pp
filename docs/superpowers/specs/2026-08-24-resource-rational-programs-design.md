@@ -169,6 +169,22 @@ def program(ctx):
 Branching on sampled interpretations is expected; branching on anything
 else reader-specific is impossible (there is nothing else to branch on).
 
+### Saved and displayed programs are self-contained
+
+Every saved program record (`programs.jsonl`) and every program view
+(dashboard, refinement feedback, paper figures) includes the **full source
+of the library functions the program uses**, resolved transitively: each
+`ctx` operator the program calls, plus the kernels those operators call
+(noise laws, bias laws, budget accounting, `Estimate`, response/opt-out
+machinery). The record is therefore a complete, runnable probabilistic
+program — the actual language-of-thought artifact — not calls into an
+opaque library. Implementation: the operator library carries a dependency
+map; a `resolve_library_source(program_source)` helper in `dsl.py` walks
+the calls in the program AST and emits the ordered source block, stored
+under a `library_source` field alongside `program_source` (deduplicated:
+identical library versions across items stored once via a content hash,
+with per-item fields referencing it).
+
 ## Execution: decomposable Monte Carlo (unchanged in spirit)
 
 Interpretation draws are discrete and enumerable. The executor:
@@ -252,12 +268,13 @@ color, proximity — needed by `bind_legend` similarity), `common.py` splits,
 
 | file | change |
 |---|---|
-| `dsl.py` | `Estimate(value, precision)` type; operator library with noise/bias/cost laws; budget accounting; `sample_interpretation`, `prior`, `respond_*` with metacognitive opt-out; remove policy plumbing, `noisy_y/x`, `choose_*` hard snaps, `_SKIPLIKE` hack |
+| `dsl.py` | `Estimate(value, precision)` type; operator library with noise/bias/cost laws; budget accounting; `sample_interpretation`, `prior`, `respond_*` with metacognitive opt-out; `resolve_library_source` (AST walk → transitive operator/kernel source); remove policy plumbing, `noisy_y/x`, `choose_*` hard snaps, `_SKIPLIKE` hack |
 | `executor.py` | lattice discovery, effort × precision quadrature, `Estimate` + event recording, translated validation incl. redundant-hypothesis check |
 | `execute_programs.py` | per-cell estimate/event output format |
 | `fit_weights.py` | PyMC model, multinomial likelihood, literature priors, posterior output |
 | `perceive_chart.py` | add per-series visual cue features to ChartSpec |
-| `synthesize_programs.py` | new prompt, contract, exemplars |
+| `synthesize_programs.py` | new prompt, contract, exemplars; store `library_source` (content-hash-deduplicated) alongside each program |
+| `dashboard.py` | program view renders `program_source` + resolved `library_source` |
 | `config.py` | literature prior means: Weber fractions, swap rates, γ, J_max, quadrature sizes, cost table |
 | `requirements.txt` | + pymc |
 | `README.md` | rewrite |
