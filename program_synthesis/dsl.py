@@ -644,6 +644,10 @@ _KERNEL_DEPS = {
     "hold": [_kernels.Budget],
     "bind_legend": [],
     "compare": [_kernels.Estimate],
+    "perceive_slope": [_kernels.read_sigma],
+    "perceive_area": [_kernels.read_sigma],
+    "gist_trend": [_kernels.read_sigma],
+    "count_where": [_kernels.read_sigma],
 }
 
 # Ctx-internal helpers each public operator relies on.
@@ -671,7 +675,7 @@ _CTX_DEPS = {
     "respond_category": ["_respond"],
     "respond_bool": ["_respond"],
     "hold": [],
-    "bind_legend": [],
+    "bind_legend": ["series"],
     "sample_interpretation": [],
     "prior": [],
     "series": [], "series_names": [], "categories": [],
