@@ -4,15 +4,15 @@ Run from the repo root (or this folder):
 
     streamlit run program_synthesis/dashboard.py
 
-Per item it shows: the chart image + question, the mislead policies the
-synthesizer proposed (weights, categories, notes, per-policy answer
-distributions), the synthesized program source, and the predicted answer
-distributions next to the real participants' empirical distribution.
+Per item it shows: the chart image + question, the interpretation sites the
+synthesizer proposed (hypotheses, categories, base rates, per-combo answer
+distributions), the synthesized program source and resolved operator
+library, and the predicted answer distributions next to the real
+participants' empirical distribution.
 
 Reads from program_synthesis/outputs/ and misconception_modeling/outputs/.
 """
 
-import ast
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -42,18 +42,6 @@ def read_jsonl(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def parse_policies_block(source):
-    """Pull the POLICIES = {...} literal out of a program's source."""
-    try:
-        for node in ast.parse(source).body:
-            if (isinstance(node, ast.Assign)
-                    and any(getattr(t, "id", None) == "POLICIES" for t in node.targets)):
-                return ast.literal_eval(node.value)
-    except (SyntaxError, ValueError):
-        pass
-    return {}
-
-
 @st.cache_data
 def load_data():
     items = {it["item_id"]: it for it in json.loads((MM_OUT / "items.json").read_text())}
@@ -67,9 +55,14 @@ def load_data():
     for rec in read_jsonl(PS_OUT / "programs.jsonl"):
         programs[rec["item_id"]][rec.get("round", 0)] = rec
 
-    policies = defaultdict(dict)   # item_id -> round -> record
-    for rec in read_jsonl(PS_OUT / "policy_distributions.jsonl"):
-        policies[rec["item_id"]][rec.get("round", 0)] = rec
+    cells = defaultdict(dict)      # item_id -> round -> record
+    for rec in read_jsonl(PS_OUT / "cell_records.jsonl"):
+        cells[rec["item_id"]][rec.get("round", 0)] = rec
+
+    library = {}
+    lib_path = PS_OUT / "library_source.json"
+    if lib_path.exists():
+        library = json.loads(lib_path.read_text())
 
     predictions = json.loads((PS_OUT / "predictions.json").read_text())
     llm = {rec["item_id"]: rec["dist"] for rec in read_jsonl(PS_OUT / "baseline_llm_direct.jsonl")}
@@ -82,10 +75,10 @@ def load_data():
     summary = json.loads((PS_OUT / "evaluation_summary.json").read_text()) \
         if (PS_OUT / "evaluation_summary.json").exists() else {}
 
-    return items, dict(human), dict(programs), dict(policies), predictions, llm, specs, summary
+    return items, dict(human), dict(programs), dict(cells), predictions, llm, specs, summary, library
 
 
-items, human, programs, policies, predictions, llm, specs, summary = load_data()
+items, human, programs, cells, predictions, llm, specs, summary, library = load_data()
 
 item_ids = sorted(programs.keys())
 
@@ -104,7 +97,6 @@ item = items.get(item_id, {})
 rounds = sorted(programs.get(item_id, {}))
 rnd = rounds[-1] if len(rounds) == 1 else st.sidebar.selectbox("Synthesis round", rounds, index=len(rounds) - 1)
 prog = programs.get(item_id, {}).get(rnd, {})
-pol = policies.get(item_id, {}).get(rnd, {})
 pred = predictions.get(item_id, {})
 spec = specs.get(item_id, {})
 
@@ -139,33 +131,34 @@ with info_col:
 
 st.divider()
 
-# ---------------------------------------------------------------- misleads
-st.subheader("Mislead policies")
-policy_meta = parse_policies_block(prog.get("source", ""))
-weights = pol.get("policy_weights", {})
-categories = pol.get("policy_categories", {})
-dists = pol.get("policy_dists", {})
-
+# -------------------------------------------------------- interpretation sites
+st.subheader("Interpretation sites")
+rec = cells.get(item_id, {}).get(rnd, {})
 rows = []
-for name in weights:
-    rows.append({
-        "policy": name,
-        "category": categories.get(name, "veridical" if name == "veridical" else "—"),
-        "weight": weights.get(name),
-        "note": policy_meta.get(name, {}).get("note", ""),
-    })
+for si, site in enumerate(rec.get("sites", [])):
+    for name in site["names"]:
+        spec = site["spec"][name]
+        if isinstance(spec, dict):
+            rows.append({"site": si, "hypothesis": name,
+                         "kind": "misconception", "category": spec["code"],
+                         "base": spec["base"] if spec["base"] is not None
+                         else "(remaining mass)"})
+        else:
+            rows.append({"site": si, "hypothesis": name,
+                         "kind": "deliberate", "category": "—",
+                         "base": spec})
 if rows:
-    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
-                 column_config={"weight": st.column_config.NumberColumn(format="%.2f")})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 else:
-    st.info("No policy record for this item/round.")
+    st.info("No cell record for this item/round.")
 
+dists = rec.get("combo_dists", {})
 if dists:
     options = [str(o) for o in item.get("options", [])] or sorted(
         {o for d in dists.values() for o in d})
     pdf = pd.DataFrame([
-        {"policy": p, "answer": o, "probability": d.get(o, 0.0)}
-        for p, d in dists.items() for o in options
+        {"combo": c, "answer": o, "probability": d.get(o, 0.0)}
+        for c, d in dists.items() for o in options
     ])
     chart = (
         alt.Chart(pdf)
@@ -173,8 +166,8 @@ if dists:
         .encode(
             x=alt.X("answer:N", sort=options, title=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("probability:Q", scale=alt.Scale(domain=[0, 1]), title="P(answer)"),
-            column=alt.Column("policy:N", sort=list(dists), title=None),
-            tooltip=["policy", "answer", alt.Tooltip("probability", format=".3f")],
+            column=alt.Column("combo:N", sort=list(dists), title=None),
+            tooltip=["combo", "answer", alt.Tooltip("probability", format=".3f")],
         )
         .properties(width=max(90, 40 * len(options)), height=160)
     )
@@ -187,6 +180,10 @@ st.subheader("Synthesized program")
 c1, c2 = st.columns(2)
 c1.caption(f"round {rnd} · attempts: {prog.get('attempts', '—')} · valid: {prog.get('valid', '—')}")
 st.code(prog.get("source", "# no program"), language="python")
+
+lib_src = library.get(prog.get("library_hash", ""), "")
+with st.expander("Resolved operator library (the full probabilistic model)"):
+    st.code(lib_src or "# no library source recorded", language="python")
 
 st.divider()
 
