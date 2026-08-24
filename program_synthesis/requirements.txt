@@ -1,0 +1,5 @@
+anthropic
+pydantic
+pandas
+numpy
+scipy
