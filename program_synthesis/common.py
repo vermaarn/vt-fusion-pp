@@ -64,6 +64,25 @@ def load_empirical_distributions():
     return dists
 
 
+def load_empirical_counts():
+    """item_id -> {option: integer count} over the item's listed options."""
+    items = load_items()
+    err = pd.read_csv(config.ERROR_DIST_CSV)
+    counts = {}
+    for item_id, grp in err.groupby("item_id"):
+        item = items.get(item_id)
+        if item is None or not item["options"]:
+            continue
+        c = {str(o): 0 for o in item["options"]}
+        for _, row in grp.iterrows():
+            a = str(row["answer"])
+            if a in c:
+                c[a] += int(row["count"])
+        if sum(c.values()) > 0:
+            counts[item_id] = c
+    return counts
+
+
 def train_test_split(items=None):
     """Deterministic item split, stratified by test battery.
 
