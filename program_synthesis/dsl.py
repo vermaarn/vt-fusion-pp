@@ -1,40 +1,35 @@
-"""The chart-reading DSL.
+"""The chart-reading DSL: a probabilistic language-of-thought operator
+library.
 
-A synthesized program is Python source with two top-level definitions:
-
-    POLICIES = {
-        "veridical": {"weight": 0.55},
-        "rise_onset_as_crossing": {
-            "category": "threshold_judgment",   # taxonomy code
-            "weight": 0.25,
-            "note": "reports onset of the steep rise as the crossing",
-        },
-        ...
-    }
+A synthesized program is Python source with ONE top-level definition:
 
     def program(ctx):
-        s = ctx.series("Mandel")
-        if ctx.policy == "rise_onset_as_crossing":
-            x = ctx.onset_of_rise(s, threshold=6.9)
+        q = ctx.sample_interpretation({
+            "crossing": 0.75,                               # deliberate parse
+            "onset_of_rise": ctx.prior("threshold_judgment"),  # misconception
+        })
+        s = ctx.bind_legend("Mandel")       # swap errors emerge here
+        if q == "crossing":
+            x = ctx.perceive_crossing(s, 6.9)
         else:
-            x = ctx.x_where_crosses(s, 6.9)
-        return ctx.choose_x(x)
+            x = ctx.onset_of_rise(s)
+        return ctx.respond_x(x)
 
-The harness executes `program` once per simulated reader. Each reader has one
-active policy (`ctx.policy`) — either "veridical" or one misconception — plus
-always-on perceptual noise whose magnitude scales with axis span and gridline
-spacing (per Visual Decoding Operators). Pooling readers gives a distribution
-over the item's multiple-choice options; the POLICIES weights (LLM-proposed,
-optionally refit globally at the taxonomy-category level) mix the per-policy
-distributions.
-
-Programs run against a ChartSpec extracted once per image, so all questions on
-the same image share one scene representation.
+Every simulated reader runs the SAME program. Misconception mass comes from
+sample_interpretation (shallow parses tied to taxonomy codes, suppressed by
+effort); near-miss mass from channel/Weber perceptual noise under a
+precision budget (kernels.py); swap errors from bind_legend; opt-outs and
+graded spreading from the response layer (response.py). There are no
+policies and no per-reader branching except on sampled interpretations and
+on Estimate.sample() draws.
 """
 
 import math
 import re
 from datetime import datetime
+
+import config
+from kernels import Estimate, Prior, Budget, read_sigma, shrink_to_landmark
 
 # ---------------------------------------------------------------------------
 # Value parsing (chart labels and answer options)
@@ -113,8 +108,6 @@ def year_distance(a, b, mod=100.0):
 
 _TRUE = {"true", "yes"}
 _FALSE = {"false", "no"}
-_SKIPLIKE = ("skip", "don't know", "dont know", "cannot", "can't",
-             "not enough", "unanswerable", "none of")
 
 
 # ---------------------------------------------------------------------------
@@ -127,6 +120,7 @@ class Series:
         self.mark = d.get("mark") or "line"
         self.stack = d.get("stack")
         self.notes = d.get("notes") or ""
+        self.color = d.get("color") or ""
         self.points = []          # [(xnum, ynum, xlabel, yraw)]
         for p in d.get("points", []):
             xl, yr = p.get("x"), p.get("y")
@@ -206,45 +200,88 @@ class ProgramError(Exception):
 # The execution context: one simulated reader on one item
 # ---------------------------------------------------------------------------
 
+
 class Ctx:
     """Operator library bound to (chart, item, one simulated reader).
 
-    `policy` is "veridical" or one misconception policy name from the
-    program's POLICIES dict. `rng` is a random.Random; `noise_scale`
-    multiplies all perceptual noise (sampled per reader by the harness).
+    forced: interpretation choices by call order (from the lattice
+    enumerator). effort/mult/total_cost parameterize the precision budget.
+    meter=True runs for lattice discovery / cost metering: unforced
+    interpretation sites default to their first hypothesis and set
+    needs_choice. noise=False computes sigmas but adds no random offsets.
     """
 
-    def __init__(self, chart: ChartSpec, options, rng, policy="veridical",
-                 noise_scale=1.0, correct_answer=None):
+    def __init__(self, chart, options, rng, forced=(), effort=0.5, mult=1.0,
+                 total_cost=3.0, meter=False, noise=True):
         self.chart = chart
         self.options = [str(o) for o in options]
         self.rng = rng
-        self.policy = policy
-        self.noise_scale = noise_scale
-        self.correct_answer = correct_answer
-        ylo, yhi = chart.axis_span(chart.y_axis)
-        xlo, xhi = chart.axis_span(chart.x_axis)
-        self._y_sigma = 0.02 * (yhi - ylo) * noise_scale
-        self._x_sigma = 0.18 * chart.tick_gap(chart.x_axis) * noise_scale
+        self.forced = list(forced)
+        self.meter = meter
+        self.noise = noise
+        self.budget = Budget(effort, mult, total_cost)
+        self.interp_calls = []
+        self.needs_choice = None
+        self.recorded = None
+        self.responded = False
+        self._ylm = [t for t in (parse_scalar(t)
+                                 for t in chart.y_axis.get("ticks", []))
+                     if t is not None]
+        self._xlm = [t for t in (parse_scalar(t)
+                                 for t in chart.x_axis.get("ticks", []))
+                     if t is not None]
 
-    # -- noise ------------------------------------------------------------
-    def _noisy(self, v, sigma):
-        return v + self.rng.gauss(0.0, sigma)
+    # -- interpretation (PLoT layer) ---------------------------------------
+    def prior(self, code, base=None):
+        return Prior(code, base)
 
-    def noisy_y(self, v):
-        """Apply reader-level perceptual noise to a y-space value."""
-        return self._noisy(v, self._y_sigma)
+    def sample_interpretation(self, hypotheses):
+        idx = len(self.interp_calls)
+        names = list(hypotheses)
+        spec = {n: (h.to_spec() if isinstance(h, Prior) else float(h))
+                for n, h in hypotheses.items()}
+        self.interp_calls.append({"names": names, "spec": spec})
+        if idx < len(self.forced):
+            choice = self.forced[idx]
+            if choice not in names:
+                raise ProgramError(
+                    f"interpretation site {idx} has no hypothesis {choice!r}")
+            return choice
+        if self.meter:
+            if self.needs_choice is None:
+                self.needs_choice = idx
+            return names[0]
+        raise ProgramError(f"unforced interpretation site {idx}")
 
-    def noisy_x(self, v):
-        """Apply gridline-spacing-scaled noise to an x-space position."""
-        return self._noisy(v, self._x_sigma)
+    # -- internal noise plumbing -------------------------------------------
+    def _estimate(self, value, sigma, kind, landmarks=None):
+        v = float(value)
+        if self.noise and sigma > 0:
+            v += self.rng.gauss(0.0, sigma)
+        if landmarks:
+            v = shrink_to_landmark(v, sigma, landmarks)
+        return Estimate(v, sigma, kind)
 
-    # -- scene access -----------------------------------------------------
+    def _y_read(self, value, cost=None, channel="position"):
+        self.budget.debit(config.COSTS["read"] if cost is None else cost)
+        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+        sigma = read_sigma(channel, value, yhi - ylo, self.budget.j_eff)
+        return self._estimate(value, sigma, "value", self._ylm)
+
+    def _x_read(self, value, cost=None):
+        self.budget.debit(config.COSTS["feature"] if cost is None else cost)
+        gap = self.chart.tick_gap(self.chart.x_axis)
+        sigma = read_sigma("position", gap, gap, self.budget.j_eff)
+        return self._estimate(value, sigma, "x", self._xlm or None)
+
+    # -- exact scene access (cost 0) ---------------------------------------
     def series(self, name=None):
         sl = self.chart.series_list
         if not sl:
             raise ProgramError("chart has no series")
         if name is None:
+            if len(sl) > 1:
+                raise ProgramError("multiple series; use bind_legend(name)")
             return sl[0]
         key = str(name).strip().lower()
         for s in sl:
@@ -253,10 +290,8 @@ class Ctx:
         for label, target in self.chart.legend.items():
             if str(label).strip().lower() == key:
                 return self.series(target)
-        for s in sl:
-            if key in s.name.strip().lower() or s.name.strip().lower() in key:
-                return s
-        raise ProgramError(f"series {name!r} not found")
+        raise ProgramError(f"series {name!r} not found (use bind_legend for "
+                           "fuzzy binding)")
 
     def series_names(self):
         return [s.name for s in self.chart.series_list]
@@ -277,40 +312,72 @@ class Ctx:
         raise ProgramError(f"x label {label!r} not found")
 
     def x_label(self, xnum):
-        """Nearest x label/date for a numeric x position."""
         if self.chart.x_categories:
             i = int(round(xnum))
             i = max(0, min(len(self.chart.x_categories) - 1, i))
             return self.chart.x_categories[i]
         return xnum
 
-    # -- core decoding operators -----------------------------------------
-    def value_at(self, s, x, noisy=True):
-        """Read series value at x (interpolating), with perceptual noise."""
+    def _value_at_raw(self, s, x):
         x = self.x_of(x) if not isinstance(x, (int, float)) else float(x)
-        pts = [(p[0], p[1]) for p in s.points if p[0] is not None]
+        pts = sorted((p[0], p[1]) for p in s.points if p[0] is not None)
         if not pts:
             raise ProgramError(f"series {s.name!r} has no positioned points")
-        pts.sort()
         if x <= pts[0][0]:
-            v = pts[0][1]
-        elif x >= pts[-1][0]:
-            v = pts[-1][1]
-        else:
-            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                if x0 <= x <= x1:
-                    t = 0.0 if x1 == x0 else (x - x0) / (x1 - x0)
-                    v = y0 + t * (y1 - y0)
-                    break
-        return self.noisy_y(v) if noisy else v
+            return pts[0][1]
+        if x >= pts[-1][0]:
+            return pts[-1][1]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= x <= x1:
+                t = 0.0 if x1 == x0 else (x - x0) / (x1 - x0)
+                return y0 + t * (y1 - y0)
+        return pts[-1][1]
 
-    def x_where_crosses(self, s, threshold, direction="above", which="first"):
-        """x where the series first/last crosses a threshold (veridical)."""
+    # -- perceptual reads ----------------------------------------------------
+    def perceive_value(self, s, x):
+        """Read the series value at x: position on a common scale — the most
+        accurate encoding channel (Cleveland & McGill 1984)."""
+        return self._y_read(self._value_at_raw(s, x))
+
+    def perceive_length(self, s, x):
+        """Read a bar/segment length without a common baseline — noisier
+        channel than position."""
+        return self._y_read(self._value_at_raw(s, x), channel="length")
+
+    def perceive_slope(self, s, x0, x1):
+        """Judge the rendered slope between x0 and x1 (angle channel) at the
+        DRAWN axis scale — inherits inappropriate-scale distortion."""
+        self.budget.debit(config.COSTS["feature"])
+        x0n, x1n = self.x_of(x0), self.x_of(x1)
+        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+        xlo, xhi = self.chart.axis_span(self.chart.x_axis)
+        rise = (self._value_at_raw(s, x1n) - self._value_at_raw(s, x0n)) \
+            / max(yhi - ylo, 1e-9)
+        run = (x1n - x0n) / max(xhi - xlo, 1e-9)
+        slope = rise / max(abs(run), 1e-9)
+        sigma = read_sigma("slope", slope, 2.0, self.budget.j_eff)
+        return self._estimate(slope, sigma, "value")
+
+    def perceive_area(self, s):
+        """Judge total area (sum of values): area channel with Stevens
+        compression — large areas are underestimated."""
+        self.budget.debit(config.COSTS["read"])
+        total = sum(s.ys)
+        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+        span = max((yhi - ylo) * max(len(s.ys), 1), 1e-9)
+        compressed = span * (max(total, 0.0) / span) ** config.STEVENS_AREA
+        sigma = read_sigma("area", total, span, self.budget.j_eff)
+        return self._estimate(compressed, sigma, "value")
+
+    def perceive_crossing(self, s, threshold, direction="above", which="first"):
+        """x where the series first/last crosses a threshold — the deliberate,
+        expensive read (locate threshold, scan, interpolate)."""
         pts = sorted((p[0], p[1]) for p in s.points if p[0] is not None)
         if not pts:
             raise ProgramError("no positioned points")
+        above = (lambda y: y > threshold) if direction == "above" \
+            else (lambda y: y < threshold)
         hits = []
-        above = lambda y: y > threshold if direction == "above" else y < threshold
         prev = pts[0]
         if above(prev[1]):
             hits.append(prev[0])
@@ -323,94 +390,120 @@ class Ctx:
         if not hits:
             raise ProgramError("series never crosses threshold")
         x = hits[0] if which == "first" else hits[-1]
-        return self.noisy_x(x)
+        return self._x_read(x, cost=config.COSTS["crossing"])
 
-    def argmax(self, s):
-        return self.noisy_x(max(s.points, key=lambda p: p[1])[0] or 0.0)
+    def find_extremum(self, s, mode="max"):
+        """x of the max/min — visual pop-out search: cheap and reliable."""
+        pick = max if mode == "max" else min
+        x = pick(s.points, key=lambda p: p[1])[0] or 0.0
+        return self._x_read(x, cost=config.COSTS["feature"])
 
-    def argmin(self, s):
-        return self.noisy_x(min(s.points, key=lambda p: p[1])[0] or 0.0)
+    def onset_of_rise(self, s, threshold=None, steep_frac=0.15):
+        """x where the steep climb begins — the cheap, shallow feature a
+        satisficing reader takes instead of the true crossing."""
+        pts = sorted((p[0], p[1]) for p in s.points if p[0] is not None)
+        if len(pts) < 2:
+            raise ProgramError("need 2+ points")
+        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+        span = max(yhi - ylo, 1e-9)
+        gaps = [(x1 - x0) or 1e-9 for (x0, _), (x1, _) in zip(pts, pts[1:])]
+        med_gap = sorted(gaps)[len(gaps) // 2]
+        x = None
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            slope = (y1 - y0) / span / max((x1 - x0) / med_gap, 1e-9)
+            if slope > steep_frac and (threshold is None or y1 >= threshold):
+                x = x0
+                break
+        if x is None:
+            x = max(pts, key=lambda p: p[1])[0]
+        return self._x_read(x, cost=config.COSTS["feature"])
 
-    def max_value(self, s):
-        return self.noisy_y(max(s.ys))
-
-    def min_value(self, s):
-        return self.noisy_y(min(s.ys))
-
-    def window(self, s, x0, x1):
-        """A sub-series restricted to x in [x0, x1] (labels or numbers)."""
-        x0, x1 = self.x_of(x0), self.x_of(x1)
-        if x0 > x1:
-            x0, x1 = x1, x0
-        sub = Series({"name": s.name, "mark": s.mark})
-        sub.points = [p for p in s.points
-                      if p[0] is not None and x0 - 1e-9 <= p[0] <= x1 + 1e-9]
-        if not sub.points:
-            raise ProgramError("empty window")
-        return sub
-
-    def change(self, s, x0, x1):
-        """Signed change in value from x0 to x1 (each read with noise)."""
-        return self.value_at(s, x1) - self.value_at(s, x0)
-
-    def trend(self, s, flat_frac=0.06):
-        """'increasing' / 'decreasing' / 'constant' over the series extent.
-
-        A net change below flat_frac of the y-axis span reads as constant —
-        the veridical judgment is about values, not rendered slope.
-        """
+    def gist_trend(self, s):
+        """Ensemble read of the overall trend — fast, cheap, accurate for
+        the aggregate (Ariely 2001), blind to individual points."""
+        self.budget.debit(config.COSTS["gist"])
         ys = s.ys
         if len(ys) < 2:
             raise ProgramError("trend needs 2+ points")
         ylo, yhi = self.chart.axis_span(self.chart.y_axis)
-        net = self.noisy_y(ys[-1]) - self.noisy_y(ys[0])
-        if abs(net) < flat_frac * (yhi - ylo):
-            return "constant"
-        return "increasing" if net > 0 else "decreasing"
+        span = max(yhi - ylo, 1e-9)
+        net = (ys[-1] - ys[0]) / span
+        sigma = read_sigma("position", span * 0.1, span, self.budget.j_eff) / span
+        import math as _m
+        z_up = (net - 0.03) / max(sigma, 1e-9)
+        z_dn = (-net - 0.03) / max(sigma, 1e-9)
+        p_up = 0.5 * (1 + _m.erf(z_up / _m.sqrt(2)))
+        p_dn = 0.5 * (1 + _m.erf(z_dn / _m.sqrt(2)))
+        p_flat = max(1.0 - p_up - p_dn, 0.0)
+        tot = p_up + p_dn + p_flat
+        return Estimate(
+            max((("increasing", p_up), ("decreasing", p_dn),
+                 ("constant", p_flat)), key=lambda kv: kv[1])[0],
+            0.0, "category",
+            probs={"increasing": p_up / tot, "decreasing": p_dn / tot,
+                   "constant": p_flat / tot})
 
-    def visual_trend(self, s, flat_slope=0.08):
-        """Trend as judged from rendered slope at the drawn axis scale —
-        an inappropriate-scale-range misconception: a real increase squashed
-        by a large axis range looks constant."""
-        ys, xs = s.ys, s.xs
-        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
-        xlo, xhi = self.chart.axis_span(self.chart.x_axis)
-        rise = (ys[-1] - ys[0]) / max(yhi - ylo, 1e-9)
-        run = (xs[-1] - xs[0]) / max(xhi - xlo, 1e-9) if xs else 1.0
-        slope = rise / max(run, 1e-9)
-        if abs(slope) < flat_slope:
-            return "constant"
-        return "increasing" if slope > 0 else "decreasing"
-
-    def aggregate(self, s, fn="mean"):
+    def gist_mean(self, s):
+        """Ensemble mean — cheap and surprisingly accurate."""
         ys = s.ys
         if not ys:
             raise ProgramError("empty series")
-        v = {"mean": lambda: sum(ys) / len(ys), "sum": lambda: sum(ys),
-             "max": lambda: max(ys), "min": lambda: min(ys)}[fn]()
-        return self.noisy_y(v)
+        return self._y_read(sum(ys) / len(ys), cost=config.COSTS["gist"])
+
+    def gist_span(self, s):
+        """Ensemble range (max - min)."""
+        ys = s.ys
+        if not ys:
+            raise ProgramError("empty series")
+        return self._y_read(max(ys) - min(ys), cost=config.COSTS["gist"])
 
     def count_where(self, s, pred):
-        """Count points where pred(x, y) holds; each y is read with noise."""
+        """Count points where pred(x, y_estimate) holds: exact by
+        subitizing up to 4, ANS-noisy beyond (Weber ~0.2)."""
+        self.budget.debit(config.COSTS["read"]
+                          * max(len(s.points) / 4.0, 1.0))
         n = 0
         for p in s.points:
-            if pred(p[0], self.noisy_y(p[1])):
+            y = p[1]
+            if self.noise:
+                ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+                y += self.rng.gauss(0.0, read_sigma("position", y, yhi - ylo,
+                                                    self.budget.j_eff))
+            if pred(p[0], y):
                 n += 1
-        return n
+        sigma = 0.0 if n <= 4 else 0.2 * n
+        return self._estimate(n, sigma, "count")
 
-    def stacked_value(self, s):
-        """Veridical stacked-segment values: segment length, not boundary.
+    def perceive_cell(self, row_key, col_key):
+        """Table/map cell lookup with position-channel noise."""
+        rk = str(row_key).strip().lower()
+        ck = str(col_key).strip().lower()
+        for row in self.chart.table:
+            label = str(row.get("row") or row.get("label")
+                        or next(iter(row.values()), "")).strip().lower()
+            if rk in label or label in rk:
+                for k, v in row.items():
+                    if ck in str(k).strip().lower():
+                        num = parse_scalar(v)
+                        if num is None:
+                            self.budget.debit(config.COSTS["read"])
+                            return Estimate(str(v), 0.0, "category",
+                                            probs={str(v): 1.0})
+                        return self._y_read(num)
+        raise ProgramError(f"table cell ({row_key!r}, {col_key!r}) not found")
 
-        Returns a Series of segment lengths for stacked marks (the spec's
-        per-series points already hold segment values if perception extracted
-        them as such; `notes` may say 'cumulative', in which case differences
-        against the series below the stack are needed via stacked_top).
-        """
-        return s
+    def axis_fraction(self, s, x):
+        """Truncated-axis misreading: the value's drawn height taken as a
+        fraction of a zero-based axis."""
+        est = self.perceive_value(s, x)
+        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
+        frac = (est.value - ylo) / max(yhi - ylo, 1e-9) * yhi
+        return Estimate(frac, est.sigma, "value")
 
     def stacked_top(self, s, below=None):
-        """Misconception: read a stacked segment's cumulative top boundary as
-        its value. `below` = list of series stacked underneath."""
+        """The cumulative top boundary of a stacked segment as a Series —
+        used by 'cumulative_top' encoding interpretations."""
+        self.budget.debit(config.COSTS["read"])
         below = below or []
         sub = Series({"name": s.name, "mark": s.mark})
         for p in s.points:
@@ -423,128 +516,109 @@ class Ctx:
             sub.points.append([p[0], total, p[2], total])
         return sub
 
-    def axis_fraction(self, s, x):
-        """Misconception helper: a value's height as a fraction of the drawn
-        axis, taking a truncated axis at face value. Returns the value the
-        reader *believes* they see if the axis started at zero."""
-        v = self.value_at(s, x)
-        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
-        return (v - ylo) / max(yhi - ylo, 1e-9) * yhi
-
-    def onset_of_rise(self, s, threshold=None, steep_frac=0.15):
-        """Misconception helper: x where the steep climb begins (readers
-        report this instead of the actual threshold crossing)."""
-        pts = sorted((p[0], p[1]) for p in s.points if p[0] is not None)
-        if len(pts) < 2:
-            raise ProgramError("need 2+ points")
-        ylo, yhi = self.chart.axis_span(self.chart.y_axis)
-        span = max(yhi - ylo, 1e-9)
-        gaps = [(x1 - x0) or 1e-9 for (x0, _), (x1, _) in zip(pts, pts[1:])]
-        med_gap = sorted(gaps)[len(gaps) // 2]
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            slope = (y1 - y0) / span / max((x1 - x0) / med_gap, 1e-9)
-            if slope > steep_frac and (threshold is None or y1 >= (threshold if threshold else 0)):
-                return self.noisy_x(x0)
-        return self.argmax(s)
-
-    def bias_x(self, x, ticks=0.5):
-        """Shift an x position by a fraction of the gridline gap (late/early
-        interpolation under sparse gridlines; negative = earlier)."""
-        return x + ticks * self.chart.tick_gap(self.chart.x_axis)
-
-    def adjacent_x(self, x, step=1):
-        """Misconception helper: slip to a neighboring category/tick."""
-        if self.chart.x_categories:
-            i = int(round(x)) + step
-            return float(max(0, min(len(self.chart.x_categories) - 1, i)))
-        return x + step * self.chart.tick_gap(self.chart.x_axis)
-
-    def other_series(self, s):
-        """Misconception helper: the wrong series (legend-mapping slip)."""
-        others = [t for t in self.chart.series_list if t.name != s.name]
-        if not others:
-            return s
-        return self.rng.choice(others)
-
-    def table_value(self, row_key, col_key):
-        """Look up a cell in a table chart by fuzzy row/column match."""
-        rk, ck = str(row_key).strip().lower(), str(col_key).strip().lower()
-        for row in self.chart.table:
-            label = str(row.get("row") or row.get("label") or
-                        next(iter(row.values()), "")).strip().lower()
-            if rk in label or label in rk:
-                for k, v in row.items():
-                    if ck in str(k).strip().lower():
-                        num = parse_scalar(v)
-                        return self.noisy_y(num) if num is not None else v
-        raise ProgramError(f"table cell ({row_key!r}, {col_key!r}) not found")
-
-    # -- answer selection -------------------------------------------------
-    def _numeric_options(self):
-        out = []
-        for o in self.options:
-            v = parse_scalar(o)
-            if v is not None:
-                out.append((o, v))
-        return out
-
-    def choose_value(self, v):
-        """Snap a numeric result to the nearest numeric option."""
-        nums = self._numeric_options()
-        if not nums:
-            raise ProgramError("no numeric options to snap to")
-        return min(nums, key=lambda ov: abs(ov[1] - v))[0]
-
-    def choose_x(self, xnum):
-        """Snap an x position to the option naming the nearest x label/date."""
-        if self.chart.x_categories:
-            label = str(self.x_label(xnum)).strip().lower()
-            for o in self.options:
-                if o.strip().lower() == label:
+    # -- binding and working memory ------------------------------------------
+    def bind_legend(self, name):
+        """Resolve a name to a series by noisy cue matching: swap
+        probability rises with the number of competing series and their cue
+        similarity (Bays et al. 2024, feature binding)."""
+        target = self.series(name)
+        others = [s for s in self.chart.series_list if s.name != target.name]
+        if not others or not self.noise:
+            return target
+        def similar(a, b):
+            ca, cb = a.color.strip().lower(), b.color.strip().lower()
+            return bool(ca and cb and (ca in cb or cb in ca))
+        p_swap = min(sum(config.SWAP_BASE
+                         * (config.SWAP_SIMILARITY_BOOST
+                            if similar(target, o) else 1.0)
+                         for o in others), config.SWAP_CAP)
+        if self.rng.random() < p_swap:
+            weights = [config.SWAP_SIMILARITY_BOOST
+                       if similar(target, o) else 1.0 for o in others]
+            r = self.rng.random() * sum(weights)
+            acc = 0.0
+            for o, w in zip(others, weights):
+                acc += w
+                if r <= acc:
                     return o
-            for o in self.options:
-                if label in o.strip().lower() or o.strip().lower() in label:
-                    return o
-        datelike = [o for o in self.options if is_datelike(o)]
-        if datelike:
-            xf = year_frac(xnum)
-            cands = [(o, year_frac(o)) for o in datelike]
-            cands = [(o, v) for o, v in cands if v is not None]
-            if cands and xf is not None:
-                return min(cands, key=lambda ov: year_distance(ov[1], xf))[0]
-        nums = [(o, parse_scalar(o)) for o in self.options]
-        nums = [(o, v) for o, v in nums if v is not None]
-        if nums:
-            return min(nums, key=lambda ov: abs(ov[1] - xnum))[0]
-        raise ProgramError("no option matches an x position")
+        return target
 
-    def choose_category(self, name):
-        key = str(name).strip().lower()
-        for o in self.options:
-            if o.strip().lower() == key:
-                return o
-        for o in self.options:
-            if key in o.strip().lower() or o.strip().lower() in key:
-                return o
-        raise ProgramError(f"no option matches category {name!r}")
+    def hold(self, est):
+        """Keep an intermediate Estimate in working memory: it degrades on
+        every subsequent operation."""
+        self.budget.debit(config.COSTS["hold"])
+        self.budget.register_hold(est)
+        return est
 
-    def choose_bool(self, b):
-        want = _TRUE if b else _FALSE
-        for o in self.options:
-            head = o.strip().lower().split(",")[0].split(".")[0]
-            if head in want or any(head.startswith(w) for w in want):
-                return o
-        raise ProgramError("no boolean option found")
+    # -- transformations -------------------------------------------------------
+    def _as_est(self, v, ctxname):
+        if not isinstance(v, Estimate):
+            raise ProgramError(f"{ctxname} needs an Estimate from a "
+                               "perceive_*/gist_*/transform operator")
+        return v
 
-    def choose_option(self, label):
-        return self.choose_category(label)
+    def compare(self, a, b):
+        """Signal-detection comparison of two Estimates."""
+        import math as _m
+        a, b = self._as_est(a, "compare"), self._as_est(b, "compare")
+        self.budget.debit(config.COSTS["transform"])
+        sd = max((a.sigma ** 2 + b.sigma ** 2) ** 0.5, 1e-9)
+        z = (float(a.value) - float(b.value)) / sd
+        p_greater = 0.5 * (1 + _m.erf(z / _m.sqrt(2)))
+        label = "greater" if p_greater >= 0.5 else "less"
+        return Estimate(label, 0.0, "bool",
+                        probs={"greater": p_greater, "less": 1 - p_greater})
 
-    def unanswerable(self):
-        """Pick the 'Skip'/'Don't know'/'Cannot tell' style option."""
-        for o in self.options:
-            if any(k in o.strip().lower() for k in _SKIPLIKE):
-                return o
-        return self.rng.choice(self.options)
+    def _arith(self, a, b, fn, extra_rel=0.0):
+        a, b = self._as_est(a, "arithmetic"), self._as_est(b, "arithmetic")
+        self.budget.debit(config.COSTS["transform"])
+        v = fn(float(a.value), float(b.value))
+        sigma = (a.sigma ** 2 + b.sigma ** 2) ** 0.5 + extra_rel * abs(v)
+        return Estimate(v, sigma, "value")
 
-    def guess(self):
-        return self.rng.choice(self.options)
+    def add(self, a, b):
+        return self._arith(a, b, lambda x, y: x + y)
+
+    def subtract(self, a, b):
+        return self._arith(a, b, lambda x, y: x - y)
+
+    def ratio(self, a, b):
+        """Mental division — hardest arithmetic, extra multiplicative noise."""
+        return self._arith(a, b, lambda x, y: x / y if y else float("inf"),
+                           extra_rel=0.05)
+
+    # -- response ---------------------------------------------------------------
+    def _respond(self, est, kind):
+        est = self._as_est(est, f"respond_{kind}") \
+            if not isinstance(est, Estimate) else est
+        if kind in ("x", "value") and est.probs is None:
+            est.kind = kind
+        self.recorded = est
+        self.responded = True
+        return est
+
+    def respond_value(self, est):
+        return self._respond(est, "value")
+
+    def respond_x(self, est):
+        return self._respond(est, "x")
+
+    def respond_category(self, est):
+        if not isinstance(est, Estimate):
+            est = Estimate(str(est), 0.0, "category", probs={str(est): 1.0})
+        est.kind = "category"
+        return self._respond(est, "category")
+
+    def respond_bool(self, est, true_if=None):
+        """Answer a yes/no question. `true_if` maps a compare() estimate's
+        labels to truth: respond_bool(ctx.compare(a, b), true_if="greater")
+        means 'yes iff a > b'."""
+        if not isinstance(est, Estimate):
+            label = "true" if est else "false"
+            est = Estimate(label, 0.0, "bool", probs={label: 1.0})
+        elif true_if is not None and est.probs is not None:
+            p_true = est.probs.get(true_if, 0.0)
+            est = Estimate("true" if p_true >= 0.5 else "false", 0.0, "bool",
+                           probs={"true": p_true, "false": 1.0 - p_true})
+        est.kind = "bool"
+        return self._respond(est, "bool")
