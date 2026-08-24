@@ -144,6 +144,10 @@ the paper's core point — the representation is a likelihood, not a point.
 `ctx.respond_x / respond_value / respond_category / respond_bool` take an
 `Estimate` and produce a softmax over options with temperature scaled by the
 estimate's own σ (an uncertain reader spreads more; a precise one commits).
+Softmax discrimination is d/(τ·σ) — dimensionless, so the global τ is
+comparable across items; the median option gap enters only the opt-out
+criterion below (σ relative to option spacing decides whether the options
+are discriminable at all).
 **Opt-out:** if the estimate's precision is below a global criterion θ_skip
 and a skip-like option exists, respond with it — replacing the `_SKIPLIKE`
 string hack with a metacognitive mechanism (Bays et al., 'Access to memory
