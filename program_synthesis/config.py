@@ -50,3 +50,45 @@ LAPSE_MAX = 0.15  # upper bound on the uniform-guess lapse rate when fitting
 # Synthesis refinement (train items only; MDA-style residual feedback).
 MAX_REFINE_ROUNDS = 2
 REFINE_JSD_THRESHOLD = 0.15  # re-synthesize train items whose JSD exceeds this
+
+# ---------------------------------------------------------------------------
+# Resource-rational execution tier (fixed at literature values, never fitted).
+# ---------------------------------------------------------------------------
+
+# Channel Weber fractions, ordered per Cleveland & McGill (1984) as
+# replicated by Heer & Bostock (2010): position < length < slope < area.
+CHANNEL_WEBER = {"position": 0.03, "length": 0.06, "slope": 0.10, "area": 0.14}
+MAGNITUDE_FLOOR = 0.05     # min |magnitude| as fraction of axis span
+STEVENS_AREA = 0.8         # Stevens (1957) power-law exponent for area
+
+J_MAX = 40.0               # total precision budget at effort=1, mult=1
+SETSIZE_GAMMA = 0.7        # precision-per-read set-size exponent (Bays et al. 2024)
+VP_SIGMA = 0.35            # lognormal sd of per-reader precision multiplier
+                           # (variable-precision model, Bays et al. 2024 Fig 3d)
+
+SWAP_BASE = 0.03           # legend swap prob per competing series (VWM swap lit.)
+SWAP_SIMILARITY_BOOST = 2.0  # multiplier when cue features are similar
+SWAP_CAP = 0.4
+HOLD_DECAY = 0.9           # held-estimate precision multiplier per later op
+
+# Operator costs (budget units).
+COSTS = {"read": 1.0, "feature": 1.0, "crossing": 2.0, "gist": 0.5,
+         "hold": 0.5, "transform": 0.5}
+
+# Monte-Carlo cells.
+EFFORT_GRID = [0.1, 0.3, 0.5, 0.7, 0.9]
+N_READERS_PER_CELL = 60
+
+# Zero-fit ("literature-prior") response defaults; the fitted tier learns
+# these plus effort alpha/beta and per-category prior strengths.
+DEFAULT_EFFORT_ALPHA = 2.0
+DEFAULT_EFFORT_BETA = 2.0
+RESP_TAU = 1.0             # response softmax scale (multiplies estimate sigma)
+SKIP_LOG_SIGMA = 0.0       # opt-out criterion on log normalized sigma
+SKIP_KAPPA = 1.0           # opt-out sigmoid width
+ZERO_FIT_LAPSE = 0.02
+
+# New outputs.
+CELL_RECORDS_JSONL = OUT_DIR / "cell_records.jsonl"
+LIBRARY_JSON = OUT_DIR / "library_source.json"
+FIT_POSTERIOR_JSON = OUT_DIR / "fit_posterior.json"

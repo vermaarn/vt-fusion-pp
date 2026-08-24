@@ -3,3 +3,5 @@ pydantic
 pandas
 numpy
 scipy
+pymc
+pytest
