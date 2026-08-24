@@ -1,20 +1,27 @@
 """Load, validate, and Monte-Carlo-execute synthesized reader programs.
 
-Validation enforces the no-useless-code contract:
-  1. the source compiles and defines POLICIES (with "veridical") + program(ctx)
-  2. no assigned-but-never-read variables, no branches on policies that are
-     not declared in POLICIES
-  3. every executable line of program() runs under at least one policy
-  4. every declared misconception policy actually shifts the answer
-     distribution away from the veridical one (otherwise it is dead weight)
+Execution is decomposable: interpretation draws are discrete, so the
+enumerator drives every sample_interpretation call through each hypothesis
+(the lattice), crossed with the effort quadrature grid. Each (combo,
+effort) cell records readers' typed internal Estimates; prediction is an
+analytic mixture (response.predict_item), so fitting never re-executes.
+
+Validation enforces the translated no-useless-code contract: no POLICIES /
+ctx.policy, no unused variables, no dead lines, every hypothesis reachable
+and consequential, taxonomy codes valid, no hypotheses duplicating
+operator-derived error modes, the all-deliberate combo mostly succeeding,
+and the program answering through a respond_* operator.
 """
 
 import ast
 import random
+import re
 import sys
-from collections import Counter
 
+import config
+import response
 from dsl import ChartSpec, Ctx, ProgramError
+from kernels import Estimate
 
 SAFE_BUILTINS = {k: __builtins__[k] if isinstance(__builtins__, dict)
                  else getattr(__builtins__, k)
@@ -24,82 +31,160 @@ SAFE_BUILTINS = {k: __builtins__[k] if isinstance(__builtins__, dict)
                            "map", "filter", "reversed", "isinstance",
                            "ValueError", "KeyError", "IndexError", "Exception"]}
 
-NOISE_SIGMA = 0.35  # lognormal sd of per-reader noise_scale
+MAX_COMBOS = 64
+
+# Hypothesis names that duplicate operator-derived error modes -> the
+# operator that already produces the behavior.
+REDUNDANT_NAME_PATTERNS = [
+    (r"wrong[_ ]?series|other[_ ]?series|swap|legend", "bind_legend"),
+    (r"adjacent|neighbor|next[_ ]?tick|off[_ ]?by[_ ]?one", "perceptual noise + response softmax"),
+    (r"gridline|round[_ ]?number|snap", "landmark shrinkage (automatic on every read)"),
+    (r"skip|opt[_ ]?out|dont[_ ]?know|cannot", "metacognitive opt-out (automatic in respond_*)"),
+    (r"lapse|guess|random", "the lapse parameter"),
+    (r"imprecis|noise|sloppy", "the precision budget"),
+]
 
 
 def load_program(source):
     ns = {"__builtins__": SAFE_BUILTINS, "ProgramError": ProgramError}
     code = compile(source, "<program>", "exec")
     exec(code, ns)
-    policies = ns.get("POLICIES")
+    if "POLICIES" in ns:
+        raise ValueError("POLICIES is no longer part of the contract; "
+                         "declare hypotheses inside sample_interpretation")
     fn = ns.get("program")
-    if not isinstance(policies, dict) or "veridical" not in policies:
-        raise ValueError("POLICIES must be a dict containing 'veridical'")
     if not callable(fn):
         raise ValueError("program(ctx) not defined")
-    return policies, fn
+    return fn
 
 
-def _make_ctx(chart, item, policy, rng):
-    return Ctx(chart, item["options"], rng, policy=policy,
-               noise_scale=rng.lognormvariate(0.0, NOISE_SIGMA),
-               correct_answer=item.get("correct_answer"))
+def _make_ctx(chart, item, rng, **kw):
+    return Ctx(chart, item["options"], rng, **kw)
 
 
-def run_policy(fn, chart, item, policy, n, seed, trace_lines=None):
-    """Run `fn` for n simulated readers under one policy.
+def enumerate_lattice(fn, chart, item):
+    """Discover interpretation sites and the combo cross-product.
 
-    Returns ({option: prob}, error_rate). Reader-level failures (ProgramError
-    or anything else) fall back to a uniform guess — a reader who cannot
-    execute their strategy still answers. If `trace_lines` is a set, executed
-    line numbers of the synthesized source are added to it (first 3 readers).
+    Runs with meter=True, noise=False (sites must not depend on noisy
+    draws) and a fixed rng, forcing prefixes depth-first until every run
+    completes with no unforced site.
     """
-    counts = Counter()
-    errors = 0
-    for i in range(n):
-        # Common random numbers across policies: reader i has the same
-        # noise draws under every policy, so policy distributions differ
-        # only where the strategy differs (and the useless-policy check
-        # is exact rather than drowned in MC noise).
-        rng = random.Random(f"{seed}|{i}")
-        ctx = _make_ctx(chart, item, policy, rng)
-        tracing = trace_lines is not None and i < 3
-        if tracing:
-            def tracer(frame, event, arg):
-                if frame.f_code.co_filename == "<program>" and event == "line":
-                    trace_lines.add(frame.f_lineno)
-                return tracer
-            sys.settrace(tracer)
+    sites, combos, frontier = [], [], [()]
+    while frontier:
+        prefix = frontier.pop()
+        ctx = _make_ctx(chart, item, random.Random(0), forced=prefix,
+                        meter=True, noise=False)
         try:
-            ans = fn(ctx)
+            fn(ctx)
         except ProgramError:
-            errors += 1
-            ans = ctx.guess()
+            pass
         except Exception:
-            errors += 1
-            ans = ctx.guess()
-        finally:
-            if tracing:
-                sys.settrace(None)
-        ans = str(ans)
-        if ans not in ctx.options:
-            errors += 1
-            ans = ctx.guess()
-        counts[ans] += 1
-    total = sum(counts.values())
-    return ({o: counts.get(str(o), 0) / total for o in item["options"]},
-            errors / n)
+            pass
+        calls = ctx.interp_calls
+        # register / check site specs
+        for i, call in enumerate(calls):
+            if i < len(sites):
+                if sites[i]["names"] != call["names"]:
+                    raise ValueError(
+                        f"interpretation site {i} is unstable across runs "
+                        f"({sites[i]['names']} vs {call['names']}); sites "
+                        "must not depend on noisy draws")
+            else:
+                sites.append({"names": call["names"], "spec": call["spec"]})
+        if len(calls) > len(prefix):
+            names = calls[len(prefix)]["names"]
+            for nm in reversed(names):
+                frontier.append(tuple(prefix) + (nm,))
+        else:
+            combos.append(tuple(prefix))
+        if len(combos) + len(frontier) > MAX_COMBOS:
+            raise ValueError(f"interpretation lattice exceeds {MAX_COMBOS} "
+                             "combinations")
+    return sites, sorted(set(combos))
 
 
-def policy_distributions(source, chart_dict, item, n=200, seed=0):
-    """{policy: {option: prob}}, {policy: error_rate}, executed line set."""
-    policies, fn = load_program(source)
+def meter_cost(fn, chart, item, combo):
+    ctx = _make_ctx(chart, item, random.Random(0), forced=combo,
+                    noise=False)
+    try:
+        fn(ctx)
+    except (ProgramError, Exception):
+        pass
+    return max(ctx.budget.spent, 1.0)
+
+
+def _run_reader(fn, chart, item, combo, effort, cost, rng):
+    mult = rng.lognormvariate(0.0, config.VP_SIGMA)
+    ctx = _make_ctx(chart, item, rng, forced=combo, effort=effort,
+                    mult=mult, total_cost=cost)
+    try:
+        fn(ctx)
+    except (ProgramError, Exception):
+        return {"kind": "error", "value": None, "sigma": 0.0, "probs": None}, True
+    if not ctx.responded or not isinstance(ctx.recorded, Estimate):
+        return {"kind": "error", "value": None, "sigma": 0.0, "probs": None}, True
+    return ctx.recorded.to_record(), False
+
+
+def run_cells(source, chart_dict, item, n=None, seed=None,
+              trace_lines=None):
+    n = n or config.N_READERS_PER_CELL
+    seed = config.EXEC_SEED if seed is None else seed
+    fn = load_program(source)
     chart = ChartSpec(chart_dict)
-    dists, errs, lines = {}, {}, set()
-    for pol in policies:
-        dists[pol], errs[pol] = run_policy(fn, chart, item, pol, n, seed,
-                                           trace_lines=lines)
-    return dists, errs, lines
+    sites, combos = enumerate_lattice(fn, chart, item)
+    out_combos = []
+    for combo in combos:
+        cost = meter_cost(fn, chart, item, combo)
+        cells = {}
+        for e in config.EFFORT_GRID:
+            estimates, errors = [], 0
+            for i in range(n):
+                # Common random numbers: reader i draws identically in
+                # every cell, so cells differ only through the strategy.
+                rng = random.Random(f"{seed}|{i}")
+                tracing = trace_lines is not None and i < 3
+                if tracing:
+                    def tracer(frame, event, arg):
+                        if frame.f_code.co_filename == "<program>" \
+                                and event == "line":
+                            trace_lines.add(frame.f_lineno)
+                        return tracer
+                    sys.settrace(tracer)
+                try:
+                    rec, err = _run_reader(fn, chart, item, combo, e, cost, rng)
+                finally:
+                    if tracing:
+                        sys.settrace(None)
+                estimates.append(rec)
+                errors += err
+            cells[str(e)] = {"estimates": estimates, "error_rate": errors / n}
+        out_combos.append({"choices": list(combo), "cost": cost,
+                           "cells": cells})
+    return {"options": [str(o) for o in item["options"]],
+            "x_categories": [str(c) for c in chart.x_categories],
+            "sites": sites, "combos": out_combos}
+
+
+def zero_fit_dist(record):
+    return response.predict_item(record, response.default_params())
+
+
+def _deliberate_combo(sites, combos):
+    """The all-deliberate combo: at each site, the first explicitly-weighted
+    (non-Prior) hypothesis."""
+    target = tuple(next((n for n in s["names"]
+                         if not isinstance(s["spec"][n], dict)),
+                        s["names"][0]) for s in sites)
+    return target if target in combos else (combos[0] if combos else ())
+
+
+def _single_dist(record, combo_choices):
+    sub = dict(record)
+    sub["combos"] = [c for c in record["combos"]
+                     if tuple(c["choices"]) == tuple(combo_choices)]
+    sub["sites"] = []   # with sites empty, combo_prob == 1 for the single combo
+    return response.predict_item(sub, response.default_params())
 
 
 def tvd(p, q):
@@ -108,16 +193,23 @@ def tvd(p, q):
 
 
 # ---------------------------------------------------------------------------
-# Static lint (unused assignments, undeclared policy branches)
+# Static lint
 # ---------------------------------------------------------------------------
 
-def _lint_source(source, declared_policies):
+def _lint_source(source):
     problems = []
     tree = ast.parse(source)
-    prog = next((n for n in tree.body
-                 if isinstance(n, ast.FunctionDef) and n.name == "program"), None)
-    if prog is None:
+    top_names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+    if "program" not in top_names:
         return ["no program() function"]
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if getattr(t, "id", None) == "POLICIES":
+                    problems.append("POLICIES is banned: declare hypotheses "
+                                    "inside ctx.sample_interpretation")
+    prog = next(n for n in tree.body
+                if isinstance(n, ast.FunctionDef) and n.name == "program")
 
     stored, loaded = {}, set()
     for node in ast.walk(prog):
@@ -126,27 +218,15 @@ def _lint_source(source, declared_policies):
                 stored.setdefault(node.id, node.lineno)
             else:
                 loaded.add(node.id)
+        if (isinstance(node, ast.Attribute) and node.attr == "policy"
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "ctx"):
+            problems.append(f"line {node.lineno}: ctx.policy no longer "
+                            "exists; branch on sample_interpretation draws")
     for name, lineno in stored.items():
         if name not in loaded and not name.startswith("_"):
             problems.append(f"line {lineno}: variable '{name}' assigned but "
-                            "never used")
-
-    for node in ast.walk(prog):
-        if (isinstance(node, ast.Compare)
-                and isinstance(node.left, ast.Attribute)
-                and node.left.attr == "policy"):
-            for comp in node.comparators:
-                vals = []
-                if isinstance(comp, ast.Constant):
-                    vals = [comp.value]
-                elif isinstance(comp, (ast.Tuple, ast.List, ast.Set)):
-                    vals = [e.value for e in comp.elts
-                            if isinstance(e, ast.Constant)]
-                for v in vals:
-                    if v not in declared_policies:
-                        problems.append(
-                            f"line {node.lineno}: branch on policy {v!r} "
-                            "which is not declared in POLICIES (dead code)")
+                            "never used (unused)")
     return problems
 
 
@@ -162,47 +242,74 @@ def _executable_lines(source):
     return lines
 
 
-def validate_program(source, chart_dict, item, taxonomy_codes, n=60, seed=0):
-    """Full validation. Returns (ok, problems, dists) — dists is the
-    per-policy distribution dict when execution succeeded."""
+def _redundant_hypotheses(sites):
+    problems = []
+    for si, site in enumerate(sites):
+        for name in site["names"]:
+            for pat, op in REDUNDANT_NAME_PATTERNS:
+                if re.search(pat, name.lower()):
+                    problems.append(
+                        f"site {si} hypothesis {name!r} duplicates an "
+                        f"operator-derived error mode — {op} already "
+                        "produces this behavior; remove the hypothesis")
+    return problems
+
+
+def validate_program(source, chart_dict, item, taxonomy_codes, n=40, seed=0):
+    """Full validation. Returns (ok, problems, record) — record is the cell
+    record when execution succeeded (reusable for zero-fit)."""
     problems = []
     try:
-        policies, _fn = load_program(source)
+        problems += _lint_source(source)
+        load_program(source)
     except (SyntaxError, ValueError) as e:
-        return False, [f"load error: {e}"], None
+        return False, problems + [f"load error: {e}"], None
+    if problems and any("POLICIES" in p or "no program()" in p
+                        for p in problems):
+        return False, problems, None
 
-    for pol, spec in policies.items():
-        if not isinstance(spec, dict) or "weight" not in spec:
-            problems.append(f"policy {pol!r}: missing weight")
-            continue
-        if pol != "veridical":
-            cat = spec.get("category")
-            if cat not in taxonomy_codes:
-                problems.append(f"policy {pol!r}: category {cat!r} is not a "
-                                "taxonomy code")
-
-    problems += _lint_source(source, set(policies))
-
+    trace_lines = set()
     try:
-        dists, errs, lines = policy_distributions(source, chart_dict, item,
-                                                  n=n, seed=seed)
+        record = run_cells(source, chart_dict, item, n=n, seed=seed,
+                           trace_lines=trace_lines)
     except Exception as e:
         return False, problems + [f"execution error: {e}"], None
 
-    if errs.get("veridical", 1.0) > 0.5:
-        problems.append(f"veridical policy fails on {errs['veridical']:.0%} "
-                        "of readers (falls back to guessing)")
+    sites, combos = record["sites"], [tuple(c["choices"])
+                                      for c in record["combos"]]
+    for si, site in enumerate(sites):
+        for name, spec in site["spec"].items():
+            if isinstance(spec, dict) and spec["code"] not in taxonomy_codes:
+                problems.append(f"site {si} hypothesis {name!r}: category "
+                                f"{spec['code']!r} is not a taxonomy code")
+    problems += _redundant_hypotheses(sites)
 
-    uncovered = _executable_lines(source) - lines
+    delib = _deliberate_combo(sites, combos)
+    delib_rec = next(c for c in record["combos"]
+                     if tuple(c["choices"]) == delib)
+    mid = str(config.EFFORT_GRID[len(config.EFFORT_GRID) // 2])
+    if delib_rec["cells"][mid]["error_rate"] > 0.5:
+        problems.append(
+            f"deliberate strategy fails for "
+            f"{delib_rec['cells'][mid]['error_rate']:.0%} of readers")
+    if all(est["kind"] == "error"
+           for est in delib_rec["cells"][mid]["estimates"]):
+        problems.append("program never reaches a respond_* operator; return "
+                        "ctx.respond_x/value/category/bool(estimate)")
+
+    uncovered = _executable_lines(source) - trace_lines
     if uncovered:
-        problems.append("lines never executed under any policy (dead code): "
+        problems.append("lines never executed under any combo (dead code): "
                         + ", ".join(str(l) for l in sorted(uncovered)))
 
-    for pol, d in dists.items():
-        if pol == "veridical":
+    base = _single_dist(record, delib)
+    for combo in combos:
+        if combo == delib:
             continue
-        if tvd(d, dists["veridical"]) < 0.02:
-            problems.append(f"policy {pol!r} produces the same answer "
-                            "distribution as veridical (useless policy)")
+        if tvd(_single_dist(record, combo), base) < 0.02:
+            diff = [c for c, d in zip(combo, delib) if c != d]
+            problems.append(
+                f"hypothesis {diff or list(combo)} produces the same answer "
+                "distribution as the deliberate parse (useless hypothesis)")
 
-    return not problems, problems, dists
+    return not problems, problems, record
