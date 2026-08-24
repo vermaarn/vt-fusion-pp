@@ -205,21 +205,28 @@ re-executes programs.
 
 ## Fitting: PyMC, multinomial likelihood, literature priors
 
-Replaces the scipy L-BFGS JSD minimization. The recorded per-cell estimates
-make `P(option | θ)` a deterministic transform of θ, wrapped in a PyMC
-model with a **Multinomial likelihood over the observed human answer
-counts** on train items (weights items by sample size, unlike JSD). NUTS
-gives posteriors over:
+Replaces the scipy L-BFGS JSD minimization. Parameters split into two
+tiers, because recorded noise draws (and control flow that branches on
+noisy values) depend on the perception kernels — those cannot be
+differentiated through without re-execution:
 
-- effort distribution α, β and budget scale `J_max`
-- precision-variability spread
-- channel Weber fractions `w_position, w_length, w_slope, w_area` —
-  **informative priors from Heer & Bostock (2010)**
-- category-adjustment (landmark shrinkage) weight
-- swap-error base rate and similarity slope — informative priors from the
-  VWM swap literature
-- hold/decay rate, set-size exponent γ
-- opt-out criterion θ_skip, residual lapse (capped), softmax scale
+**Execution tier (fixed at literature values, never fitted):** channel
+Weber fractions `w_position, w_length, w_slope, w_area` (Heer & Bostock
+2010), swap-error base rate and similarity boost (VWM swap literature),
+landmark-shrinkage law, hold decay, set-size exponent γ, budget scale
+`J_max`, precision-variability spread. These live in `config.py` with
+citations; a sensitivity sweep (re-execute at ±50% on each) replaces
+fitting them.
+
+**Fitted tier (analytic given recorded estimates):** the recorded per-cell
+estimates make `P(option | θ)` a deterministic, differentiable transform of
+θ, wrapped in a PyMC model with a **Multinomial likelihood over the
+observed human answer counts** on train items (weights items by sample
+size, unlike JSD). NUTS gives posteriors over:
+
+- effort distribution α, β (quadrature weights over the effort grid)
+- response scale τ, smooth opt-out criterion θ_skip
+- residual lapse (capped)
 - per-taxonomy-category prior strengths `s_c` (log-normal, centered at 1)
 
 Zero-fit mode = **literature-prior mode**: all parameters at their prior
@@ -291,5 +298,7 @@ color, proximity — needed by `bind_legend` similarity), `common.py` splits,
   on wrong-series answers growing with series count/similarity; opt-out
   mass on low-precision items; more misconception mass on items whose
   deliberate strategy is expensive (many reads/holds).
-- Fitted Weber fractions land near their literature priors (sanity check
-  that the model is doing perception, not memorizing residuals).
+- Sensitivity sweep: test JSD degrades smoothly (no cliff) when each
+  execution-tier perception parameter is perturbed ±50% from its
+  literature value — evidence the fit is not riding a knife-edge kernel
+  setting.
