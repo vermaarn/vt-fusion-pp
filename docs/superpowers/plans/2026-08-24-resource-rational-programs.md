@@ -720,8 +720,10 @@ git commit -m "feat(ps): response layer — precision-scaled softmax, metacognit
 
 
 def line_chart_spec():
-    """Two-series line chart; Mandel crosses 6.9 between x=6 and x=8;
-    Rowan crosses between x=2 and x=4. Ticks every 2."""
+    """Two-series line chart. Mandel is flat, jumps steeply at x=4 (the
+    onset_of_rise), and crosses 6.9 near x=7.1 — so the onset misconception
+    lands on option "4" while the deliberate crossing lands on "7".
+    Ticks every 2."""
     return {
         "chart_type": "line",
         "x_axis": {"kind": "linear", "min": "0", "max": "10",
@@ -731,9 +733,10 @@ def line_chart_spec():
         "legend": {},
         "series": [
             {"name": "Mandel", "mark": "line", "color": "blue",
-             "points": [{"x": "0", "y": "5"}, {"x": "2", "y": "5"},
-                        {"x": "4", "y": "5"}, {"x": "6", "y": "6"},
-                        {"x": "8", "y": "9"}, {"x": "10", "y": "9.5"}]},
+             "points": [{"x": "0", "y": "4"}, {"x": "2", "y": "4"},
+                        {"x": "4", "y": "4"}, {"x": "5", "y": "6"},
+                        {"x": "6", "y": "6.5"}, {"x": "7", "y": "6.8"},
+                        {"x": "8", "y": "7.5"}, {"x": "10", "y": "8"}]},
             {"name": "Rowan", "mark": "line", "color": "light blue",
              "points": [{"x": "0", "y": "6"}, {"x": "2", "y": "6.5"},
                         {"x": "4", "y": "8"}, {"x": "6", "y": "8.5"},
@@ -816,13 +819,13 @@ def test_perceive_value_returns_estimate_and_debits():
     assert est.kind == "value"
     assert est.sigma > 0
     assert ctx.budget.spent == config.COSTS["read"]
-    assert 7.0 < est.value < 11.0         # around true 9, noisy + shrunk
+    assert 6.0 < est.value < 9.0          # around true 7.5, noisy + shrunk
 
 
 def test_noise_off_is_deterministic_but_sigma_reported():
     ctx = make_ctx(noise=False)
     est = ctx.perceive_value(ctx.series("Mandel"), 8)
-    assert est.value == pytest.approx(9.0, abs=0.6)  # shrinkage only
+    assert est.value == pytest.approx(7.5, abs=0.6)  # shrinkage only
     assert est.sigma > 0
 
 
