@@ -8,7 +8,8 @@ def test_includes_called_ops_and_kernels():
                    "def bind_legend", "def respond_x",
                    "def sample_interpretation",
                    "def read_sigma", "def shrink_to_landmark",
-                   "class Estimate", "class Budget", "class Prior"]:
+                   "class Estimate", "class Budget", "class Prior",
+                   "def interp_probs", "def option_probs"]:
         assert needle in src, needle
 
 

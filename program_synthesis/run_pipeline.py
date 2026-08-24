@@ -7,7 +7,7 @@
 Stages:
   1. perceive_chart      image -> ChartSpec (1 API call per image, cached)
   2. synthesize_programs item -> validated reader program (cached)
-  3. execute_programs    Monte-Carlo per-policy distributions (local)
+  3. execute_programs    Monte-Carlo cell-record distributions (local)
   4. fit_weights         zero-fit + global category-strength fit (local)
   5. evaluate            JSD/TVD vs. human distributions (local)
   then MAX_REFINE_ROUNDS of: refine worst train items -> 3 -> 4 -> 5.

@@ -31,7 +31,7 @@ METHOD_COLORS = {
     "Program (zero-fit)": "#1baf7a",
     "LLM direct": "#eda100",
 }
-POLICY_BAR = "#2a78d6"  # single hue: per-policy charts encode magnitude only
+POLICY_BAR = "#2a78d6"  # single hue: per-combo charts encode magnitude only
 
 st.set_page_config(page_title="Program Synthesis Explorer", layout="wide")
 

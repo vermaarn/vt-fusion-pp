@@ -18,7 +18,9 @@ import common
 import config
 import executor
 
-SWEEPABLE = ["J_MAX", "SETSIZE_GAMMA", "SWAP_BASE", "HOLD_DECAY"] + \
+SWEEPABLE = ["J_MAX", "SETSIZE_GAMMA", "SWAP_BASE", "HOLD_DECAY",
+             "SWAP_SIMILARITY_BOOST", "VP_SIGMA", "STEVENS_AREA",
+             "MAGNITUDE_FLOOR"] + \
     [f"CHANNEL_WEBER.{k}" for k in config.CHANNEL_WEBER]
 
 

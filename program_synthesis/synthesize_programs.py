@@ -15,6 +15,8 @@ distribution diverges most from the human one, showing the residuals
 
 import argparse
 import json
+import os
+import threading
 
 from pydantic import BaseModel, Field
 
@@ -24,6 +26,8 @@ import executor
 
 MAX_ATTEMPTS = 3
 VALIDATION_N = 60
+
+_LIBRARY_LOCK = threading.Lock()
 
 DSL_API = '''
 # INTERPRETATION (probabilistic language of thought) — for CONCEPTUAL
@@ -127,6 +131,9 @@ SYSTEM = (
     "interpretation combo (dead code is rejected); no unused variables.\n"
     "- Branch only on sample_interpretation results or est.sample(ctx.rng) "
     "draws. End with exactly one ctx.respond_* call and return its result.\n"
+    "- Interpretation sites (sample_interpretation calls) must be reached "
+    "unconditionally — never place one inside a branch that depends on an "
+    "est.sample() draw.\n"
     "- Do not add noise, lapse, or option-matching yourself — perception, "
     "response, and metacognition are the harness's job. Model only the "
     "STRATEGY and its conceptual ambiguity."
@@ -182,12 +189,15 @@ def save_library(program_source):
     from dsl import resolve_library_source, library_hash
     resolved = resolve_library_source(program_source)
     h = library_hash(resolved)
-    store = {}
-    if config.LIBRARY_JSON.exists():
-        store = json.loads(config.LIBRARY_JSON.read_text())
-    if h not in store:
-        store[h] = resolved
-        config.LIBRARY_JSON.write_text(json.dumps(store, indent=1))
+    with _LIBRARY_LOCK:
+        store = {}
+        if config.LIBRARY_JSON.exists():
+            store = json.loads(config.LIBRARY_JSON.read_text())
+        if h not in store:
+            store[h] = resolved
+            tmp_path = config.LIBRARY_JSON.with_suffix(".json.tmp")
+            tmp_path.write_text(json.dumps(store, indent=1))
+            os.replace(tmp_path, config.LIBRARY_JSON)
     return h
 
 

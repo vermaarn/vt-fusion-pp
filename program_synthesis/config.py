@@ -24,7 +24,6 @@ TAXONOMY_JSON = MM_OUT / "taxonomy.json"
 # This pipeline's outputs.
 CHART_SPECS_JSONL = OUT_DIR / "chart_specs.jsonl"
 PROGRAMS_JSONL = OUT_DIR / "programs.jsonl"
-POLICY_DISTS_JSONL = OUT_DIR / "policy_distributions.jsonl"
 FITTED_WEIGHTS_JSON = OUT_DIR / "fitted_weights.json"
 PREDICTIONS_JSON = OUT_DIR / "predictions.json"
 EVAL_CSV = OUT_DIR / "evaluation.csv"
@@ -41,7 +40,6 @@ TEST_FRACTION = 0.3
 SPLIT_SEED = 7
 
 # Monte-Carlo execution.
-N_READERS_PER_POLICY = 200
 EXEC_SEED = 11
 
 # Mixture model.

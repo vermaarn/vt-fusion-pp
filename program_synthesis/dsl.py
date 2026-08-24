@@ -636,7 +636,7 @@ import kernels as _kernels
 
 # Kernel-level dependencies of each Ctx operator (beyond other Ctx methods).
 _KERNEL_DEPS = {
-    "sample_interpretation": [_kernels.Prior],
+    "sample_interpretation": [_kernels.Prior, _kernels.interp_probs],
     "prior": [_kernels.Prior],
     "_estimate": [_kernels.Estimate, _kernels.shrink_to_landmark],
     "_y_read": [_kernels.read_sigma, _kernels.Budget],
@@ -731,6 +731,13 @@ def resolve_library_source(program_source):
         fn = getattr(Ctx, op, None)
         if fn is not None:
             parts.append(_inspect.getsource(fn))
+
+    respond_ops = {"respond_x", "respond_value", "respond_category",
+                   "respond_bool"}
+    if respond_ops & set(ctx_ops):
+        import response  # lazy: response imports dsl, avoid a module cycle
+        parts.append("# response layer (applied at mix time):")
+        parts.append(_inspect.getsource(response.option_probs))
     return "\n".join(parts)
 
 

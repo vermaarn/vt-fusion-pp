@@ -141,15 +141,22 @@ def _reader_probs_numpy(pre, ci, ei, params):
         s = np.maximum(params["tau"] * S, 1e-9)
         logits = -0.5 * (D / s) ** 2
         finite = np.isfinite(logits)
+        has_finite = finite.any(axis=1)
         mx = np.where(finite, logits, -np.inf).max(axis=1, keepdims=True)
+        mx = np.where(has_finite[:, None], mx, 0.0)  # avoid inf-inf=nan warnings
         p = np.where(finite, np.exp(logits - mx), 0.0)
-        p = p / p.sum(axis=1, keepdims=True)
+        denom = np.where(has_finite[:, None], p.sum(axis=1, keepdims=True), 1.0)
+        p = p / denom
         if pre.skip_idx >= 0:
             z = (np.log(pre.S[ci, ei][num]) - params["skip_log_sigma"]) \
                 / params["skip_kappa"]
             p_skip = 1.0 / (1.0 + np.exp(-z))
-            p = p * (1 - p_skip[:, None])
-            p[:, pre.skip_idx] += p_skip
+            p_mixed = p * (1 - p_skip[:, None])
+            p_mixed[:, pre.skip_idx] += p_skip
+            p = np.where(has_finite[:, None], p_mixed, p)
+        # rows with no finite logit at all -> uniform, bypassing skip mixing
+        # (matches response.option_probs' early return for this case).
+        p[~has_finite] = 1.0 / k
         out[num] = p
     return out
 
@@ -243,12 +250,15 @@ def _item_probs_pt(pre, pt, w_e, log_s, code_ix, tau, skip, lapse):
                                          pre.D[ci, ei][num], 1e9))
                 fin = pt.constant(
                     np.isfinite(pre.D[ci, ei][num]).astype(float))
+                row_has = pt.sum(fin, axis=1)
                 S = pt.constant(pre.S[ci, ei][num][:, None])
-                s = tau * S + 1e-9
+                s = pt.maximum(tau * S, 1e-9)
                 logits = -0.5 * (D / s) ** 2
                 ex = pt.exp(logits - pt.max(logits, axis=1, keepdims=True)) \
                     * fin
-                pnum = ex / pt.sum(ex, axis=1, keepdims=True)
+                denom = pt.switch(row_has[:, None] > 0,
+                                  pt.sum(ex, axis=1, keepdims=True), 1.0)
+                pnum = ex / denom
                 if pre.skip_idx >= 0:
                     z = (pt.log(pt.constant(pre.S[ci, ei][num])) - skip) \
                         / config.SKIP_KAPPA
@@ -257,6 +267,10 @@ def _item_probs_pt(pre, pt, w_e, log_s, code_ix, tau, skip, lapse):
                     pnum = pt.set_subtensor(
                         pnum[:, pre.skip_idx],
                         pnum[:, pre.skip_idx] + ps)
+                # rows with no finite logit -> uniform, replacing the whole
+                # row AFTER skip mixing (matches option_probs' early return,
+                # which bypasses skip mixing entirely for that case).
+                pnum = pt.switch(row_has[:, None] > 0, pnum, 1.0 / k)
                 cell_mean = (pt.sum(pnum, axis=0) + fixed_mean) / n_readers
             else:
                 cell_mean = pt.constant(fixed_mean / max(n_readers, 1))
