@@ -66,6 +66,7 @@ def sweep(param, factors=(0.5, 1.0, 1.5), limit=None):
     results = {}
     for f in factors:
         jsds = []
+        failed = 0
         with scaled(param, f):
             for iid in targets:
                 item = items[iid]
@@ -79,9 +80,12 @@ def sweep(param, factors=(0.5, 1.0, 1.5), limit=None):
                     jsds.append(fit_weights.jsd(
                         [d[l] for l in labels], [emp[iid][l] for l in labels]))
                 except Exception:
+                    failed += 1
                     continue
-        results[f] = float(np.mean(jsds)) if jsds else None
-        print(f"{param} x{f}: mean test JSD = {results[f]}")
+        results[f] = {"mean_jsd": float(np.mean(jsds)) if jsds else None,
+                      "n_items": len(jsds), "n_failed": failed}
+        print(f"{param} x{f}: mean test JSD = {results[f]['mean_jsd']} "
+              f"({len(jsds)} items, {failed} failed)")
     return results
 
 
