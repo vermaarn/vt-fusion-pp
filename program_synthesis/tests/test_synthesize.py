@@ -28,3 +28,4 @@ def test_prompt_mentions_new_contract():
     assert "POLICIES" not in sp.DSL_API
     assert "respond_x" in text
     assert "bind_legend" in text
+    assert "POLICIES" not in sp.SynthesisOut.model_fields["program_source"].description

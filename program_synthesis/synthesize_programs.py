@@ -138,7 +138,7 @@ class SynthesisOut(BaseModel):
         "Which misconceptions this chart+question invites and which wrong "
         "options they produce; how the veridical strategy reads the answer."))
     program_source: str = Field(description=(
-        "Python source defining POLICIES and program(ctx), nothing else."))
+        "Python source defining program(ctx), nothing else."))
 
 
 def load_chart_specs():
