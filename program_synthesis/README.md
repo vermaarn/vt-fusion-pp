@@ -1,8 +1,9 @@
 # Program synthesis: misconception-aware chart readers
 
 Synthesizes, per (question, image) item, a small Python program in a
-chart-reading DSL whose Monte-Carlo execution reproduces the *distribution*
-of real participants' multiple-choice answers — the correct answer at the
+chart-reading DSL whose Monte-Carlo execution over an interpretation lattice
+× effort grid reproduces the *distribution* of real participants'
+multiple-choice answers — the correct answer at the
 rate people actually get it, and each wrong option at the rate its inviting
 misconception produces it.
 
@@ -30,42 +31,46 @@ python baseline_llm_direct.py         # optional no-program baseline
 | stage | script | API | output |
 |---|---|---|---|
 | 1 Perceive | `perceive_chart.py` | 1 call/image | `chart_specs.jsonl` — structured scene (axes, series points, legend, misleaders), shared by all questions on the image |
-| 2 Synthesize | `synthesize_programs.py` | ≤3 calls/item | `programs.jsonl` — validated DSL program + policy weights |
-| 3 Execute | `execute_programs.py` | – | `policy_distributions.jsonl` — per-policy option distributions (200 readers/policy, common random numbers) |
-| 4 Fit | `fit_weights.py` | – | `predictions.json` (zero-fit + fitted), `fitted_weights.json` (global per-taxonomy-category strengths + lapse, fit on train only) |
+| 2 Synthesize | `synthesize_programs.py` | ≤3 calls/item | `programs.jsonl` — validated DSL program + `library_hash` (resolved operator/kernel source, in `library_source.json`) |
+| 3 Execute | `execute_programs.py` | – | `cell_records.jsonl` — per (interpretation-combo × effort) cell: readers' internal estimates (value + precision), costs, zero-fit distributions |
+| 4 Fit | `fit_weights.py` | – | `predictions.json` (zero-fit + fitted), `fitted_weights.json` (posterior means: effort α/β, per-category prior strengths, τ, opt-out, lapse), `fit_posterior.json` |
 | 5 Evaluate | `evaluate.py` | – | `evaluation.csv`, `evaluation_summary.json` — JSD/TVD vs. humans, by split, vs. uniform / all-correct / LLM-direct baselines |
 | refine | `synthesize_programs.py --refine-round N` | worst train items | re-synthesis with residual feedback (MDA-style); test items never touched |
 
 ## Program contract
 
-```python
-POLICIES = {
-    "veridical": {"weight": 0.35},
-    "rise_onset_as_crossing": {"category": "threshold_judgment",
-                               "weight": 0.3, "note": "..."},
-}
+One generative program per item; EVERY simulated reader runs it. Readers
+differ only in effort (a precision budget) and their random draws.
 
-def program(ctx):
-    s = ctx.series("Mandel")
-    if ctx.policy == "rise_onset_as_crossing":
-        x = ctx.onset_of_rise(s, threshold=6.9)
-    else:
-        x = ctx.x_where_crosses(s, 6.9)
-    return ctx.choose_x(x)
-```
+    def program(ctx):
+        q = ctx.sample_interpretation({
+            "crossing": 0.75,                                # deliberate parse
+            "onset_of_rise": ctx.prior("threshold_judgment"),  # misconception
+        })
+        s = ctx.bind_legend("Mandel")        # swap errors emerge here
+        if q == "crossing":
+            x = ctx.perceive_crossing(s, 6.9)   # expensive deliberate read
+        else:
+            x = ctx.onset_of_rise(s)            # cheap shallow feature
+        return ctx.respond_x(x)
 
-Each simulated reader gets one policy (sampled by weight) plus always-on
-perceptual noise scaled by axis span and gridline spacing. Policy categories
-must come from the 22-code taxonomy in
-`../misconception_modeling/outputs/taxonomy.json`; the fitted mode learns one
-global strength multiplier per category (per-item free weights would just
-memorize each item's distribution).
+Misconception mass comes from `sample_interpretation` (shallow parses tied
+to taxonomy codes; low-effort readers accept them — rational satisficing);
+near-miss mass from channel/Weber perceptual noise under the precision
+budget; legend swaps from `bind_legend`; opt-outs and lapse from the
+metacognitive response layer. Declaring hypotheses for operator-derived
+error modes is rejected by validation, as are `POLICIES`, `ctx.policy`,
+unused variables, dead lines, dead hypotheses, and non-taxonomy codes.
 
-**No-useless-code contract**, enforced by `executor.validate_program`:
-programs are rejected (with feedback for repair) if any variable is assigned
-but never read, any branch tests an undeclared policy, any line never
-executes under any policy, or any declared policy leaves the answer
-distribution identical to veridical.
+Every `programs.jsonl` record carries `library_hash` referencing
+`outputs/library_source.json`: the resolved source of every operator and
+kernel the program uses — the record is a complete probabilistic model.
+
+Fitting (PyMC, multinomial likelihood over human counts, train only) covers
+the fitted tier: effort Beta, per-category prior strengths, response scale,
+opt-out criterion, lapse. Perception constants (Weber fractions, swap
+rates, set-size exponent, ...) are literature-fixed in `config.py`;
+`python sensitivity.py --all` checks robustness to ±50% perturbations.
 
 ## Leakage rules
 
