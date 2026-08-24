@@ -1,12 +1,9 @@
-"""Stage 3: Monte-Carlo execute every valid program, one distribution per
-policy.
+"""Stage 3: Monte-Carlo execute every valid program over the interpretation
+lattice x effort grid, recording typed internal Estimates per cell.
 
-For each item this caches {policy: {option: prob}} plus the program's
-LLM-proposed policy weights. Fitting (stage 4) then only mixes these cached
-per-policy distributions — no re-execution per candidate weight vector.
-
-Pure local computation, no API calls. When an item has several program rounds
-(refinement), the latest round wins.
+Fitting (stage 4) only re-mixes these cached records analytically — no
+re-execution per candidate parameter vector. Pure local computation.
+When an item has several program rounds (refinement), the latest wins.
 """
 
 import json
@@ -30,43 +27,41 @@ def latest_programs():
     return best
 
 
+def build_record(prog, chart_dict, item, n=None, seed=None):
+    record = executor.run_cells(prog["source"], chart_dict, item,
+                                n=n, seed=seed)
+    combo_dists = {}
+    for c in record["combos"]:
+        key = "|".join(c["choices"]) or "(no sites)"
+        combo_dists[key] = executor._single_dist(record, tuple(c["choices"]))
+    return {"item_id": prog["item_id"], "round": prog.get("round", 0),
+            **record,
+            "zero_fit_dist": executor.zero_fit_dist(record),
+            "combo_dists": combo_dists}
+
+
 def main():
     items = common.load_items()
     specs = synthesize_programs.load_chart_specs()
     programs = latest_programs()
     print(f"{len(programs)} items with valid programs")
 
-    results = {}
-    failures = 0
+    results, failures = {}, 0
     for item_id, prog in sorted(programs.items()):
         item = items[item_id]
         spec = specs[item["image_link"]]
         try:
-            policies, _fn = executor.load_program(prog["source"])
-            dists, errs, _ = executor.policy_distributions(
-                prog["source"], spec, item,
-                n=config.N_READERS_PER_POLICY, seed=config.EXEC_SEED)
+            results[item_id] = build_record(prog, spec, item,
+                                            n=config.N_READERS_PER_CELL,
+                                            seed=config.EXEC_SEED)
         except Exception as e:
             print(f"  FAILED {item_id}: {e}")
             failures += 1
-            continue
-        results[item_id] = {
-            "item_id": item_id,
-            "round": prog.get("round", 0),
-            "policy_weights": {p: float(spec_.get("weight", 0.0))
-                               for p, spec_ in policies.items()},
-            "policy_categories": {p: spec_.get("category")
-                                  for p, spec_ in policies.items()
-                                  if p != "veridical"},
-            "policy_dists": dists,
-            "policy_error_rates": errs,
-        }
-
-    with open(config.POLICY_DISTS_JSONL, "w") as f:
+    with open(config.CELL_RECORDS_JSONL, "w") as f:
         for rec in results.values():
             f.write(json.dumps(rec) + "\n")
     print(f"wrote {len(results)} ({failures} failures) -> "
-          f"{config.POLICY_DISTS_JSONL.name}")
+          f"{config.CELL_RECORDS_JSONL.name}")
 
 
 if __name__ == "__main__":
