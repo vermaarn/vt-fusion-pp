@@ -622,3 +622,113 @@ class Ctx:
                            probs={"true": p_true, "false": 1.0 - p_true})
         est.kind = "bool"
         return self._respond(est, "bool")
+
+
+# ---------------------------------------------------------------------------
+# Self-contained program records: resolve the library source a program uses
+# ---------------------------------------------------------------------------
+
+import ast as _ast
+import hashlib as _hashlib
+import inspect as _inspect
+
+import kernels as _kernels
+
+# Kernel-level dependencies of each Ctx operator (beyond other Ctx methods).
+_KERNEL_DEPS = {
+    "sample_interpretation": [_kernels.Prior],
+    "prior": [_kernels.Prior],
+    "_estimate": [_kernels.Estimate, _kernels.shrink_to_landmark],
+    "_y_read": [_kernels.read_sigma, _kernels.Budget],
+    "_x_read": [_kernels.read_sigma, _kernels.Budget],
+    "hold": [_kernels.Budget],
+    "bind_legend": [],
+    "compare": [_kernels.Estimate],
+}
+
+# Ctx-internal helpers each public operator relies on.
+_CTX_DEPS = {
+    "perceive_value": ["_y_read", "_value_at_raw", "_estimate"],
+    "perceive_length": ["_y_read", "_value_at_raw", "_estimate"],
+    "perceive_slope": ["_value_at_raw", "_estimate"],
+    "perceive_area": ["_estimate"],
+    "perceive_crossing": ["_x_read", "_estimate"],
+    "find_extremum": ["_x_read", "_estimate"],
+    "onset_of_rise": ["_x_read", "_estimate"],
+    "gist_mean": ["_y_read", "_estimate"],
+    "gist_span": ["_y_read", "_estimate"],
+    "gist_trend": [],
+    "count_where": ["_estimate"],
+    "perceive_cell": ["_y_read", "_estimate"],
+    "axis_fraction": ["perceive_value"],
+    "stacked_top": [],
+    "add": ["_arith", "_as_est"],
+    "subtract": ["_arith", "_as_est"],
+    "ratio": ["_arith", "_as_est"],
+    "compare": ["_as_est"],
+    "respond_value": ["_respond"],
+    "respond_x": ["_respond"],
+    "respond_category": ["_respond"],
+    "respond_bool": ["_respond"],
+    "hold": [],
+    "bind_legend": [],
+    "sample_interpretation": [],
+    "prior": [],
+    "series": [], "series_names": [], "categories": [],
+    "x_of": [], "x_label": [],
+}
+
+
+def _called_ops(program_source):
+    ops = set()
+    try:
+        tree = _ast.parse(program_source)
+    except SyntaxError:
+        return ops
+    for node in _ast.walk(tree):
+        if (isinstance(node, _ast.Attribute)
+                and isinstance(node.value, _ast.Name)
+                and node.value.id == "ctx"):
+            ops.add(node.attr)
+    return ops
+
+
+def resolve_library_source(program_source):
+    """Ordered source of every operator the program calls, transitively
+    including Ctx helpers and kernel functions — the program plus this block
+    is a complete, runnable probabilistic model."""
+    frontier = sorted(op for op in _called_ops(program_source)
+                      if op in _CTX_DEPS)
+    ctx_ops, seen = [], set()
+    while frontier:
+        op = frontier.pop(0)
+        if op in seen:
+            continue
+        seen.add(op)
+        ctx_ops.append(op)
+        frontier.extend(d for d in _CTX_DEPS.get(op, ()) if d not in seen)
+
+    kernel_objs, kseen = [], set()
+    for op in ctx_ops:
+        for obj in _KERNEL_DEPS.get(op, ()):
+            if obj.__name__ not in kseen:
+                kseen.add(obj.__name__)
+                kernel_objs.append(obj)
+    # Estimate/Budget are load-bearing for any program; always include them.
+    for obj in (_kernels.Estimate, _kernels.Budget, _kernels.Prior):
+        if obj.__name__ not in kseen:
+            kseen.add(obj.__name__)
+            kernel_objs.append(obj)
+
+    parts = ["# --- resolved operator library (auto-generated) ---"]
+    for obj in kernel_objs:
+        parts.append(_inspect.getsource(obj))
+    for op in ctx_ops:
+        fn = getattr(Ctx, op, None)
+        if fn is not None:
+            parts.append(_inspect.getsource(fn))
+    return "\n".join(parts)
+
+
+def library_hash(resolved_source):
+    return _hashlib.sha1(resolved_source.encode()).hexdigest()[:12]
