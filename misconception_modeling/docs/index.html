@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Misconception Explorer</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Misconception Explorer</h1>
+
+      <nav id="cat-nav" class="cat-nav"></nav>
+
+      <hr />
+
+      <div class="filter-group">
+        <div class="filter-label">Test</div>
+        <div id="test-filter" class="checkbox-list"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Error kind</div>
+        <div id="kind-filter" class="checkbox-list"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">
+          Min. proportion choosing the wrong answer
+          <span id="min-prop-value">0.00</span>
+        </div>
+        <input type="range" id="min-prop" min="0" max="1" step="0.05" value="0" />
+      </div>
+    </aside>
+
+    <main id="content" class="content"></main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
